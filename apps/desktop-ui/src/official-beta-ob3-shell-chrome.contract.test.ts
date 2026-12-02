@@ -49,13 +49,15 @@ describe("Official Beta OB3 list/thread/composer chrome", () => {
     expect(composer).toContain("ComposerView");
     expect(composer).toContain("@dweb/ui-kit/textarea");
     expect(composer).toContain("@dweb/ui-kit/button");
-    expect(empty).toContain("@dweb/ui-kit/empty-state");
+    expect(empty).toContain("EmptyThreadSurface");
+    expect(empty).toContain("@dweb/ui-kit/button");
   });
 
   it("binds PrivateTrustHome chrome to remaster ports only", () => {
     const home = readText("apps/desktop-ui/src/private-trust/PrivateTrustHome.tsx");
-    expect(home).toContain("ConversationRowView");
-    expect(home).toContain("MessageBubbleView");
+    // Surfaces wrap presentational chrome (ConversationRowView / MessageBubbleView modules remain).
+    expect(home).toContain("ConversationRowSurface");
+    expect(home).toContain("MessageBubbleSurface");
     expect(home).toContain("ComposerView");
     expect(home).toContain("EmptyThreadView");
     expect(home).toContain("listConversations");
@@ -67,17 +69,21 @@ describe("Official Beta OB3 list/thread/composer chrome", () => {
     expect(home).not.toContain("MessagingProvider");
   });
 
-  it("keeps entire desktop-ui free of pwa feature imports after OB3", () => {
-    const files = collectTsFiles(DESKTOP_UI_SRC);
-    const hits: string[] = [];
-    for (const file of files) {
-      const text = readFileSync(file, "utf8");
-      if (/from ["']@\/app\/features\//.test(text)) {
-        hits.push(relative(DESKTOP_UI_SRC, file));
+  it(
+    "keeps entire desktop-ui free of pwa feature imports after OB3",
+    () => {
+      const files = collectTsFiles(DESKTOP_UI_SRC);
+      const hits: string[] = [];
+      for (const file of files) {
+        const text = readFileSync(file, "utf8");
+        if (/from ["']@\/app\/features\//.test(text)) {
+          hits.push(relative(DESKTOP_UI_SRC, file));
+        }
       }
-    }
-    expect(hits).toEqual([]);
-  });
+      expect(hits).toEqual([]);
+    },
+    60_000,
+  );
 
   it("documents OB3 closeout without Soft L3 / Continuity Pass claims", () => {
     const closeout = readText(

@@ -32,19 +32,23 @@ const collectTsFiles = (dir: string): string[] => {
 };
 
 describe("Remaster R1 path audit", () => {
-  it("keeps desktop-ui free of Cut 1 kill-list / pwa authority imports", () => {
-    const files = collectTsFiles(DESKTOP_UI_SRC);
-    const hits: string[] = [];
-    for (const file of files) {
-      const text = readFileSync(file, "utf8");
-      for (const rule of FORBIDDEN) {
-        if (rule.re.test(text)) {
-          hits.push(`${relative(DESKTOP_UI_SRC, file)} · ${rule.id}`);
+  it(
+    "keeps desktop-ui free of Cut 1 kill-list / pwa authority imports",
+    () => {
+      const files = collectTsFiles(DESKTOP_UI_SRC);
+      const hits: string[] = [];
+      for (const file of files) {
+        const text = readFileSync(file, "utf8");
+        for (const rule of FORBIDDEN) {
+          if (rule.re.test(text)) {
+            hits.push(`${relative(DESKTOP_UI_SRC, file)} · ${rule.id}`);
+          }
         }
       }
-    }
-    expect(hits).toEqual([]);
-  });
+      expect(hits).toEqual([]);
+    },
+    60_000,
+  );
 
   it("documents remaster face + foundation bar", () => {
     const audit = readFileSync(

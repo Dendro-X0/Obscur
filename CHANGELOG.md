@@ -4,8 +4,8 @@ All notable changes to Obscur are documented here.
 
 **Source of truth:** Release notes under [`docs/releases/`](docs/releases/) · train map [`docs/program/v1.9.x-release-train.md`](docs/program/v1.9.x-release-train.md).
 
-**Current tree version:** **2.0.0** · **Open beta:** [v2.0.0-beta.2](https://github.com/Dendro-X0/Obscur/releases/tag/v2.0.0-beta.2) · notes [v2.0.0-beta.2-release.md](docs/releases/v2.0.0-beta.2-release.md).  
-**Tagged:** **v2.0.0-beta.2** (prerelease) · package tree **2.0.0**. Website pins `version.json` `releaseTag`.
+**Current tree version:** **2.0.0** · **Open beta cut:** [v2.0.0-beta.12](docs/releases/v2.0.0-beta.12-release.md) (packaging) · prior published [v2.0.0-beta.11](https://github.com/Dendro-X0/Obscur/releases/tag/v2.0.0-beta.11).  
+**Package tree:** **2.0.0**. Website `version.json` `releaseTag` pins after publish.
 
 ---
 

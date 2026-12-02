@@ -11,28 +11,40 @@ const readText = (relativePath: string): string => (
 );
 
 describe("Official Beta OB4 product chrome", () => {
-  it("hides Matrix lab chip from product protocol chrome", () => {
+  it("exposes Matrix remaster face chip (MP1 · ≠ Olm lab wording)", () => {
     const home = readText("apps/desktop-ui/src/private-trust/PrivateTrustHome.tsx");
     expect(home).not.toContain("Matrix (lab)");
     expect(home).toContain('id: "private_dc"');
     expect(home).toContain('id: "nostr"');
-    expect(home).toContain('if (next === "matrix")');
+    expect(home).toContain('id: "matrix"');
+    expect(home).toContain('label: "Matrix"');
+    expect(home).not.toContain('if (next === "matrix")');
     expect(home).toContain("ProductDoors");
   });
 
-  it("exposes Settings / Private home / Continuity as product doors", () => {
+  it("exposes Settings / Private home / Trust / Continuity as product doors", () => {
     const doors = readText("apps/desktop-ui/src/product/ProductDoors.tsx");
     expect(doors).toContain('data-testid="product-doors"');
-    expect(doors).toContain("product-door-tab-${door.id}");
+    expect(doors).toContain("product-door-tab-${active}");
+    expect(doors).toContain('data-testid="product-doors-tablist"');
     expect(doors).toContain('id: "settings"');
     expect(doors).toContain('id: "home"');
+    expect(doors).toContain('id: "trust"');
     expect(doors).toContain('id: "continuity"');
     expect(doors).toContain("≠ Continuity Pass");
+
+    const rail = readText("apps/desktop-ui/src/donor/ProductDoorsRail.tsx");
+    expect(rail).toContain("product-door-tab-${door.id}");
 
     const settings = readText("apps/desktop-ui/src/settings/SettingsDoor.tsx");
     expect(settings).toContain("product-door");
     expect(settings).toContain("@dweb/ui-kit/button");
     expect(settings).toContain("@dweb/ui-kit/input");
+
+    const trust = readText("apps/desktop-ui/src/trust/TrustDoor.tsx");
+    expect(trust).toContain("product-door");
+    expect(trust).toContain('data-testid="trust-door"');
+    expect(trust).toContain("DM ≠ contact");
 
     const continuity = readText("apps/desktop-ui/src/continuity/ContinuityDoor.tsx");
     expect(continuity).toContain("product-door");
