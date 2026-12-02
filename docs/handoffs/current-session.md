@@ -1,9 +1,9 @@
 # Current Session Handoff
 
-- Last Updated (UTC): 2026-12-02T09:00:00Z
-- Session Status: **NAMED-ASK — v2.0.0-beta.12 cut** · M4b L3 manual PARKED (≠ invent Pass) · CodaCtrl Studio FROZEN as gate · Continuity Pass tip CLAIMED · Soft L3 contact+Fixed claimed · Tor shippable PARKED ·
+- Last Updated (UTC): 2026-12-02T09:20:00Z
+- Session Status: **v2.0.0-beta.12 Published** · M4b L3 manual PARKED · CodaCtrl Studio FROZEN · Continuity Pass tip CLAIMED · Soft L3 contact+Fixed claimed · Tor shippable PARKED · NEXT NAMED-ASK
 - Active Owner: ENGINE-LAB
-- New-chat boot: docs/releases/v2.0.0-beta.12-cut-plan.md · docs/handoffs/current-session.md
+- New-chat boot: docs/releases/v2.0.0-beta.12-release.md · docs/handoffs/current-session.md
 
 
 
@@ -65,12 +65,10 @@ FOCUS — M4b live-restore Landed (L1) · Continuity Pass tip CLAIMED · ≠ inv
 ## Next Atomic Step
 
 ```text
-NAMED-ASK 2026-12-02 (maintainer): **Package v2.0.0-beta.12** — stop CodaCtrl/MCP manual gates
-  cut: docs/releases/v2.0.0-beta.12-cut-plan.md · notes: docs/releases/v2.0.0-beta.12-release.md
-  NEXT ATOMIC = tag `v2.0.0-beta.12` + GitHub prerelease (Win NSIS) →
-    pin website releaseTag `2.0.0-beta.12`
-  DONE local: `verify:ob4` green · `pnpm desktop:package` →
-    `release-assets/windows/Obscur_2.0.0_x64-setup.exe` (SHA256 in beta.12-release.md)
+v2.0.0-beta.12 **Published** — https://github.com/Dendro-X0/Obscur/releases/tag/v2.0.0-beta.12
+  Win NSIS attached · `version.json` releaseTag `2.0.0-beta.12` · verify:ob4 green
+  NEXT ATOMIC = **NAMED-ASK** product tip (acceleration / remaster) · ≠ invent M4b L3 Pass
+  CodaCtrl Studio remains FROZEN as Obscur gate
   M4b Continuity live-restore — **Landed (L1 harness)** · L3 manual soak **PARKED** (≠ invent Pass ·
     ≠ stall release) · Continuity Pass tip CLAIMED · Soft L3 contact+Fixed CLAIMED
   PARKED: M4b L3/L4 Pass invent · live delta · Tor shippable · Moat · MainShell · Olm · M4c ·
