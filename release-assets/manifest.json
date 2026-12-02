@@ -1,7 +1,7 @@
 {
   "schema": "obscur.release-assets.manifest@1.0.0",
   "generatedAt": "2026-12-02T19:31:36.457Z",
-  "gitCommit": "150f5700",
+  "gitCommit": "52e9d0ec",
   "version": "2.0.0",
   "releaseTag": "2.0.0-beta.13",
   "signingPolicy": "unsigned",

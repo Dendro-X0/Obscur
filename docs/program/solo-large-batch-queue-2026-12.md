@@ -80,7 +80,7 @@ DO NOT invent FEATURE-FIRST F-tracks from bare continue (queue CLOSED)
 
 | Field | Value |
 |-------|--------|
-| **Active batch** | **NAMED-ASK** · **operator tagged-build cold-run Landed (smoke)** · **human-first-remaster CLOSED (practical)** · **HFR1–HFR5 Landed (L1)** · A+B+C+D+E CLOSED · FEATURE-FIRST LEFT · M5 tips Landed retained · operatorColdRunPass false · NEXT stop / demo / NAMED-ASK |
+| **Active batch** | **NAMED-ASK** · **v2.0.0-beta.13 Published (HFR face)** · **human-first-remaster CLOSED (practical)** · **HFR1–HFR5 Landed (L1)** · operator cold-run smoke tip retained · A+B+C+D+E CLOSED · FEATURE-FIRST LEFT · M5 tips Landed retained · operatorColdRunPass false · NEXT friends/tech demo on beta.13 / stop / NAMED-ASK |
 | **E progress** | **E1 Landed · BATCH E CLOSED (practical)** — SDK Pass definition · honesty · consume skeleton · SDK Pass false |
 | **D progress** | **VERIFY CLOSED** · **Matrix lab carrier-ops Pass claimed** · `verify:batch-d` · olmClaimable false · dual_login residual |
 | **C progress** | **C1 Landed · BATCH C CLOSED (practical)** — peer/pairing honesty · M4b L4 PARKED · Cut16 → F2a Landed |
