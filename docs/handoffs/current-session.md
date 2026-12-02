@@ -1,9 +1,9 @@
 # Current Session Handoff
 
-- Last Updated (UTC): 2026-12-02T09:20:00Z
-- Session Status: **v2.0.0-beta.12 Published** · M4b L3 manual PARKED · CodaCtrl Studio FROZEN · Continuity Pass tip CLAIMED · Soft L3 contact+Fixed claimed · Tor shippable PARKED · NEXT NAMED-ASK
+- Last Updated (UTC): 2026-12-02T19:32:00Z
+- Session Status: **ACTIVE** · **NAMED-ASK** · **v2.0.0-beta.13 Published (HFR face)** · **human-first-remaster CLOSED (practical)** · **HFR1–HFR5 Landed (L1)** · FEATURE-FIRST LEFT · M5 tips Landed retained · SDK Pass false · olmClaimable false · dualLoginClaimable false · torVerifiedClaimable tip false · sfuVideoClaimable false · productionDhtPass false · M6a/M6b Pass retained · operatorColdRunPass false · NEXT friends/tech demo or stop · ≠ invent Pass / MainShell
 - Active Owner: ENGINE-LAB
-- New-chat boot: docs/releases/v2.0.0-beta.12-release.md · docs/handoffs/current-session.md
+- New-chat boot: docs/program/solo-large-batch-queue-2026-12.md · docs/handoffs/session-checkpoint-2026-12-02-next-cut-with-hfr.md · docs/handoffs/current-session.md
 
 
 
@@ -43,7 +43,7 @@ Public name stays Obscur. Nostr module working name remains Obscur-Nostr until r
 
 ## Active Objective
 
-**Accelerate — Rust kernel first, UI donor migrate second** ([acceleration-rust-first-ui-donor-design-2026-11.md](../../specs/backend/acceleration-rust-first-ui-donor-design-2026-11.md)). **PHASE-PRODUCT-VISUAL ACTIVE** ([phase-product-visual-charter-2026-11.md](../../specs/backend/phase-product-visual-charter-2026-11.md)) · V0–V6 + LH1–LH2 + CSS1 + PTH1 + CV1 + NF1 + TB1 + FP1 + NP1 + CWV1 + RP1 Landed · NEXT **NAMED-ASK**. Backend bands CLOSED practical · Do **not** dump MainShell. Official Beta ≠ fully featured. **Tor:** Verified **claimable** · shippable **PARKED** until TB parity · ≠ stall queue on Tor.
+**NAMED-ASK `next cut with HFR`** — **v2.0.0-beta.13 Published** (Win NSIS · HFR1–HFR5 face) · [checkpoint](./session-checkpoint-2026-12-02-next-cut-with-hfr.md) · [release](../releases/v2.0.0-beta.13-release.md). `operatorColdRunPass=false`. FEATURE-FIRST LEFT · Pass invent false · ≠ MainShell / GA. NEXT: friends/tech demo on beta.13 · or stop.
 
 ## Sequencing
 
@@ -59,22 +59,48 @@ Relays Standard/Advanced + four paths — DONE (L1)
 DECISION 2026-10-18 — Launch face = private-trust / own infra (VPN, DC, private relays) · still desired
 DECISION 2026-10-18 — Names: Obscur = platform · Obscur-Nostr = Nostr module · rename only via charter
 DECISION 2026-10-18 — Media: voice shipped · R5e–R5h closed 2026-11-19 · gap = M3 SFU video only
-FOCUS — M4b live-restore Landed (L1) · Continuity Pass tip CLAIMED · ≠ invent L3 Pass from harness
+FOCUS — **FEATURE-FIRST LEFT** · **NAMED-ASK** · A+B+C+D+E CLOSED · F1–F6 CLOSED · Matrix lab carrier-ops Pass claimed
+DECISION 2026-12-02 — park D (maintainer) · later VERIFY D named ask
+DECISION 2026-12-02 — FEATURE-FIRST (maintainer): no ENV gates · finish planned features · verify later
+DECISION 2026-12-02 — open F1–F6 · all Landed (L1)
+DECISION 2026-12-02 — named ask VERIFY D · batch-d green · olmClaimable=false
+DECISION 2026-12-02 — named ask Pass claim · Matrix lab carrier-ops Pass · olmClaimable=false
+DECISION 2026-12-02 — named ask leave FEATURE-FIRST · return solo-batch NAMED-ASK
+DECISION 2026-12-02 — named ask reopen ABANDONED · Matrix promote · Tor Verified · SFU video REOPENED · ≠ invent Pass
+DECISION 2026-12-02 — named ask Matrix promote tip · stranger Settings Matrix face Landed · Pass invent false
+DECISION 2026-12-02 — named ask Olm product path tip · remaster vodozemac wire Landed · olmClaimable false
+DECISION 2026-12-02 — named ask dual_login tip · product path honesty Landed · dualLoginClaimable false · OAuth park retained
+DECISION 2026-12-02 — named ask Tor Verified tip · stranger Settings Tor face Landed · tip claimable false
+DECISION 2026-12-02 — named ask SFU video tip · Settings Calls product path Landed · sfuVideoClaimable false
+DECISION 2026-12-02 — named ask residual env tip · presence-only catalog Landed · ≠ ask PASSWORD · ≠ invent Pass
+DECISION 2026-12-02 — named ask stop · session STOPPED · wait for named ask
+DECISION 2026-12-02 — named ask human-first-remaster · HFR1 Landed (L1) · stranger lab-chrome demotion · ≠ Pass invent
+DECISION 2026-12-02 — named ask human-first-remaster HFR2 · auth + messenger human polish Landed · ≠ Pass invent
+DECISION 2026-12-02 — named ask human-first-remaster HFR3 · Settings/Trust/Continuity doors Landed · ≠ Pass invent
+DECISION 2026-12-02 — named ask human-first-remaster HFR4 · four-width responsive + motion Landed · ≠ Pass invent
+DECISION 2026-12-02 — named ask human-first-remaster HFR5 · demo-kit remaster refresh Landed · band CLOSED practical · ≠ Pass invent
+DECISION 2026-12-02 — named ask NAMED-ASK outside this band · HFR idle · wait explicit outside-band tip · ≠ invent Pass
+DECISION 2026-12-02 — named ask operator tagged-build cold-run · beta.12 release-exe smoke Landed · operatorColdRunPass false
+DECISION 2026-12-02 — named ask next cut with HFR · v2.0.0-beta.13 Published · HFR face in NSIS · operatorColdRunPass false
 ```
 
 ## Next Atomic Step
 
 ```text
-v2.0.0-beta.12 **Published** — https://github.com/Dendro-X0/Obscur/releases/tag/v2.0.0-beta.12
-  Win NSIS attached · `version.json` releaseTag `2.0.0-beta.12` · verify:ob4 green
-  NEXT ATOMIC = **NAMED-ASK** product tip (acceleration / remaster) · ≠ invent M4b L3 Pass
-  CodaCtrl Studio remains FROZEN as Obscur gate
-  M4b Continuity live-restore — **Landed (L1 harness)** · L3 manual soak **PARKED** (≠ invent Pass ·
-    ≠ stall release) · Continuity Pass tip CLAIMED · Soft L3 contact+Fixed CLAIMED
-  PARKED: M4b L3/L4 Pass invent · live delta · Tor shippable · Moat · MainShell · Olm · M4c ·
-    CodaCtrl Studio updates as Obscur gate · Chrome+Vite Continuity invent
-Do NOT invent M4b L3 Pass from bare continue — L3 stays Partial on this cut
-Do NOT reopen CodaCtrl Studio feature work as a release blocker
+SOLO LARGE-BATCH QUEUE — docs/program/solo-large-batch-queue-2026-12.md
+  BAND CLOSED (practical): human-first-remaster — HFR1–HFR5 Landed (L1)
+  CUT Published: v2.0.0-beta.13 — docs/handoffs/session-checkpoint-2026-12-02-next-cut-with-hfr.md
+  Installer SHA: 5fa93d9aa9aba01225cd05034076d740c9aace046ba1d8606d22e1f4fcb3fd7f
+  Kit: docs/assets/demo/human-first-remaster-2026-12/
+  NEXT: friends/tech demo on v2.0.0-beta.13 · or stop · or NAMED-ASK
+  operatorColdRunPass false · packagedDemoClaimable false · ≠ invent Pass
+  Closed retained: A+B+C+D+E · F1–F6 · M5 tips · VERIFY D · Soft L3 · Continuity tip · M6a/M6b · HFR1–HFR5 · beta.13
+  Pass invent false · olmClaimable false · dualLoginClaimable false · torVerifiedClaimable tip false ·
+    sfuVideoClaimable false · SDK Pass false · productionDhtPass false
+  PARKED: MainShell · Pass invent from L1 · cue-mine as product face · GA invent
+Do NOT invent Pass / MainShell / PWA dump from continue
+Do NOT invent post-HFR5 remaster chrome from bare continue — named ask only
+Do NOT claim HFR face missing on beta.13 — it is in this NSIS
 
 Do NOT open single-module K thin-wrap Design ACKs (K92–K97 style) — L-PHASE / K98 forbids
 Do NOT dump MainShell / @/app/features into desktop-ui
@@ -104,6 +130,12 @@ Do NOT commit OBSCUR_MATRIX_* / DHT secrets into git
 
 | Unit | Result |
 |------|--------|
+| operator tagged-build cold-run | **Landed (smoke)** · beta.12 NSIS SHA + release-exe CDP §1–5 · `verify:operator-tagged-build-cold-run` · `soak:operator-tagged-build-cold-run` · `session-checkpoint-2026-12-02-operator-tagged-build-cold-run.md` · operatorColdRunPass=false · ≠ HFR on beta.12 NSIS |
+| human-first-remaster HFR5 | **Landed (L1)** · demo-kit remaster refresh · `verify:human-first-remaster-hfr5` · `session-checkpoint-2026-12-02-human-first-remaster-hfr5.md` · **band CLOSED practical** · ≠ Pass invent |
+| human-first-remaster HFR4 | **Landed (L1)** · breakpoints + CSS + motion + hfr4 frame · `verify:human-first-remaster-hfr4` · `session-checkpoint-2026-12-02-human-first-remaster-hfr4.md` · ≠ CDP Pass invent |
+| human-first-remaster HFR3 | **Landed (L1)** · Settings/Trust/Continuity doors · `verify:human-first-remaster-hfr3` · `session-checkpoint-2026-12-02-human-first-remaster-hfr3.md` · ≠ Pass invent |
+| human-first-remaster HFR2 | **Landed (L1)** · Auth + messenger human polish · `verify:human-first-remaster-hfr2` · `session-checkpoint-2026-12-02-human-first-remaster-hfr2.md` · ≠ Pass invent |
+| human-first-remaster HFR1 | **Landed (L1)** · stranger lab-chrome demotion · `verify:human-first-remaster-hfr1` · `session-checkpoint-2026-12-02-human-first-remaster-hfr1.md` · ≠ Pass invent |
 | #2762 U2 UI donor responsive/settings/media | **Landed (L1)** · vitest u2 · **PHASE-UI-DONOR CLOSE · ResponsiveShell + SettingsLayout + MediaGallery · NEXT NAMED-ASK · Tor Verified false** |
 | #2761 U1 UI donor messenger visual extract | **Landed (L1)** · vitest u1 · **PHASE-UI-DONOR · shell body + SidebarListChrome + row map · NEXT U2 · Tor Verified false** |
 | #2760 D0 UI donor pre-extract gate | **Landed (L1)** · vitest d0 · **PHASE-UI-DONOR · kernel+ports+donor leaves+refuse · NEXT U1 · Tor Verified false** |
@@ -118,8 +150,44 @@ Do NOT commit OBSCUR_MATRIX_* / DHT secrets into git
 | #2751 K93 profile command thin-wrap | **Landed (L1)** · cargo k93_ · vitest k93 · **L-BATCH · open-cap · archive name · id-safe · NEXT K94 · Tor Verified false** |
 | #2750 K92 Tauri session hydrate-suppress thin-wrap | **Landed (L1)** · cargo hydrate_suppress · vitest k92 · **L-BATCH · R1 · HydrateSuppressStore · OS keychain shell · NEXT K93 · Tor Verified false** |
 | #2749 K91 post-BACKEND-COMPLETE Rust residual honesty | **Landed (L1)** · vitest k91 · **L-BATCH · R1–R5 · BACKEND-COMPLETE retained · NEXT K92 · remaster features import 0 · Tor Verified false** |
-| M4b Continuity live-restore | **Landed (L1)** · ContinuityLiveRestoreL3ReadinessPanel + dual-CDP soak · L3 Pass owed · `session-checkpoint-2026-11-30-m4b-continuity-live-restore.md` · `verify:m4b-continuity-live-restore` · ≠ invent Pass from harness |
-| M4b Continuity live-restore design | **Superseded** · Active→Landed (L1) · `session-checkpoint-2026-11-30-m4b-continuity-live-restore-design.md` |
+| F6a storage UX residual | **Landed (L1)** · Settings→Files + vault/settings lab gates · `verify:f6a-storage-ux-residual` · `session-checkpoint-2026-12-02-f6a-storage-ux-residual.md` · **F6 CLOSED** · productionDhtPass=false · ≠ peer CAS invent |
+| F5a adapter kit depth | **Landed (L1)** · ports shelf + `examples/obscur-adapter-ports-consume` · `verify:f5a-adapter-kit-depth` · `session-checkpoint-2026-12-02-f5a-adapter-kit-depth.md` · **F5 CLOSED** · sdkPassClaimable=false · ≠ npm publish Pass |
+| F4a Matrix Olm lab stack | **Landed (L1)** · MP3e/g/h/i/k reaffirm · `verify:f4a-matrix-olm-lab-stack` · root `verify:mp3e` · `session-checkpoint-2026-12-02-f4a-matrix-olm-lab-stack.md` · **F4 CLOSED** · olmClaimable=false · ≠ promote |
+| F3a local residue policy plane | **Landed (L1)** · `libobscur::local_residue` · remaster pins · `verify:f3a-local-residue-plane` · `session-checkpoint-2026-12-02-f3a-local-residue-plane.md` · **F3 CLOSED** · ≠ residual-zero |
+| F2a Continuity Cut16 device delta | **Landed (L1)** · device-delta ports + ContinuityDoor · `verify:f2a-continuity-cut16-device-delta` · `session-checkpoint-2026-12-02-f2a-continuity-cut16-device-delta.md` · **F2 CLOSED** · liveDeltaSyncClaimable=false · ≠ Continuity Pass |
+| F1d Groups composer drafts ports | **Landed (L1)** · JoinedGroupsPorts drafts · GroupsDoor ViaPorts · `verify:f1d-groups-composer-drafts-ports` · `session-checkpoint-2026-12-02-f1d-groups-composer-drafts-ports.md` · **F1 CLOSED** · ≠ multiparty sync Pass |
+| F1c composer drafts ports | **Landed (L1)** · ProductSignalsPorts drafts · Home ViaPorts · `verify:f1c-composer-drafts-ports` · `session-checkpoint-2026-12-02-f1c-composer-drafts-ports.md` · **F1** · ≠ draft sync Pass |
+| F1b device-local message edit | **Landed (L1)** · editLocalMessage · local-message-edits · `verify:f1b-device-local-message-edit` · `session-checkpoint-2026-12-02-f1b-device-local-message-edit.md` · **F1** · ≠ edit sync Pass |
+| F1a lab message-search live index | **Landed (L1)** · DM+Groups index into lab corpus · `verify:f1a-lab-message-search-live-index` · `session-checkpoint-2026-12-02-f1a-lab-message-search-live-index.md` · **F1** · ≠ search Pass |
+| FEATURE-FIRST mode | **Active** (maintainer) · no ENV gates · verify later · `feature-first-queue-2026-12.md` · F1 active · ≠ invent Pass |
+| leave FEATURE-FIRST | **CLOSED** · named ask · return solo-batch NAMED-ASK · `session-checkpoint-2026-12-02-leave-feature-first.md` · ≠ invent from continue |
+| Matrix lab carrier-ops Pass claim | **Pass** · named ask `Pass claim` · `matrixLabCarrierOpsPassClaimable=true` · `verify:verify-d-matrix-lab-pass-claim` · `session-checkpoint-2026-12-02-verify-d-matrix-lab-pass-claim.md` · olmClaimable false · ≠ Olm Pass · ≠ promote |
+| VERIFY D batch reaffirm | **Landed** · `verify:batch-d` · D1–D4 reaffirm · `session-checkpoint-2026-12-02-verify-d-batch-reaffirm.md` · **BATCH D VERIFY CLOSED** · olmClaimable false · ≠ Olm Pass |
+| BATCH D park | **superseded by VERIFY D** · prior park retained in history · `session-checkpoint-2026-12-02-d-parked.md` |
+| D4 MP3f Olm CS to-device | **Landed (L2)** · token self-todevice Pass · bobSyncSeesOlm true · dualLoginOk false · `verify:mp3f` · olmClaimable false · ≠ Olm Pass |
+| D3 MP3d encrypted CS reaffirm | **Landed (L2)** · encrypted CS Pass · `verify:mp3d` · olmClaimable false · ≠ Matrix promote |
+| D2 Matrix token-path reaffirm | **Landed (L2)** · Atom A Pass · MP3j Pass · `verify:mp3j` · olmClaimable false · ≠ Matrix promote |
+| E1 SDK marketing honesty | **Landed (L1)** · SDK Pass definition · consume skeleton · `verify:e1-sdk-marketing-smoke` · **BATCH E CLOSED** · sdkPassClaimable=false |
+| D1 carrier-ops gate | **Landed (L1)** · loads `.env.local` · P4i Blocked · Matrix Atom A Pass · Tor Refused · ≠ invent promote |
+| Solo large-batch queue | **A+B+C+E CLOSED** · **D Partial** · `docs/program/solo-large-batch-queue-2026-12.md` |
+| C1 Continuity peer/pairing honesty | **Landed (L1)** · pairing+peer-grant lab wraps · `verify:c1-continuity-peer-pairing-honesty` · **BATCH C CLOSED** · ≠ Continuity Pass re-invent · ≠ M4b L4 |
+| B5 cheap release-gate | **Landed (L1)** · `ci:local:all-cheap` + ladder green · `verify:b5-cheap-release-smoke` · **BATCH B CLOSED** · ≠ Full Release invent |
+| B4 adapter-kit consume reaffirm | **Landed (L1)** · soak Pass · M6a/M6b verifies green · `verify:b4-adapter-kit-reaffirm` · BATCH B · ≠ invent SDK Pass |
+| B3 dual-profile Soft L3/Continuity | **Landed (L1)** · 6/6 L1 green · live Soft L3 Blocked (relay) · M4b no-named-ask Partial/Blocked · `verify:b3-dual-profile-smoke` · BATCH B · ≠ invent Pass |
+| B2 packaged stranger path | **Landed (L1)** · M1e CDP reaffirm vite_lab · unlock-first soak · `verify:b2-packaged-stranger-path` · `verify:m1e-cdp` Pass · BATCH B · ≠ invent new M1e Pass |
+| B1 operator QA ladder | **Landed (L1)** · checklist + cheap gate 9/9 · `verify:b1-operator-qa-ladder` · `verify:operator-qa-ladder` · `operator-qa-ladder-latest.md` · BATCH B |
+| A4 files/trust lab chrome | **Landed (L1)** · fetch-cas + last-invite lab soak · `verify:a4-files-trust-lab-chrome` · `session-checkpoint-2026-12-02-a4-files-trust-lab-chrome.md` · **BATCH A CLOSED** |
+| A3 settings daily product face | **Landed (L1)** · ProfilesHonesty lab + Matrix/Tor demo hide · `verify:a3-settings-daily-product-face` · `session-checkpoint-2026-12-02-a3-settings-daily-product-face.md` · BATCH A |
+| A2 trust/settings Soft L3 lab panel | **Landed (L1)** · readiness+exclusive `data-lab-soak-panel` · `verify:a2-trust-settings-lab-panel` · `session-checkpoint-2026-12-02-a2-trust-settings-lab-panel.md` · BATCH A |
+| A1 quarantine product face | **Landed (L1)** · lab proves gated · `verify:a1-quarantine-product-face` · `session-checkpoint-2026-12-02-a1-quarantine-product-face.md` · BATCH A |
+| M6a Platform adapter kit | **Pass** · published-adapter + consume soak · `session-checkpoint-2026-12-02-m6a-platform-adapter-kit.md` · `m6a-adapter-kit-consume-soak-latest.md` · `soak:m6a-adapter-kit-consume` · `verify:m6a-platform-adapter-kit` · ≠ SDK Pass invent |
+| M6b W3 naming strangler | **Pass** · `@obscur/core|crdt|db|ui-kit|transport-team-relay|client-gateway` + aliases · `session-checkpoint-2026-12-02-m6b-w3-naming.md` · `verify:m6b-w3-naming` |
+| M6b W2 naming strangler | **Pass** · `@obscur/auth|crypto|storage*|coordination*` + aliases · `session-checkpoint-2026-12-02-m6b-w2-naming.md` · `verify:m6b-w2-naming` |
+| M6b W1 naming strangler | **Pass** · `@obscur/nostr|transport-*` + `@dweb/*` aliases · `session-checkpoint-2026-12-02-m6b-w1-naming.md` · `verify:m6b-w1-naming` |
+| M6b Platform naming | **Pass** (W1+W2+W3) · catalog retained · `naming.md` · `verify:m6b-platform-naming` · ≠ silent mass rename |
+| M6 Platform / SDK design | **M6a Pass · M6b Pass** · ≠ Continuity Cut13 M6 · `verify:m6-platform-sdk-design` · NEXT NAMED-ASK · ≠ SDK Pass |
+| M4b Continuity live-restore | **Pass** (L3) · dual-CDP file+M4 · `continuityLiveL3Claimable=true` · `session-checkpoint-2026-11-30-m4b-continuity-live-restore.md` · lab creds `lab-dev-credentials.md` · L4 PARKED · ≠ live delta invent |
+| M4b Continuity live-restore design | **Superseded** · Active→Landed (L1)→Pass · `session-checkpoint-2026-11-30-m4b-continuity-live-restore-design.md` |
 | Continuity Pass tip (M4 tip) | **Pass** · remaster ContinuityDoor · R6c file+M4 + CONTINUITY_PASS_NAMED_ASK · `continuityPassClaimable=true` · `verify:continuity-pass-tip-design` · `session-checkpoint-2026-11-30-continuity-pass-tip.md` · ≠ live delta invent |
 | Soft L3 contact Pass tip (M3b) | **Pass** · Tauri dual CDP + CONTACT_NAMED_ASK · `softL3ContactClaimable=true` · `verify:soft-l3-contact-pass-design` · `session-checkpoint-2026-11-30-soft-l3-contact-pass.md` · Fixed claimable retained |
 | Soft L3 Fixed Pass (F5) | **Pass** · Tauri dual CDP mesh L2 + FIXED_NAMED_ASK · `softL3FixedClaimable=true` · `verify:soft-l3-fixed-pass-design` · `session-checkpoint-2026-11-30-soft-l3-fixed-pass.md` · ≠ Soft L3 contact invent |

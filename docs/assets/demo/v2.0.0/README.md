@@ -8,10 +8,13 @@
 
 **Agent GIF / docs shelf standard:** [agent-docs-gif-standard.md](../../../program/agent-docs-gif-standard.md) — silent · 20–30 FPS · `docs/assets/gifs/` + this `demo/<version>/` MD shelf.
 
+**Remaster stranger face (2026-12):** use [human-first-remaster-2026-12/](../human-first-remaster-2026-12/) for friends/tech first impression after HFR1–HFR5. This v2.0.0 shelf stays as historical segment briefs — do **not** present MainShell / Discovery as the product face.
+
 **Companion docs:**
 
 | Doc | Role |
 |-----|------|
+| [../human-first-remaster-2026-12/README.md](../human-first-remaster-2026-12/README.md) | **Current** remaster demo kit (HFR5) |
 | [segment-a-download-install-v1.9.16.md](./segment-a-download-install-v1.9.16.md) | B-roll brief · site · install (~45 s) |
 | [segment-b-create-identity-v1.9.16.md](./segment-b-create-identity-v1.9.16.md) | B-roll brief · create · lock/unlock (~52 s) |
 | [segment-c-relays-transport-v1.9.16.md](./segment-c-relays-transport-v1.9.16.md) | B-roll brief · relays · E2EE · Tor honesty |

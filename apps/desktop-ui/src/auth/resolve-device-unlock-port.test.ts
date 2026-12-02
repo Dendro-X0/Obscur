@@ -25,13 +25,26 @@ describe("Cut 4.3 resolveDesktopUiDeviceUnlockPort", () => {
     expect(resolved.port).toBe(lab);
   });
 
-  it("prefers lab when host absent", () => {
+  it("prefers native when host absent (H1 browser create→unlock)", () => {
     const resolved = resolveDesktopUiDeviceUnlockPort({
       isNativeRuntime: false,
+      forceLabStubs: false,
+      labPort: lab,
+      nativePort: native,
+    });
+    expect(resolved.source).toBe("native");
+    expect(resolved.port).toBe(native);
+  });
+
+  it("prefers lab when stubs forced even if host absent", () => {
+    const resolved = resolveDesktopUiDeviceUnlockPort({
+      isNativeRuntime: false,
+      forceLabStubs: true,
       labPort: lab,
       nativePort: native,
     });
     expect(resolved.source).toBe("lab");
+    expect(resolved.port).toBe(lab);
   });
 
   it("prefers native when Tauri present and stubs off", () => {

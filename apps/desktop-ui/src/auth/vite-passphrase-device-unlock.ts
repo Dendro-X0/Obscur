@@ -5,12 +5,116 @@ import { derivePublicKeyHex } from "@dweb/crypto/derive-public-key-hex";
 import { encryptPrivateKeyHex } from "@dweb/crypto/encrypt-private-key-hex";
 import { generatePrivateKeyHex } from "@dweb/crypto/generate-private-key-hex";
 import type { DeviceUnlockHandlers } from "@obscur/auth-engine";
+import { UnlockRateLimitError } from "./unlock-attempt-rate-limit";
+import { resolveTauriInvoke } from "../shell/window-tauri";
+import {
+  AUTH_STORAGE_LOCK_CMD,
+  AUTH_STORAGE_UNLOCK_PASSPHRASE_CMD,
+  createNativeAuthStorePorts,
+} from "./native-auth-store-ports";
 
 /**
- * Cut 4.4 / 11.1 — Vite passphrase DeviceUnlockHandlers + identity bootstrap.
+ * Cut 4.4 / 11.1 / K2d / K2e / K67 — Vite passphrase DeviceUnlockHandlers + identity bootstrap.
  * Reads/writes `obscur.identity.record::${profileId}` — same key convention as Next, no pwa import.
- * Does NOT invent PDK / open_database / storage-at-rest unlock (Cut 3 fence).
+ * Does NOT invent a parallel PDK opener (Cut 3 fence) — when Tauri is present, unlock/lock
+ * go through AuthStorePorts (shell cmds).
  */
+
+export const NATIVE_STORAGE_UNLOCK_PASSPHRASE_CMD = AUTH_STORAGE_UNLOCK_PASSPHRASE_CMD;
+
+export const NATIVE_STORAGE_LOCK_CMD = AUTH_STORAGE_LOCK_CMD;
+
+const UNLOCK_RATE_LIMITED_PREFIX = "UNLOCK_RATE_LIMITED:";
+
+/** Parse Tauri / kernel rate-limit error shape. */
+export const parseUnlockRateLimitedMessage = (
+  message: string,
+): number | null => {
+  const trimmed = message.trim();
+  const idx = trimmed.indexOf(UNLOCK_RATE_LIMITED_PREFIX);
+  if (idx < 0) {
+    return null;
+  }
+  const raw = trimmed.slice(idx + UNLOCK_RATE_LIMITED_PREFIX.length).split(/\s|:/)[0] ?? "";
+  const retryAfterMs = Number.parseInt(raw, 10);
+  return Number.isFinite(retryAfterMs) && retryAfterMs >= 0 ? retryAfterMs : null;
+};
+
+export type NativeStorageUnlockInvoke = (
+  profileId: string,
+  passphrase: string,
+) => Promise<string>;
+
+const defaultNativeStorageUnlockInvoke: NativeStorageUnlockInvoke = async (
+  profileId,
+  passphrase,
+) => createNativeAuthStorePorts({ profileId }).unlockWithPassphrase(passphrase);
+
+/** Best-effort native storage unlock after identity decrypt; skip when Tauri absent. */
+export const maybeInvokeNativeStorageUnlockPassphrase = async (params: Readonly<{
+  profileId: string;
+  passphrase: string;
+  invokeNativeStorageUnlock?: NativeStorageUnlockInvoke | null;
+}>): Promise<void> => {
+  const invokeFn = params.invokeNativeStorageUnlock === undefined
+    ? defaultNativeStorageUnlockInvoke
+    : params.invokeNativeStorageUnlock;
+  if (invokeFn === null) {
+    return;
+  }
+  if (
+    params.invokeNativeStorageUnlock === undefined
+    && resolveTauriInvoke() === null
+  ) {
+    return;
+  }
+  try {
+    await invokeFn(params.profileId, params.passphrase);
+  } catch (error) {
+    const message = error instanceof Error ? error.message : String(error);
+    const retryAfterMs = parseUnlockRateLimitedMessage(message);
+    if (retryAfterMs !== null) {
+      throw new UnlockRateLimitError(retryAfterMs);
+    }
+    throw error instanceof Error ? error : new Error(message);
+  }
+};
+
+export type NativeStorageLockInvoke = (profileId: string) => Promise<void>;
+
+const defaultNativeStorageLockInvoke: NativeStorageLockInvoke = async (profileId) => {
+  await createNativeAuthStorePorts({ profileId }).lock();
+};
+
+/**
+ * K2e — best-effort native storage lock before remaster session clear.
+ * Skip when Tauri absent. Failures are swallowed by callers that still clear UI session
+ * (kernel Cut 0.4 owns clear-DB refuse when PDK missing).
+ */
+export const maybeInvokeNativeStorageLock = async (params: Readonly<{
+  profileId: string;
+  invokeNativeStorageLock?: NativeStorageLockInvoke | null;
+}>): Promise<{ ok: true } | { ok: false; message: string }> => {
+  const invokeFn = params.invokeNativeStorageLock === undefined
+    ? defaultNativeStorageLockInvoke
+    : params.invokeNativeStorageLock;
+  if (invokeFn === null) {
+    return { ok: true };
+  }
+  if (
+    params.invokeNativeStorageLock === undefined
+    && resolveTauriInvoke() === null
+  ) {
+    return { ok: true };
+  }
+  try {
+    await invokeFn(params.profileId);
+    return { ok: true };
+  } catch (error) {
+    const message = error instanceof Error ? error.message : String(error);
+    return { ok: false, message };
+  }
+};
 
 export const VITE_IDENTITY_RECORD_STORAGE_BASE_KEY = "obscur.identity.record";
 
@@ -110,6 +214,11 @@ export const createVitePassphraseIdentity = async (params: Readonly<{
 
 export type CreateVitePassphraseDeviceUnlockHandlersParams = Readonly<{
   readIdentityRecord?: (profileId: string) => ViteIdentityRecord | null;
+  /**
+   * K2d — inject Tauri storage unlock; `null` forces identity-only (lab).
+   * Default: invoke when Tauri present, skip when absent.
+   */
+  invokeNativeStorageUnlock?: NativeStorageUnlockInvoke | null;
 }>;
 
 export const createVitePassphraseDeviceUnlockHandlers = (
@@ -142,6 +251,11 @@ export const createVitePassphraseDeviceUnlockHandlers = (
         }
         throw error;
       }
+      await maybeInvokeNativeStorageUnlockPassphrase({
+        profileId: request.profileId,
+        passphrase: request.passphrase,
+        invokeNativeStorageUnlock: params.invokeNativeStorageUnlock,
+      });
       return {
         profileId: request.profileId,
         publicKeyHex: request.expectedPublicKeyHex as PublicKeyHex,

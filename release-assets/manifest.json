@@ -1,30 +1,30 @@
 {
   "schema": "obscur.release-assets.manifest@1.0.0",
-  "generatedAt": "2026-11-12T05:06:55.000Z",
-  "gitCommit": "507f1ad1",
+  "generatedAt": "2026-12-02T19:31:36.457Z",
+  "gitCommit": "150f5700",
   "version": "2.0.0",
-  "releaseTag": "2.0.0-beta.11",
+  "releaseTag": "2.0.0-beta.13",
   "signingPolicy": "unsigned",
   "signingPolicyDoc": "docs/program/obscur-v2-phase3-signing-policy.md",
   "signingPolicySignedAt": "2026-07-04T10:10:00Z",
-  "sourceRun": "Full Release success run 43147384440 \u00b7 tag v2.0.0-beta.11 \u00b7 Linux AppImage healed (apt YAML fix)",
-  "clientBuildStamp": "shell-from-ci-v2.0.0-beta.11-linux-heal",
+  "sourceRun": "local pnpm desktop:package · named ask next cut with HFR · 2026-12-02",
+  "clientBuildStamp": "shell-local-v2.0.0-beta.13-hfr",
   "artifacts": [
     {
       "platform": "windows",
       "kind": "nsis-installer",
-      "buildCommand": "Obscur Full Release CI (desktop-windows) \u00b7 run 43147384440",
+      "buildCommand": "pnpm desktop:package (local · HFR cut)",
       "path": "release-assets/windows/Obscur_2.0.0_x64-setup.exe",
       "fileName": "Obscur_2.0.0_x64-setup.exe",
-      "sizeBytes": 7599093,
-      "sha256": "ebeef0a7022ce3d118bde3d60dee9d6dc2a3fdf3032f94924ef471e12cfa5e12",
-      "builtAt": "2026-11-12T03:40:00Z",
-      "notes": "v2.0.0-beta.11 Windows NSIS from Full Release run 43147384440 (local re-sync)."
+      "sizeBytes": 12843021,
+      "sha256": "5fa93d9aa9aba01225cd05034076d740c9aace046ba1d8606d22e1f4fcb3fd7f",
+      "builtAt": "2026-12-02T19:30:00Z",
+      "notes": "v2.0.0-beta.13 Windows NSIS · human-first-remaster HFR1–HFR5 face · unsigned"
     },
     {
       "platform": "macos",
       "kind": "dmg",
-      "buildCommand": "Obscur Full Release CI (desktop-macos) \u00b7 run 43147384440",
+      "buildCommand": "Obscur Full Release CI (desktop-macos) · run 43147384440",
       "path": "release-assets/macos/Obscur_2.0.0_aarch64.dmg",
       "fileName": "Obscur_2.0.0_aarch64.dmg",
       "sizeBytes": 9163902,
@@ -35,7 +35,7 @@
     {
       "platform": "macos",
       "kind": "dmg",
-      "buildCommand": "Obscur Full Release CI (desktop-macos) \u00b7 run 43147384440",
+      "buildCommand": "Obscur Full Release CI (desktop-macos) · run 43147384440",
       "path": "release-assets/macos/Obscur_2.0.0_x64.dmg",
       "fileName": "Obscur_2.0.0_x64.dmg",
       "sizeBytes": 9617357,
@@ -46,7 +46,7 @@
     {
       "platform": "linux",
       "kind": "appimage",
-      "buildCommand": "Obscur Full Release CI (desktop-linux) \u00b7 run 43147384440",
+      "buildCommand": "Obscur Full Release CI (desktop-linux) · run 43147384440",
       "path": "release-assets/linux/Obscur_2.0.0_amd64.AppImage",
       "fileName": "Obscur_2.0.0_amd64.AppImage",
       "sizeBytes": 88050168,
@@ -57,7 +57,7 @@
     {
       "platform": "web",
       "kind": "pwa-static-tarball",
-      "buildCommand": "Obscur Full Release CI (web-pwa) \u00b7 run 43147384440",
+      "buildCommand": "Obscur Full Release CI (web-pwa) · run 43147384440",
       "path": "release-assets/web/obscur-pwa-static.tar.gz",
       "fileName": "obscur-pwa-static.tar.gz",
       "sizeBytes": 2597353,
@@ -68,7 +68,7 @@
     {
       "platform": "android",
       "kind": "apk-universal-release-unsigned",
-      "buildCommand": "Obscur Full Release CI (mobile-android) \u00b7 run 43147384440",
+      "buildCommand": "Obscur Full Release CI (mobile-android) · run 43147384440",
       "path": "release-assets/android/Obscur_2.0.0_app-universal-release-unsigned.apk",
       "fileName": "Obscur_2.0.0_app-universal-release-unsigned.apk",
       "sizeBytes": 68420747,
@@ -82,7 +82,7 @@
     {
       "platform": "android",
       "kind": "aab-universal-release",
-      "buildCommand": "Obscur Full Release CI (mobile-android) \u00b7 run 43147384440",
+      "buildCommand": "Obscur Full Release CI (mobile-android) · run 43147384440",
       "path": "release-assets/android/Obscur_2.0.0_app-universal-release.aab",
       "fileName": "Obscur_2.0.0_app-universal-release.aab",
       "sizeBytes": 39000310,
@@ -90,17 +90,17 @@
       "builtAt": "2026-11-12T03:40:00Z",
       "notes": "v2.0.0-beta.11 Android AAB from Full Release run 43147384440.",
       "abiFilter": "universal",
-      "note": "Play Console AAB when keystore ready \u2014 not a sideload APK"
+      "note": "Play Console AAB when keystore ready — not a sideload APK"
     }
   ],
   "notes": [
     "Public GitHub release tag: v2.0.0-beta.11 (package tree 2.0.0)",
-    "Official Beta remaster face = Vite apps/desktop-ui \u00b7 Continuity product door \u00b7 Soft L3 Fixed / Continuity Pass not claimed",
+    "Official Beta remaster face = Vite apps/desktop-ui · Continuity product door · Soft L3 Fixed / Continuity Pass not claimed",
     "Website /download hrefs resolve to GitHub Releases download URLs for releaseTag",
     "Windows + macOS + Linux AppImage + Android + web on GitHub release (Full Release 43147384440)",
     "Local release-assets: Windows + macOS + Linux + Android + web synced from Full Release run 43147384440",
-    "Unsigned / self-signed \u2014 SmartScreen / Gatekeeper / sideload warnings expected",
+    "Unsigned / self-signed — SmartScreen / Gatekeeper / sideload warnings expected",
     "Installer filenames embed package semver 2.0.0 (not the marketing beta tag)",
-    "Built from main @ 96177f93 \u2014 Full Release run 43147384440"
+    "Built from main @ 96177f93 — Full Release run 43147384440"
   ]
 }

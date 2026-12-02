@@ -3,10 +3,38 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="dark light" />
+    <meta name="theme-color" content="#12101a" />
+    <meta
+      name="description"
+      content="Obscur — private-trust desktop messenger. Local profiles · optional hardened transport · methods available ≠ Continuity Pass."
+    />
     <title>Obscur</title>
+    <link rel="icon" type="image/svg+xml" href="/obscur-logo-dark.svg" />
+    <!-- LH2 — critical shell paint before module CSS/JS (FCP) · React replaces #root -->
+    <style>
+      html,
+      body {
+        margin: 0;
+        min-height: 100%;
+        background: #12101a;
+        color: #f4f2ff;
+      }
+      #root {
+        min-height: 100vh;
+      }
+      .lh2-boot-brand {
+        margin: 0;
+        padding: 2rem 1.25rem;
+        font: 650 2rem/1.15 ui-sans-serif, system-ui, sans-serif;
+        letter-spacing: -0.02em;
+      }
+    </style>
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root">
+      <p class="lh2-boot-brand" data-obscur-visual="lh2">Obscur</p>
+    </div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

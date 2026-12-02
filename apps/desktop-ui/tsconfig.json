@@ -20,5 +20,12 @@
     "types": ["vite/client"]
   },
   "include": ["src"],
-  "exclude": ["src/**/*.test.ts", "src/**/*.contract.test.ts"]
+  "exclude": [
+    "src/**/*.test.ts",
+    "src/**/*.contract.test.ts",
+    "src/voice/conference-artifact.ts",
+    "src/voice/p2-camera-usable-artifact.ts",
+    "src/voice/stranger-hitch-artifact.ts",
+    "src/trust/b4-mesh-soft-l3-schedule-l2-soak.ts"
+  ]
 }
