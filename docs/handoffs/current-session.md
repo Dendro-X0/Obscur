@@ -1,9 +1,9 @@
 # Current Session Handoff
 
-- Last Updated (UTC): 2026-12-02T19:44:00Z
-- Session Status: **ACTIVE** · **NAMED-ASK** · **v2.0.0-beta.13 Published (HFR face)** · **human-first-remaster CLOSED (practical)** · **HFR1–HFR5 Landed (L1)** · FEATURE-FIRST LEFT · M5 tips Landed retained · SDK Pass false · olmClaimable false · dualLoginClaimable false · torVerifiedClaimable tip false · sfuVideoClaimable false · productionDhtPass false · M6a/M6b Pass retained · operatorColdRunPass false · NEXT friends/tech demo or stop · ≠ invent Pass / MainShell
+- Last Updated (UTC): 2026-12-19T15:40:00Z
+- Session Status: **HOLD** · **Settings seamless stage-card densify Landed** · **DCS6 Landed** · **PB8 Waves 2–12 Landed** · bubble hover+width polish Landed · client queue closed · GA live PARKED · live-secret HOLD · **gaClaimable false**
 - Active Owner: ENGINE-LAB
-- New-chat boot: docs/program/solo-large-batch-queue-2026-12.md · docs/handoffs/session-checkpoint-2026-12-02-next-cut-with-hfr.md · docs/handoffs/current-session.md
+- New-chat boot: docs/handoffs/session-checkpoint-2026-12-19-settings-seamless-stage-card.md · docs/program/remaster-ui-north-star-2026-12.md · docs/program/retained-pass-no-recredential-law-2026-12.md · docs/handoffs/current-session.md
 - Release: https://github.com/Dendro-X0/Obscur/releases/tag/v2.0.0-beta.13 · SHA `5fa93d9aa9aba01225cd05034076d740c9aace046ba1d8606d22e1f4fcb3fd7f`
 
 
@@ -44,11 +44,41 @@ Public name stays Obscur. Nostr module working name remains Obscur-Nostr until r
 
 ## Active Objective
 
-**NAMED-ASK `next cut with HFR`** — **v2.0.0-beta.13 Published** (Win NSIS · HFR1–HFR5 face) · [checkpoint](./session-checkpoint-2026-12-02-next-cut-with-hfr.md) · [release](../releases/v2.0.0-beta.13-release.md). `operatorColdRunPass=false`. FEATURE-FIRST LEFT · Pass invent false · ≠ MainShell / GA. NEXT: friends/tech demo on beta.13 · or stop.
+**Settings seamless stage-card densify Landed** — [checkpoint](./session-checkpoint-2026-12-19-settings-seamless-stage-card.md) · [north star](../program/remaster-ui-north-star-2026-12.md) · no nav\|panel divider · large stage card · Identity/Profiles flush · air under SETTINGS chrome · Soft L3 invent false · Pass invent false · backend not touched by CSS/CDP loop.  
+**PB8 Waves 2–12 Landed** — [checkpoint](./session-checkpoint-2026-12-17-pre-beta8-wave12-bubble-polish.md) · [tip](../program/pre-beta8-visual-port-2026-12.md) · product-chrome densify practical close · Search/soak residuals unpaid · Soft L3 invent false · Pass invent false.  
+**Bubble polish Landed** — side-actions JS linger + long-bubble cap `48rem`/`52rem` @85% · [MB1 brief](../program/message-bubbles-chat-pixel-brief-2026-12.md) · ≠ Pass invent.  
+**GA10e Pass** — [stamp](./session-checkpoint-2026-12-13-ga10-pass-stamp.md) · `GA10_COLD_RUN_CLAIMABLE` **true** · **gaClaimable false**.  
+**SFI3–SFI15 retained** — Files + Discovery + Continuity + Privacy + Network/Trust + Voice + Chats + Auth + Groups + Community + Settings Search·Data + product i18n + Matrix stranger residuals · `verify:stranger-first-impression-wave15`.  
+**PP1 Landed (L1)** — remaster durable identity AppData sidecar · `verify:pp1-durable-identity` · Continuity invent false.  
+**PP2 Landed (L1)** — orphan CRM clear on identity recreate · `verify:pp2-orphan-crm-clear` · vanity ≠ durable key.  
+**AS1 Landed (L1)** — Plane A account spine law · `verify:as1-account-spine` · Continuity/sync invent false.  
+**AS2 Landed (L1)** — Plane A CRM sole owner · `verify:as2-account-spine-crm` · Soft L3 invent false.  
+**AS3 Landed (L1)** — Continuity Plane A account I/O · `verify:as3-account-spine-continuity` · Continuity Pass invent false.  
+**AS4 Landed (L1 design)** — Account sync carrier · `verify:as4-account-spine-sync` · `claimable` **false**.  
+**AS4b Landed (L1)** — Live remaster account-state sync · `verify:as4b-account-spine-sync-live` · `claimable` **false** · remote sync Pass invent false.  
+**PP2 dual-profile live Pass** — recreate A · Share Me → B · `pp2-dual-profile-live-prove-latest` · Soft L3 invent false.  
+**GA live reopen Blocked (operator)** — named ask without volunteered secrets · PARKED retained · ≠ ask ENV.  
+**SFI11 Landed (L1)** — Groups Soft L3 / multiparty invent laundry demoted · `verify:stranger-first-impression-wave11` · invent Pass false.  
+**SFI12 Landed (L1)** — Community Soft L3 / leave / registry invent laundry demoted · `verify:stranger-first-impression-wave12` · invent Pass false.  
+**SFI13 Landed (L1)** — Settings Search·Data Soft L3 invent soak-gated · `verify:stranger-first-impression-wave13` · invent Pass false.  
+**SFI14 Landed (L1)** — product i18n Soft L3 / Pass invent demoted · `verify:stranger-first-impression-wave14` · invent Pass false.  
+**SFI15 Landed (L1)** — Matrix Olm invent laundry demoted · `verify:stranger-first-impression-wave15` · invent Pass false.  
+**DCS0 Landed (L1)** — default completion sequence binding · `verify:default-completion-sequence` · continue = next unpaid DCS.  
+**DCS1 Landed (L1)** — SFI residual band practical close · `verify:dcs1-sfi-band-close`.  
+**DCS2 Landed (L1)** — packaged freshness · `desktop:build:exe`.  
+**DCS3 Landed (L1)** — remote-sync readiness · `verify:dcs3-remote-sync-readiness` · harness Ready · dual-device Pass unpaid · `claimable` **false**.  
+**DCS4 Landed (L1)** — Plane A wipe/recreate sole owner · `verify:dcs4-account-spine-wipe` · Soft L3 invent false.  
+**DCS5 Landed (L1)** — donor-cue density audit · `verify:dcs5-donor-cue-density-audit` · aesthetic invent false · live UX claim unpaid.  
+**DCS6 Landed (L1)** — GA exit honesty shelf · `verify:dcs6-ga-exit-honesty-shelf` · `gaClaimable` **false** · client DCS queue closed.  
+**MPP1b retained:** [multi-profile Pass](./session-checkpoint-2026-12-13-multi-profile-pass.md) · `MULTI_PROFILE_PASS_CLAIMABLE` **true**.  
+**Parents retained:** umbrella AV Pass · AVP1c · reaction+typing sync Pass · Tor Verified · Soft L3 Fixed · GA-defer ACK (GA4/5/6 live) · live-secret HOLD.  
+**Proof:** `verify:ga10` · `verify:stranger-first-impression-wave10` · `verify:multi-profile-pass` · `test:ensure-latest-packaged:check`  
+**Retained:** Tor Verified packaged T5 A+B+C · `MOAT_CLAIMABLE` true · Moat Pass PARKED · `REACTION_SYNC_CLAIMABLE` true · `TYPING_PRESENCE_DELIVERY_SYNC_CLAIMABLE` true · R5e 1:1 video usable · P2 camera L2 · Soft L3 Fixed · GA4/GA5/GA6 GA-defer (ACK) · GA10e Pass · Continuity · Matrix cleartext · umbrella `AV_CLAIMABLE` true · face `MULTI_PROFILE_PASS` stamps **true**.
 
 ## Sequencing
 
 ```text
+DECISION 2026-12-19 — Settings seamless stage-card densify Landed · no divider · stage card · flush Identity · Soft L3/Pass invent false · HOLD
 DECISION 2026-11 — SUPERSEDE strangler-only / no-mega-refactor for REWRITE BAND (maintainer confirmed)
 DECISION 2026-11-12 — Ambition reset · multi-month gap map M0–M6 · remaster ≠ fully featured
 PT0–PT3 contact/trust CRM — CLOSED (L1) · Soft L3 Fixed Pass claimed 2026-12-01 (Tauri)
@@ -83,25 +113,176 @@ DECISION 2026-12-02 — named ask human-first-remaster HFR5 · demo-kit remaster
 DECISION 2026-12-02 — named ask NAMED-ASK outside this band · HFR idle · wait explicit outside-band tip · ≠ invent Pass
 DECISION 2026-12-02 — named ask operator tagged-build cold-run · beta.12 release-exe smoke Landed · operatorColdRunPass false
 DECISION 2026-12-02 — named ask next cut with HFR · v2.0.0-beta.13 Published · HFR face in NSIS · operatorColdRunPass false
+DECISION 2026-12-03 — named ask Matrix promote · Pass bar design + vite_lab verify/implement · Pass invent false
+DECISION 2026-12-03 — named ask Pass claim · Matrix promote cleartext Pass · matrixPromotePassClaimable=true · olmClaimable false
+DECISION 2026-12-03 — named ask vodozemac wasm tip · browser WASM URL + keys publish Landed · olmClaimable false
+DECISION 2026-12-03 — named ask Tor Verified · Tor Verified Pass · torVerifiedClaimable=true · packaged A+B+C onion · ≠ Moat / TB parity
+DECISION 2026-12-03 — named ask SFU video · Pass bar Landed · sfuVideoClaimable=false · Pass Incomplete (L3 owed)
+DECISION 2026-12-03 — named ask camera/live SFU L3 · tip path Landed · L3 evidence Incomplete · sfuVideoClaimable=false
+DECISION 2026-12-03 — named ask Pass claim · Incomplete refused · sfuVideoClaimable=false · no live operator L3
+DECISION 2026-12-03 — named ask human-first-remaster HFR6 · stranger Calls human face Landed · Pass invent false
+DECISION 2026-12-03 — named ask human-first-remaster HFR7 · Unlock auth face UX polish Landed · Pass invent false
+DECISION 2026-12-03 — named ask human-first-remaster HFR8 · product messenger stranger shell Landed · MainShell dump false · Pass invent false
+DECISION 2026-12-03 — named ask human-first-remaster HFR9 · human product visual reclaim Landed · MainShell dump false · Pass invent false
+DECISION 2026-12-03 — named ask human-first-remaster HFR10 · light theme dual Landed · MainShell dump false · Pass invent false
+DECISION 2026-12-03 — named ask remaster module validation before UI refactor · CodaCtrl OFP2 · frontend refactor blocked
+DECISION 2026-12-03 — named ask continue Incomplete L3 rows · Matrix Blocked · Soft L3 dual Blocked/PAUSED · SFU Incomplete · Network OK
+DECISION 2026-12-03 — named ask retry Incomplete L3 · Matrix live cleartext Pass · Soft L3 dual Blocked/PAUSED · SFU Incomplete · Network OK · olmClaimable false
+DECISION 2026-12-03 — named ask continue until modules validated · matrix Closed practical · UI/UX unblocked · SFU Incomplete + Soft L3 remount PAUSED retained · Pass invent false
+DECISION 2026-12-03 — named ask Settings visual-donor Wave 1 · Settings shell reclaim Landed · MainShell dump false · Pass invent false · NEXT messenger fidelity Wave 2 named-ask
+DECISION 2026-12-03 — named ask messenger fidelity Wave 2 · responsive/motion reclaim Landed · MainShell dump false · Pass invent false
+DECISION 2026-12-03 — named ask Settings Calls panel Wave 3 · Calls product chrome Landed · MainShell dump false · Pass invent false · sfuVideoClaimable false
+DECISION 2026-12-03 — named ask HFR11 messenger stranger lab demote · preference strips / dual empty / Soft L3 strip Landed · MainShell dump false · Pass invent false
+DECISION 2026-12-03 — named ask HFR12 full-bleed desktop shell · no portrait gutters Landed · MainShell dump false · Pass invent false
+DECISION 2026-12-03 — named ask HFR13 flush edge · kill window padding ring Landed · MainShell dump false · Pass invent false
+DECISION 2026-12-03 — named ask HFR14 doors stranger human face · Landed · MainShell dump false · Pass invent false
+DECISION 2026-12-03 — named ask HFR15 transient product kit (preview · skeleton · empty) · Landed · style extract · ≠ MainShell dump
+DECISION 2026-12-03 — named ask HFR16 Settings Identity (P1) · Landed · card/avatar/rows · ≠ MainShell dump · ≠ avatar upload Pass
+DECISION 2026-12-03 — named ask HFR17 Trust rows (P2) · Landed · contact rows · scope nav · add dialog · ≠ Soft L3 Pass invent
+DECISION 2026-12-03 — named ask HFR18 Files vault grid (P3) · Landed · VaultFileTile · Secure Upload · gallery · ≠ AV Pass invent
+DECISION 2026-12-03 — named ask HFR19 Groups room list (P4) · Landed · GroupRoomRow · create dialog · scope nav · ≠ multiparty sync Pass invent
+DECISION 2026-12-03 — named ask HFR20 Continuity guided face (P5) · Landed · BackupCard · DeviceRow · scope nav · ≠ Continuity Pass invent
+DECISION 2026-12-03 — named ask HFR21 atmosphere (P7) · Landed · dual-theme atmosphere tokens · ≠ Continuity Pass invent · ≠ MainShell dump
+DECISION 2026-12-03 — named ask HFR22 transient/call overlays (P6/P8) · Landed · toast/confirm/consent/progress + voice-call-overlay · ≠ SFU video Pass invent · ≠ MainShell dump
+DECISION 2026-12-03 — named ask HFR23 Settings v0 reclaim · Landed · shell/Identity/Privacy/Tor · ≠ Moat invent · ≠ MainShell dump
+DECISION 2026-12-04 — named ask HFR24 Groups further polish · Landed · product face densify · empty CTA · invent footer soak · ≠ multiparty sync Pass invent · ≠ MainShell dump
+DECISION 2026-12-04 — named ask remaster boot blank/crash · Landed (L1) Vite dropdown-menu optimizeDeps.include · ≠ invent native-perf Pass · Soft L3 remount PAUSED · ≠ MainShell dump
+DECISION 2026-12-04 — named ask HFR25 Settings residual reclaim · Landed · Home/Matrix/Network/Search/Data human · lab soak · ≠ MainShell dump · Soft L3 remount PAUSED
+DECISION 2026-12-04 — named ask HFR26 Settings comprehensive overhaul · Landed slice 1 · quiet nav · 48rem · rail/danger · ≠ MainShell dump · Soft L3 remount PAUSED
+DECISION 2026-12-04 — named ask HFR27 Settings centered composition · Landed · legacy Obscur stage · ≤72rem centered · ≠ MainShell dump · Soft L3 remount PAUSED
+DECISION 2026-12-04 — named ask HFR28 Settings polish + localization · Landed · en/cn/es/fr/de · RemasterI18nProvider · ≠ MainShell dump · Soft L3 remount PAUSED
+DECISION 2026-12-04 — named ask HFR29 Settings stage redesign · Landed · content-sized stage · section grids · ≠ MainShell dump · Soft L3 remount PAUSED
+DECISION 2026-12-04 — named ask GA release bar · Landed (specs) · remaster-owned pre-V2 outcomes · gaClaimable false · ≠ MainShell dump
+DECISION 2026-12-04 — named ask GA1 · GA1a empty thread product Landed (L1) · gaClaimable false · ≠ MainShell dump
+DECISION 2026-12-04 — named ask GA1b · composer edit/attach product cues Landed (L1) · gaClaimable false · ≠ edit sync Pass
+DECISION 2026-12-04 — named ask GA1c · Settings residual Tor/Calls/Search/Matrix headers Landed (L1) · gaClaimable false
+DECISION 2026-12-04 — named ask GA1d then GA1e · typing/presence + Files↔thread Landed (L1) · GA1 CLOSED practical · gaClaimable false
+DECISION 2026-12-04 — named ask GA2 Soft L3 remount reopen · Design Landed (L1) · L2 Blocked (operator) · remountClaimable false · Fixed Pass retained
+DECISION 2026-12-04 — named ask GA2b Soft L3 remount soak · Landed · remountClaimable true · Fixed retained · GA2c stamp owed · gaClaimable false
+DECISION 2026-12-04 — named ask GA2c Soft L3 remount Pass stamp · CLOSED · remountClaimable true · Fixed retained · gaClaimable false
+DECISION 2026-12-04 — named ask GA3 Continuity · Design Landed (L1) · L4 Blocked (operator / l4_env) · continuityGaClaimable false · Pass tip + M4b L3 retained
+DECISION 2026-12-05 — named ask GA3b Continuity L4 soak · attempted Blocked (packaged CDP B / unlock session_inactive) · continuityGaClaimable false · harness Ready
+DECISION 2026-12-05 — named ask GA3b retry · packaged dual unlock (obscur-lab-a create/reset · obscur-lab-b profile-2) · L4 soak Pass · continuityGaClaimable true
+DECISION 2026-12-05 — named ask GA3c Continuity GA Pass stamp · CLOSED · continuityGaClaimable true · Pass tip + M4b L3 retained · gaClaimable false
+DECISION 2026-12-05 — named ask testing latest-build standard · packaged-exe freshness gate Landed · GA3 Blocks stale exe · vite-lab preferred daily
+DECISION 2026-12-05 — named ask GA4 Matrix Olm · GA4a Design Landed (L1) · olmClaimable false · cleartext + product-path + vodozemac retained
+DECISION 2026-12-05 — named ask GA4b Matrix Olm L3 soak · attempted Blocked (network · M_UNKNOWN_TOKEN) · harness Ready · module olmClaimable false
+DECISION 2026-12-05 — named ask GA4b live re-soak PARKED (operator refuse ENV refresh loop) · GA4c refused while Blocked · next GA5 or stop
+DECISION 2026-12-05 — named ask GA5 SFU · GA5a Design Landed (L1) · module sfuVideoClaimable false · Incomplete L3 retained · gaClaimable false
+DECISION 2026-12-05 — named ask GA5b SFU L3 soak · harness Landed · live Blocked (operator · no OBSCUR_SFU_OPERATOR_URL) · module sfuVideoClaimable false · GA5c refuse while Blocked
+DECISION 2026-12-05 — GA5b live re-soak PARKED (operator refuse · no credentials · no ENV setup loops) · same class as GA4b Matrix PARK · ≠ ask ENV · ≠ invent Pass
+DECISION 2026-12-05 — PROJECT HOLD (indefinite) · credential re-verify loops harmed maintainer · Tor/Matrix retained Pass must not be re-asked · law retained-pass-no-recredential-law-2026-12.md
+DECISION 2026-12-05 — client resume · GA7a full-app i18n Design Landed · claimable false · live-secret HOLD retained · next GA7b doors
+DECISION 2026-12-05 — named ask GA7b · Auth/Continuity/Groups/nav t() wire Landed · claimable false · residual GA7c
+DECISION 2026-12-05 — named ask GA7c · residual + Pass stamp · fullAppI18nClaimable true · ga7c · gaClaimable false · next GA8/GA9
+DECISION 2026-12-05 — named ask GA8 · GA8a Design Landed (L1) · verify:ga8 green · depthClaimable false · thin faces retained · next GA8b
+DECISION 2026-12-05 — named ask GA8b · notify prefs + Trust blocked depth Landed · depthClaimable false · next GA8c
+DECISION 2026-12-05 — named ask GA8c · privacy polish + Pass stamp CLOSED · GA8_DEPTH_CLAIMABLE true · ga8c · gaClaimable false · next GA9
+DECISION 2026-12-05 — named ask GA9 · GA9a Design Landed (L1) · verify:ga9 · membershipClaimable false · thin faces retained · next GA9b
+DECISION 2026-12-05 — named ask GA9b · stranger membership polish Landed · membershipClaimable false · next GA9c
+DECISION 2026-12-05 — named ask GA9c · Pass stamp CLOSED · GA9_MEMBERSHIP_CLAIMABLE true · ga9c · gaClaimable false · next GA10
+DECISION 2026-12-05 — named ask GA10 · GA10a Design Landed (L1) · verify:ga10 · coldRunClaimable false · thin faces retained · next GA10b
+DECISION 2026-12-05 — named ask GA10b · limitations ↔ GA bar + freshness honesty Landed · ga10b · coldRunClaimable false · next GA10c
+DECISION 2026-12-05 — named ask GA10c · Pass stamp Blocked (operator) · freshness stale · claim checklist honesty · coldRunClaimable false · gaClaimable false
+DECISION 2026-12-05 — named ask Settings Identity UX · HFR30 Landed · dirty Save · inline create · quiet Refresh · ≠ MainShell · ≠ invent Pass
+DECISION 2026-12-05 — Settings stage uncoordinated layouts · HFR31 Landed · Home/Matrix/Network/Data grid + docks · ≠ MainShell · ≠ invent Pass
+DECISION 2026-12-05 — title bar chrome polish · HFR32 Landed · trailing cluster + quiet Lock · ≠ MainShell · ≠ invent Pass
+DECISION 2026-12-05 — Trust contacts social roster · HFR33 Landed · dense rows · ⋯ overflow · ≠ MainShell · ≠ invent Pass
+DECISION 2026-12-05 — directory shell fill Trust+Groups · HFR34 Landed · usable well · lease soak · ≠ invent Pass
+DECISION 2026-12-05 — COURSE CORRECTION · stop invent aesthetic · Trust visual-donor Wave 1 Landed · migrate ConversationRow/network cues · ports only · ≠ MainShell · ≠ invent Pass
+DECISION 2026-12-05 — Trust visual-donor Wave 2 Landed · NetworkConnectionCard list migrate · human secondary · full-bleed · ≠ invent Pass
+DECISION 2026-12-05 — Settings visual-donor Wave 3 Landed · pre-V2 two-pane cue · stranger-minimal IA · Advanced · ≠ invent Pass
+DECISION 2026-12-05 — Files Faces Wave 2 Landed · MediaPlayerChrome · in-thread hydrate · PiP/speed honesty · ≠ invent Pass
+DECISION 2026-12-05 — Groups visual-donor Wave 1 Landed · GroupCard list migrate · ≠ invent aesthetic · ≠ invent Pass
+DECISION 2026-12-05 — Groups visual-donor Wave 2 Landed · directory chrome deepen · ≠ invent aesthetic · ≠ invent Pass
+DECISION 2026-12-05 — STRANGER-FIRST LAW · SFI1 Landed · demote bot/lab soak · screenshot essentials owed · ≠ invent Pass
+DECISION 2026-12-05 — SFI2 Landed · Chats·Network·Files·Community·Settings densify · ≠ invent Pass
+DECISION 2026-12-11 — named ask reaction sync Pass · RSP1a Design Landed (L1) · Pass stamp refused · REACTION_SYNC_CLAIMABLE false · Blocked (incomplete_wire) · ≠ Soft L3 invent · ≠ ask ENV
+DECISION 2026-12-11 — named ask Soft L3 · Fixed+contact+remount Pass retained · no re-soak · check-only Blocked ≠ revoke · soak-pass-retained pin · ≠ ask ENV · ≠ invent Pass
+DECISION 2026-12-11 — named ask densify invent Soft L3 · DIS1 Landed (L1) · Soft L3 invent laundry demoted · Soft L3 Pass invent false · retained Soft L3 tips unchanged · ≠ ask ENV
+DECISION 2026-12-11 — named ask Soft L3 Pass invent · SL3PI invent refused · SOFT_L3_PASS_INVENT false · Fixed/contact/remount retained · DIS1 ≠ Pass · ≠ re-soak · ≠ ask ENV
+DECISION 2026-12-12 — named ask maintainer 签 GA-defer · GA4/GA5/GA6/GA10 GA-defer (ACK) · claimables false · gaClaimable false · ≠ invent Pass · ≠ ask ENV · ≠ re-soak
+DECISION 2026-12-12 — next section · SJ1 / T13 Landed (L1) · search hits + jump densify · cloud search Pass false · ≠ Soft L3 invent · ≠ invent Pass
+DECISION 2026-12-12 — named ask T9 consent · CG1 Landed (L1) · media + quarantine RemasterConfirmDialog · invent laundry lab-only · AV/SFU Pass invent false · ≠ Soft L3 invent · ≠ invent Pass
+DECISION 2026-12-12 — named ask AV Pass · AVP1a Design Landed (L1) · umbrella invent refused · AV_CLAIMABLE false · Blocked (dual_profile_proof) · R5e/P2 retained · ≠ SFU invent · ≠ ask ENV
+DECISION 2026-12-12 — named ask invent from CG1 · CG1PI invent refused · CG1_PASS_INVENT false · densify ≠ Pass · AVP1/R5e/P2 retained · ≠ Soft L3 invent · ≠ ask ENV
+DECISION 2026-12-12 — next section · TPD1 / T14 Landed (L1) · typing/presence/delivery densify · sync Pass false · ≠ Soft L3 invent · ≠ invent Pass
+DECISION 2026-12-12 — named ask typing/presence/delivery sync Pass · TPS1a Design Landed (L1) · Pass stamp refused · TYPING_PRESENCE_DELIVERY_SYNC_CLAIMABLE false · Blocked (incomplete_wire) · TPD1 ≠ sync · ≠ ask ENV
+DECISION 2026-12-12 — named ask invent from TPD1 · TPD1PI invent refused · TPD1_PASS_INVENT false · densify ≠ Pass · TPS1a retained · ≠ Soft L3 invent · ≠ ask ENV
+DECISION 2026-12-12 — next section · RLY1 Landed (L1) · Settings Relays eyes densify · EmptyState + callouts · Tor/live mesh Pass false · ≠ Soft L3 invent · ≠ invent Pass
+DECISION 2026-12-12 — named ask Tor Verified pass · TVRS retained Pass · torVerifiedClaimable true · no re-soak · densify invent false · ≠ Moat/TB · ≠ ask ENV
+DECISION 2026-12-12 — named ask Moat · MRS1 claimable retained · Moat Pass invent refused · ≠ CAPTCHA/TB · ≠ Tor Verified invent · ≠ ask ENV
+DECISION 2026-12-12 — named ask CAPTCHA · CAP1 invent refused · BridgeDB CANCELLED · Moat claimable retained · ≠ Moat Pass · ≠ ask ENV
+DECISION 2026-12-12 — named ask CAPTCHA UI/solve · CAPUI invent refused · no challenge UI/solve · CAP1 retained · ≠ Moat Pass · ≠ ask ENV
+DECISION 2026-12-12 — named ask BridgeDB · BDB1 invent refused · CANCELLED retained · Rdsys path retained · ≠ CAPTCHA/Moat Pass · ≠ ask ENV
+DECISION 2026-12-12 — named ask CAPTCHA UI/solve (re) · CAPUI invent refused retained · no new fence · ≠ re-soak · ≠ ask ENV
+DECISION 2026-12-12 — named ask BridgeDB invent · BDB1 invent refused retained · BRIDGEDB_INVENT false · no new fence · ≠ re-soak · ≠ ask ENV
+DECISION 2026-12-12 — named ask Moat Pass · MPP1a Pass stamp refused · MOAT_PASS_CLAIMABLE false · claimable retained ≠ Pass · ≠ ask ENV
+DECISION 2026-12-12 — named ask claimable-as-Pass · CAPA invent refused · MOAT_CLAIMABLE ≠ Moat Pass · MPP1a retained · ≠ ask ENV
+DECISION 2026-12-12 — named ask TB parity · TBP1 invent refused · TB_PARITY_COMPLETE false · Tor Verified retained ≠ TB · ≠ ask ENV
 ```
+
+
+
+
 
 ## Next Atomic Step
 
 ```text
-SOLO LARGE-BATCH QUEUE — docs/program/solo-large-batch-queue-2026-12.md
-  BAND CLOSED (practical): human-first-remaster — HFR1–HFR5 Landed (L1)
-  CUT Published: v2.0.0-beta.13 — docs/handoffs/session-checkpoint-2026-12-02-next-cut-with-hfr.md
-  Installer SHA: 5fa93d9aa9aba01225cd05034076d740c9aace046ba1d8606d22e1f4fcb3fd7f
-  Kit: docs/assets/demo/human-first-remaster-2026-12/
-  NEXT: friends/tech demo on v2.0.0-beta.13 · or stop · or NAMED-ASK
-  operatorColdRunPass false · packagedDemoClaimable false · ≠ invent Pass
-  Closed retained: A+B+C+D+E · F1–F6 · M5 tips · VERIFY D · Soft L3 · Continuity tip · M6a/M6b · HFR1–HFR5 · beta.13
-  Pass invent false · olmClaimable false · dualLoginClaimable false · torVerifiedClaimable tip false ·
-    sfuVideoClaimable false · SDK Pass false · productionDhtPass false
-  PARKED: MainShell · Pass invent from L1 · cue-mine as product face · GA invent
-Do NOT invent Pass / MainShell / PWA dump from continue
-Do NOT invent post-HFR5 remaster chrome from bare continue — named ask only
-Do NOT claim HFR face missing on beta.13 — it is in this NSIS
+GA RELEASE QUEUE — specs/backend/ga-release-bar-2026-12.md · docs/program/ga-release-checklist-2026-12.md
+  STATUS: ACTIVE client-only · live-secret HOLD retained
+  LAW: docs/program/retained-pass-no-recredential-law-2026-12.md
+  TIP: GA-defer ACK'D · GA4/GA5/GA6 marketing defer · GA10e Pass · gaClaimable false · verify:ga-defer-ack
+    docs/handoffs/ga-defer-ack-package-2026-12.md
+    docs/handoffs/session-checkpoint-2026-12-12-ga-defer-ack.md
+  PROOF: signed ACK 2026-12-12 · invent Pass false · gaClaimable false · live PARKED/Blocked retained
+  THREAD CLOSED: 2026-12-13 · maintainer IDE lag → new chat · continuity: docs/handoffs/new-chat-continuity-2026-12-13-client-band-close.md
+  DONE THIS SESSION: MPP1b · stranger live · GA10e Pass · SFI3–SFI15 · DCS0–DCS6 · PP1 · PP2 · AS1–AS4 · AS4b · PP2 dual live · GA live reopen Blocked (operator) · packaged rebuild · hydration nit
+  DEFAULT SEQUENCE: docs/program/default-completion-sequence-2026-12.md · client queue CLOSED · continue → HOLD
+  NEXT: HOLD · DCS-LIVE PARKED (Olm / SFU / Company-DC only with volunteered secrets) · override named-ask only
+  DONE: densify stranger doors CodaCtrl eyes · Files Soft L3 laundry demote · DSDPI invent Pass **refused** · SL3DEI invent Soft L3 from densify eyes **refused**
+  OVERRIDE NAMED-ASK (optional):
+    · further screenshot depth named
+    · GA4b/GA5b/GA6 reopen only if secrets/URL volunteered unprompted in the same ask
+    · stop
+  LAW: DCS binding · AS1–AS4b Plane A · GA10e Pass · `gaClaimable` false · Soft L3 invent false · densify ≠ Pass · ≠ ask ENV
+  PARKED LIVE RETAINED: GA4b · GA5b · GA6 · DCS-LIVE · ≠ ENV nag
+  UI LAW (binding): stranger first impression · migrate donor shells · ≠ invent remaster aesthetic · ≠ bot-lab leak on demoFace
+  ACCOUNT LAW: docs/program/account-spine-plane-a-law-2026-12.md · L-SYNC-CARRIER-NOT-CHAT · CRM via resolveAccountSpineCrmPorts · Continuity via resolveAccountSpineContinuityPorts
+  RETAINED UI: SFI1–SFI15 (DCS1 closed) · Groups visual-donor Wave 1–2 · Files Faces Wave 1–3 · Community Faces Wave 1–2 · HFR30–HFR34 · Trust visual-donor Wave 1–2 · Settings visual-donor Wave 3
+
+  RETAINED EVIDENCE (do not re-ask / re-soak): Tor Verified · Matrix cleartext · carrier-ops · Continuity · Soft L3 · GA8 depth · GA9 membership · GA10c Blocked tip · AVP1c dual-profile AV ≥15s · umbrella AV Pass
+  PARKED LIVE: GA4b · GA5b · GA6 · ≠ ENV nag
+  TESTING STANDARD (2026-12): docs/program/testing-latest-build-standard-2026-12.md
+Do NOT re-verify Tor Verified or Matrix cleartext Pass
+Do NOT invent sfuVideoClaimable / SFU Pass from tip / lab.local / videoSessionReady
+Do NOT ask maintainer to set / refresh SFU or Matrix ENV (PARKED)
+Do NOT re-run GA5b / GA4b live soak to prove again after a Blocked tip
+Do NOT ask maintainer to refresh Matrix ENV / re-run GA4b live soak (PARKED)
+Do NOT invent olmClaimable / Olm Pass / GA4c from Blocked tip
+Do NOT invent dual_login / mxc Pass from continue
+Do NOT invent SFU / conference Pass from umbrella AV Pass stamp
+Do NOT invent live delta / Continuity Pass tip re-claim / M4b L3 invent from Partial tip
+Do NOT invent GA claim / gaClaimable true from GA3/GA4/GA5a/GA8/GA9/GA10 alone
+Do NOT invent operatorColdRunPass / GA10_COLD_RUN_CLAIMABLE from Blocked tip / stale exe
+Do NOT test against stale packaged exe when remaster sources are newer
+Do NOT invent Olm Pass / sfuVideoClaimable true from continue
+Do NOT invent Olm Pass / olmClaimable true from Matrix cleartext L3
+Do NOT invent SFU video Pass / sfuVideoClaimable true from Incomplete
+Do NOT invent MainShell / @/app/features dump as “parity”
+Do NOT invent push delivery Pass / gaClaimable from GA8c tip
+Do NOT invent Soft L3 from privacy typing/presence prefs
+Do NOT invent Continuity Pass / Soft L3 invent from Continuity honesty copy
+Do NOT invent multiparty sync Pass / gaClaimable from GA9c tip
+Do NOT invent reaction sync Pass / REACTION_SYNC_CLAIMABLE from MOP1 densify / device-local residue / RSP1a tip
+Do NOT re-soak Soft L3 / ask DUAL_CDP after retained Fixed+contact+remount tips · check-only Blocked ≠ Pass revoke
+Do NOT invent Soft L3 Pass / SOFT_L3_PASS_INVENT from densify / DIS1 / SL3PI tip / continue
+Do NOT invent olmClaimable / sfuVideoClaimable / Company-DC Verified / GA10_COLD_RUN_CLAIMABLE / gaClaimable from GA-defer ACK tip
+Do NOT invent GA9 membership Pass re-claim after stamped tip
+Do NOT invent Moat Pass / TB parity / Ready alone as Verified from continue
+Do NOT invent Olm Pass / olmClaimable true / mxc / dual_login / GA from continue
+Do NOT invent further UI waves from bare continue — named ask only
+UI/UX focus OK — remaster-only · no MainShell dump · style extract reclaim OK
 
 Do NOT open single-module K thin-wrap Design ACKs (K92–K97 style) — L-PHASE / K98 forbids
 Do NOT dump MainShell / @/app/features into desktop-ui
@@ -131,7 +312,16 @@ Do NOT commit OBSCUR_MATRIX_* / DHT secrets into git
 
 | Unit | Result |
 |------|--------|
+| settings calls panel Wave 3 | **Landed (L1)** · Calls preference card · history surface · product rows · `verify:settings-calls-panel-wave3` · `session-checkpoint-2026-12-03-settings-calls-panel-wave3.md` · Pass invent false · sfuVideoClaimable false · MainShell dump false |
+| messenger fidelity Wave 2 | **Landed (L1)** · theme-token messenger shell · pane/bubble motion · `verify:messenger-fidelity-wave2` · `session-checkpoint-2026-12-03-messenger-fidelity-wave2.md` · Pass invent false · MainShell dump false |
+| settings visual-donor Wave 1 | **Landed (L1)** · Settings shell · nav · mobile master-detail · Calls panel chrome · `verify:settings-visual-donor-wave1` · `session-checkpoint-2026-12-03-settings-visual-donor-wave1.md` · Pass invent false · MainShell dump false |
+| settings visual-donor Wave 3 | **Landed (L1)** · pre-V2 two-pane symmetry · stranger primary + Advanced · `verify:settings-visual-donor-wave3` · `session-checkpoint-2026-12-05-settings-visual-donor-wave3.md` · Pass invent false · invent aesthetic false |
 | operator tagged-build cold-run | **Landed (smoke)** · beta.12 NSIS SHA + release-exe CDP §1–5 · `verify:operator-tagged-build-cold-run` · `soak:operator-tagged-build-cold-run` · `session-checkpoint-2026-12-02-operator-tagged-build-cold-run.md` · operatorColdRunPass=false · ≠ HFR on beta.12 NSIS |
+| human-first-remaster HFR10 | **Landed (L1)** · light theme dual · `verify:human-first-remaster-hfr10` · `session-checkpoint-2026-12-03-human-first-remaster-hfr10.md` · Pass invent false · MainShell dump false |
+| human-first-remaster HFR9 | **Landed (L1)** · human product visual reclaim · `verify:human-first-remaster-hfr9` · `session-checkpoint-2026-12-03-human-first-remaster-hfr9.md` · Pass invent false · MainShell dump false |
+| human-first-remaster HFR8 | **Landed (L1)** · product messenger stranger shell · `verify:human-first-remaster-hfr8` · `session-checkpoint-2026-12-03-human-first-remaster-hfr8.md` · Pass invent false · MainShell dump false |
+| human-first-remaster HFR7 | **Landed (L1)** · Unlock/Create auth face polish · `verify:human-first-remaster-hfr7` · `session-checkpoint-2026-12-03-human-first-remaster-hfr7.md` · Pass invent false · ≠ Continuity Pass invent |
+| human-first-remaster HFR6 | **Landed (L1)** · stranger Calls human face · `verify:human-first-remaster-hfr6` · `session-checkpoint-2026-12-03-human-first-remaster-hfr6.md` · Pass invent false · sfuVideoClaimable false |
 | human-first-remaster HFR5 | **Landed (L1)** · demo-kit remaster refresh · `verify:human-first-remaster-hfr5` · `session-checkpoint-2026-12-02-human-first-remaster-hfr5.md` · **band CLOSED practical** · ≠ Pass invent |
 | human-first-remaster HFR4 | **Landed (L1)** · breakpoints + CSS + motion + hfr4 frame · `verify:human-first-remaster-hfr4` · `session-checkpoint-2026-12-02-human-first-remaster-hfr4.md` · ≠ CDP Pass invent |
 | human-first-remaster HFR3 | **Landed (L1)** · Settings/Trust/Continuity doors · `verify:human-first-remaster-hfr3` · `session-checkpoint-2026-12-02-human-first-remaster-hfr3.md` · ≠ Pass invent |
