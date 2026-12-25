@@ -58,6 +58,7 @@ pnpm-debug.log*
 
 # Mobile phone-preview harness isolated SQLite root
 .obscur-mobile-preview-data/
+.obscur-remaster-dev-data/
 
 # Package manager
 .pnpm-debug.log*
@@ -83,7 +84,13 @@ apps/relay-gateway/data/hide-registry.json
 .tools/
 
 # CodaCtrl Studio hub — local only (never commit)
-.codactrl/
+# Exception: capability contracts (must use .codactrl/* so children can be un-ignored)
+.codactrl/*
+!.codactrl/capabilities/
+.codactrl/capabilities/*
+!.codactrl/capabilities/*/
+.codactrl/capabilities/*/*
+!.codactrl/capabilities/*/capability.json
 
 # Business / GTM docs — local only (never push)
 docs/business/

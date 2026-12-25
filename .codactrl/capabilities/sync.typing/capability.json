@@ -1,0 +1,27 @@
+{
+  "schema": "studio.capability@1.0.0",
+  "id": "sync.typing",
+  "property": "Lab dual-peer: A typing/presence/delivery signals observed on B (TPS1c)",
+  "peers": 2,
+  "ports": [
+    "apps/desktop-ui/src/tps1c-dual-peer-proof.contract.test.ts"
+  ],
+  "harness": {
+    "command": "node",
+    "args": ["harness/sync.typing.mjs"],
+    "cwd": ".",
+    "timeoutMs": 120000,
+    "mode": "dual_profile"
+  },
+  "adaptersAllowed": ["lab", "native"],
+  "forbiddenSubstitutes": ["Soft CDP as typing sync proof"],
+  "blocks": ["feWire", "clientSatisfied", "densify"],
+  "nextTasks": {
+    "onPass": [
+      "Author native dual_profile Gate B for typing — lab green ≠ readyForNativeOnlineSync",
+      "Optional Gate C · typing Pass invent false"
+    ],
+    "onFail": ["Fix TPS1c · logic_hlv_run sync.typing"]
+  },
+  "labOnly": true
+}

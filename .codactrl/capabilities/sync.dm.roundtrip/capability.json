@@ -1,0 +1,33 @@
+{
+  "schema": "studio.capability@1.0.0",
+  "id": "sync.dm.roundtrip",
+  "property": "Lab dual-peer: Accept both sides · A send → B inbound thread (trusted-peer DM delivery proof)",
+  "peers": 2,
+  "ports": [
+    "apps/desktop-ui/src/private-trust/trusted-peer-dm-delivery.proof.test.ts",
+    "apps/desktop-ui/src/private-trust/attach-trusted-peer-dm-carrier.ts"
+  ],
+  "harness": {
+    "command": "node",
+    "args": ["harness/sync.dm.lab.mjs"],
+    "cwd": ".",
+    "timeoutMs": 120000,
+    "mode": "dual_profile"
+  },
+  "adaptersAllowed": ["lab", "native", "fixture"],
+  "forbiddenSubstitutes": [
+    "Soft CDP as DM sync discovery",
+    "fixture in-memory mini-sync as native relay"
+  ],
+  "blocks": ["feWire", "clientSatisfied", "densify"],
+  "nextTasks": {
+    "onPass": [
+      "Author native dual_profile Gate B for DM — lab green ≠ readyForNativeOnlineSync",
+      "Optional Gate C Soft smoke ≠ invent Soft L3"
+    ],
+    "onFail": [
+      "Fix lab DM dual-peer proof · logic_hlv_run sync.dm.roundtrip"
+    ]
+  },
+  "labOnly": true
+}

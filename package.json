@@ -549,6 +549,7 @@
     "verify:path-b-b2-2": "pnpm -C apps/pwa exec vitest run app/features/invites/utils/path-b-b2-2-exit.contract.test.ts app/features/relays/services/relay-list-enabled-urls.test.ts",
     "verify:path-b-b2-3": "pnpm -C apps/pwa exec vitest run app/features/groups/services/path-b-b2-3-exit.contract.test.ts app/features/groups/hooks/use-community-member-display-names.test.ts",
     "verify:path-b-b2": "pnpm verify:path-b-b2-1 && pnpm verify:path-b-b2-2 && pnpm verify:path-b-b2-3",
+    "verify:hlv-dual-profile-mode": "node scripts/verify-hlv-dual-profile-mode.mjs",
     "test:shell-invariants": "pnpm -C apps/pwa test:shell-invariants",
     "gateway:boundaries:check": "node scripts/verify-client-gateway-boundaries.mjs",
     "transport:boundaries:check": "node scripts/verify-transport-boundaries.mjs",

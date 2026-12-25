@@ -1,0 +1,23 @@
+{
+  "schema": "studio.capability@1.0.0",
+  "id": "continuity.session",
+  "property": "Continuity spine / M2 home ports hold under lab L1 without inventing Continuity Pass or Tor Verified",
+  "peers": 1,
+  "ports": [
+    "apps/desktop-ui/src/as3-account-spine-continuity.contract.test.ts"
+  ],
+  "harness": {
+    "command": "node",
+    "args": ["harness/continuity.session.mjs"],
+    "cwd": ".",
+    "timeoutMs": 60000
+  },
+  "adaptersAllowed": ["lab", "native"],
+  "forbiddenSubstitutes": ["Soft CDP as Continuity Pass", "Tor Verified invent"],
+  "blocks": ["feWire", "clientSatisfied", "densify"],
+  "nextTasks": {
+    "onPass": ["Continuity Pass invent false · named live restore unpaid"],
+    "onFail": ["Fix AS3 / M2 continuity ports · logic_hlv_run continuity.session"]
+  },
+  "labOnly": true
+}

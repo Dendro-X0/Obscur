@@ -1,0 +1,27 @@
+{
+  "schema": "studio.capability@1.0.0",
+  "id": "sync.reaction",
+  "property": "Lab dual-peer: A reacts; B observes matching reaction counts (RSP1c)",
+  "peers": 2,
+  "ports": [
+    "apps/desktop-ui/src/rsp1c-dual-peer-proof.contract.test.ts"
+  ],
+  "harness": {
+    "command": "node",
+    "args": ["harness/sync.reaction.mjs"],
+    "cwd": ".",
+    "timeoutMs": 120000,
+    "mode": "dual_profile"
+  },
+  "adaptersAllowed": ["lab", "native"],
+  "forbiddenSubstitutes": ["Soft CDP as reaction sync proof"],
+  "blocks": ["feWire", "clientSatisfied", "densify"],
+  "nextTasks": {
+    "onPass": [
+      "Author native dual_profile Gate B for reaction — lab green ≠ readyForNativeOnlineSync",
+      "Optional Gate C UX smoke · reaction sync Pass invent false"
+    ],
+    "onFail": ["Fix RSP1c lab dual-peer · logic_hlv_run sync.reaction"]
+  },
+  "labOnly": true
+}

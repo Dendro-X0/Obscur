@@ -1,0 +1,35 @@
+{
+  "schema": "studio.capability@1.0.0",
+  "id": "sync.friend-face",
+  "property": "Peer A publishes friend-code device claim (+ DR1 unit face path); peer B lookup sees pubkey/displayName within harness timeout",
+  "peers": 2,
+  "ports": [
+    "apps/desktop-ui/src/settings/friend-code-device-claims.ts",
+    "apps/desktop-ui/src/discovery/discovery-relay-face-dr1.ts"
+  ],
+  "harness": {
+    "command": "node",
+    "args": ["harness/sync.friend-face.mjs"],
+    "cwd": ".",
+    "timeoutMs": 120000,
+    "mode": "dual_profile"
+  },
+  "adaptersAllowed": ["lab", "native", "fixture"],
+  "forbiddenSubstitutes": [
+    "Soft CDP as sync discovery",
+    "client_validation_ladder alone",
+    "fixture mini-sync as native face"
+  ],
+  "blocks": ["feWire", "clientSatisfied", "densify"],
+  "nextTasks": {
+    "onPass": [
+      "Author native dual_profile Gate B (harness/sync.friend-face.native.mjs) — lab green ≠ readyForNativeOnlineSync",
+      "Gate C Soft dual-window optional (≠ invent directory Pass)"
+    ],
+    "onFail": [
+      "Fix friend-code bus / DR1 unit — no Soft CDP as discovery",
+      "logic_hlv_run { capabilityId: \"sync.friend-face\" }"
+    ]
+  },
+  "labOnly": true
+}

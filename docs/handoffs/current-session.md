@@ -44,6 +44,7 @@ Public name stays Obscur. Nostr module working name remains Obscur-Nostr until r
 
 ## Active Objective
 
+**HLV-S42 dual_profile mode + native friend-face scaffold Landed** — [checkpoint](./session-checkpoint-2026-12-24-hlv-dual-profile-mode-s42.md) · peers≥2 `harness.mode=dual_profile` · `sync.friend-face.native` unpaid · `verify:hlv-dual-profile-mode` · Soft L3 invent false · `readyForNativeOnlineSync` false · gaClaimable false.  
 **Settings seamless stage-card densify Landed** — [checkpoint](./session-checkpoint-2026-12-19-settings-seamless-stage-card.md) · [north star](../program/remaster-ui-north-star-2026-12.md) · no nav\|panel divider · large stage card · Identity/Profiles flush · air under SETTINGS chrome · Soft L3 invent false · Pass invent false · backend not touched by CSS/CDP loop.  
 **PB8 Waves 2–12 Landed** — [checkpoint](./session-checkpoint-2026-12-17-pre-beta8-wave12-bubble-polish.md) · [tip](../program/pre-beta8-visual-port-2026-12.md) · product-chrome densify practical close · Search/soak residuals unpaid · Soft L3 invent false · Pass invent false.  
 **Bubble polish Landed** — side-actions JS linger + long-bubble cap `48rem`/`52rem` @85% · [MB1 brief](../program/message-bubbles-chat-pixel-brief-2026-12.md) · ≠ Pass invent.  

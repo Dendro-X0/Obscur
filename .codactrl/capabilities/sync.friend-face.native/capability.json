@@ -1,0 +1,35 @@
+{
+  "schema": "studio.capability@1.0.0",
+  "id": "sync.friend-face.native",
+  "property": "Native dual_profile: peer A publishes friend-code device claim + face; peer B Discovery/lookup resolves pubkey/displayName without Soft CDP",
+  "peers": 2,
+  "ports": [
+    "apps/desktop-ui/src/settings/friend-code-device-claims.ts",
+    "apps/desktop-ui/src/discovery/discovery-people-resolve.ts"
+  ],
+  "harness": {
+    "command": "node",
+    "args": ["harness/sync.friend-face.native.mjs"],
+    "cwd": ".",
+    "timeoutMs": 120000,
+    "mode": "dual_profile"
+  },
+  "adaptersAllowed": ["native"],
+  "forbiddenSubstitutes": [
+    "Soft CDP as sync discovery",
+    "lab vitest wrap as native online",
+    "fixture mini-sync as native face"
+  ],
+  "blocks": ["feWire", "clientSatisfied", "densify"],
+  "nextTasks": {
+    "onPass": [
+      "Re-run logic_capability_ledger — readyForNativeOnlineSync honest only if citeAsOnlineSync",
+      "Optional Gate C Soft densify (presentational) ≠ invent Soft L3 Fixed"
+    ],
+    "onFail": [
+      "Keep unpaid until Tauri dual-profile device-claim bus prove ships",
+      "Do not point Soft CDP at this capabilityId"
+    ]
+  },
+  "labOnly": false
+}
