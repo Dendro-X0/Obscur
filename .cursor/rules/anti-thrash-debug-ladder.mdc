@@ -1,0 +1,33 @@
+---
+description: Anti-thrash debug ladder — Gate B / soft_pathway before Soft or client re-check
+alwaysApply: true
+---
+
+# Anti-thrash debug ladder
+
+Canonical: `docs/program/solo-fullstack-debug-workflow-upgrade-2026-12.md`  
+Parents: retained-pass · desktop-verify CodaCtrl · dev-prod parity
+
+## Hard stops
+
+- Do **not** open Soft densify / CDP interact / “check the client again” as the **first** response to a functional bug.
+- Do **not** burn tokens on blind UI patches when the capability has no honest Gate B row.
+- Do **not** invent Soft L3 / Pass / gaClaimable / readyForNativeOnlineSync from Soft green or densify polish.
+- Do **not** ask Tor / Matrix / SFU re-credentials after retained Pass (see retained-pass rule).
+
+## Binding order (every named capability claim)
+
+1. **Name the claim** — `capabilityId` + claim class (`sync` | `online` | `carrier` | `presentational`).
+2. **`studio_soft_pathway`** (+ ledger) — if `softAllowed=false` / unpaid native, **stop Soft sync**; heal Gate B first.
+3. **Gate A** (optional cheap) → **Gate B** `logic_hlv_run` / `logic_hlv_gate` — read `failureClass`, `harnessTier`, `readyForNativeOnlineSync`.
+4. Soft **presentational** only for densify / a11y smoke (tip must say presentational · ≠ sync invent).
+5. **Manual client** last — stranger-first feel after the ledger row is honest.
+
+## Soft connect (remaster)
+
+Prefer `stackProfile: "vite-lab-native"` (alias of `stackProfileMode`). Subject `client.cdp.yaml` may default remaster stack after CodaCtrl S12. Close Soft before Gate B mutate (S9 `soft_attached_refuse`).
+
+## When stuck
+
+- Topology / preflight chip · recipe.health **findings** (not Soft loop) · native harness unpaid named.
+- Tip honesty: adapter · LAB_STUBS · Soft invent false · Pass invent false.

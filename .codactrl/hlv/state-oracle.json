@@ -1,0 +1,26 @@
+{
+  "schema": "studio.hlv.stateOracle.config@1.0.0",
+  "notes": [
+    "Obscur remaster vite-lab thin oracle — scaffolded from CodaCtrl docs/templates/state-oracle.json",
+    "oracle green ≠ Soft L3 Fixed · ≠ Gate B invent · ≠ Tor Verified"
+  ],
+  "probes": [
+    {
+      "id": "vite-lab",
+      "kind": "http",
+      "method": "GET",
+      "url": "http://127.0.0.1:3350/"
+    },
+    {
+      "id": "cdp-main",
+      "kind": "http",
+      "method": "GET",
+      "url": "http://127.0.0.1:9230/json/version"
+    },
+    {
+      "id": "invoke-journal",
+      "kind": "digest",
+      "digestJournalRel": ".obscur-remaster-dev-data/diagnostics/invoke-journal-latest.json"
+    }
+  ]
+}
