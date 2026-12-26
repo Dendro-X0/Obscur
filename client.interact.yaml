@@ -1,0 +1,50 @@
+# Remaster desktop-ui agent interact recipe (CodaCtrl).
+# Prefer data-testid over PWA a[href] pack — remaster has no SPA routes.
+# Updated 2026-12-25 — settings-* → data-testid · open-trust removed (use open-network).
+schema: studio.client.interact.recipe@1.1.0
+packVersion: obscur-remaster-step-pack@0.1.2
+subjectAdapterVersion: obscur-remaster-step-pack@0.1.2
+
+stepSelectors:
+  - stepLabel: unlock-password
+    selector: '[data-testid="auth-unlock-passphrase"]'
+    note: Remaster AuthDoor unlock passphrase
+  - stepLabel: unlock-submit
+    selector: '[data-testid="auth-unlock-submit"]'
+    note: Remaster Unlock submit
+  - stepLabel: chats-tab
+    selector: '[data-testid="shell-nav-chats"]'
+    note: Remaster chats nav
+  - stepLabel: open-settings
+    selector: '[data-testid="product-door-tab-settings"]'
+    note: Remaster Settings door
+  - stepLabel: settings-tab
+    selector: '[data-testid="product-door-tab-settings"]'
+  - stepLabel: open-network
+    selector: '[data-testid="product-door-tab-network"]'
+    note: Network rail · people/CRM (L-NO-INVENT-CONTACTS) · Trust door retired
+  - stepLabel: open-search
+    selector: '[data-testid="product-door-tab-search"]'
+    note: Discovery / Search door
+  - stepLabel: open-files
+    selector: '[data-testid="product-door-tab-files"]'
+  - stepLabel: trust-add-peer
+    selector: '[data-testid="trust-add-peer-open"]'
+    note: Add contact CTA on Network people (visible empty-state)
+  - stepLabel: settings-matrix
+    selector: '[data-testid="settings-protocols-tab-matrix"]'
+    note: Protocols in-panel Matrix tab (open Settings → Protocols first)
+  - stepLabel: settings-tor
+    selector: '[data-testid="settings-protocols-tab-tor"]'
+    note: Protocols in-panel Tor tab
+  - stepLabel: settings-calls
+    selector: '[data-testid="settings-section-tab-calls"]'
+  - stepLabel: settings-network
+    selector: '[data-testid="settings-section-tab-protocols"]'
+    note: Sidebar Protocols & Network (SPT1) · not product-door Network
+  - stepLabel: settings-privacy
+    selector: '[data-testid="settings-section-tab-privacy"]'
+  - stepLabel: profiles-tab
+    selector: '[data-testid="titlebar-profiles"], button:has-text("Profiles")'
+  - stepLabel: lock-confirm
+    selector: '[data-testid="titlebar-lock"], button:has-text("Lock")'
