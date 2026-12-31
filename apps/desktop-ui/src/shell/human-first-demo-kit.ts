@@ -55,8 +55,9 @@ export const HUMAN_FIRST_DEMO_NON_CLAIMS = [
   "Matrix promote Olm/E2EE invent",
   "Continuity Pass invent",
   "SFU video Pass",
+  "Company-DC Verified invent",
   "production DHT Pass",
-  "fully featured GA",
+  "GA without deferrals invent",
   "MainShell product face",
 ] as const;
 

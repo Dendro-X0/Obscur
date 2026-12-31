@@ -15,7 +15,7 @@ _Last updated: 2026-11-07 · **v2.0.0-beta.9** published · rewrite band SUPERSE
 | **Band** | **REWRITE** — modular auth / profiles / storage / PAL (Nostr + Matrix lab + Private DC lab) |
 | **Social lifecycle** | Slices 1–3 L1 on `main` (`bea87116`) — block wire · leave peer sticky · invite Fail classified; **not** in beta.9 NSIS (built @ `1884f09f`) |
 | **Feedback gates** | A1–A5 **Pass** — [platform-public-feedback-release-readiness-2026-11.md](../specs/backend/platform-public-feedback-release-readiness-2026-11.md) |
-| **Demo** | Human-first remaster kit (HFR5) — [human-first-remaster-2026-12/](./assets/demo/human-first-remaster-2026-12/) · historical [v2.0.0/](./assets/demo/v2.0.0/) · beta.13 HFR face · operatorColdRunPass false · ≠ Pass invent |
+| **Demo** | Friends/tech on **beta.14** — [human-first-remaster-2026-12/](./assets/demo/human-first-remaster-2026-12/) · [prerelease](https://github.com/Dendro-X0/Obscur/releases/tag/v2.0.0-beta.14) · Soft invent false · operatorColdRunPass false |
 | **Tor / DHT live soaks** | **PARKED** (network / no VPS · ≠ Fail) · MP2+MP3d Pass retained |
 | **Olm / video usable** | **not claimed** · production-ready band **#1961** · remaster chrome FROZEN |
 | **Local desktop:package** | **Do not run** on overloaded hosts — prefer release exe smoke or GitHub Full Release CI |

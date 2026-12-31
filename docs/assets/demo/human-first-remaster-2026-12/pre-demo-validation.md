@@ -1,54 +1,55 @@
-# Pre-demo validation — human-first remaster (HFR5)
+# Pre-demo validation — friends/tech on v2.0.0-beta.14
 
-**Purpose:** Agent L1 + operator tagged-build cold-run **before** friends/tech demo.  
-**Parents:** [README.md](./README.md) · [human-first-remaster-hfr5-design-2026-12.md](../../../specs/backend/human-first-remaster-hfr5-design-2026-12.md) · [operator-tagged-build-cold-run-design-2026-12.md](../../../specs/backend/operator-tagged-build-cold-run-design-2026-12.md)  
-**Surface:** Remaster · demo face ON · Tor OFF · prefer tagged release exe  
-**L1:** `pnpm verify:human-first-remaster-hfr5` · soak `pnpm soak:operator-tagged-build-cold-run` · **≠ Pass invent**
+**Purpose:** Agent L1 + presenter path **before** friends/tech demo.  
+**Named ask:** `friends/tech demo on beta.14`  
+**Parents:** [README.md](./README.md) · [cut tip](../../../handoffs/session-checkpoint-2026-12-31-cut-beta-14.md) · [P2.2 cold-run](../../../handoffs/session-checkpoint-2026-12-29-p2-stranger-cold-run.md)  
+**Surface:** Remaster · demo face ON · Tor OFF · **published** beta.14 NSIS  
+**L1:** `pnpm verify:human-first-remaster-hfr5` · Soft invent **false** · operatorColdRunPass **false**
 
 ```text
-HANDOFF ATOMIC STEP: operator tagged-build cold-run · v2.0.0-beta.12 (Landed smoke)
-PAUSED / CANCELLED: invent operatorColdRunPass · invent GA · Soft L3 / Tor / Matrix / SFU Pass ·
-  claim HFR1–HFR5 face on beta.12 NSIS
-PROOF BEFORE RECORD: Agent L1 green · operator §1–5 smoke · no P0 hitch on camera path
+HANDOFF: friends/tech demo kit ready on v2.0.0-beta.14 · Soft invent false
+PAUSED: invent Soft L3 Fixed · invent Olm/SFU/Company-DC · invent operatorColdRunPass · ENV nag
+PROOF: HFR5 L1 green · published SHA match · kit VO/checklist refreshed
 ```
 
 ## 0. Claim bounds
 
 | Say | Do not say / do not demo |
 |-----|--------------------------|
-| Native desktop · private-trust · everyday doors | Tor Verified · Soft L3 Fixed · Matrix promote |
+| Native desktop · private-trust · everyday doors · Support limits | Soft L3 Fixed invent · Continuity live delta invent |
+| Official Beta **v2.0.0-beta.14** · GA **with deferrals** | Everything verified · Olm / SFU / Company-DC Verified |
+| Invite mutual · Save device-local | Peer DM delivery invent from single cold profile |
 | Demo face · lab tools hidden | Cue-mine / soak panels as product |
 | 1:1 audio optional | SFU video / conference Pass |
-| Official Beta for feedback | Fully featured GA · HFR polish inside beta.12 installer |
 
 ## 1. Agent preflight
 
 | # | Check | Command | Result |
 |---|-------|---------|--------|
-| A | HFR5 L1 | `pnpm verify:human-first-remaster-hfr5` | **Pass 2026-12-02** |
-| B | HFR4 retained | `pnpm verify:human-first-remaster-hfr4` | **Pass 2026-12-02** |
-| C | Demo kit shelf present | `docs/assets/demo/human-first-remaster-2026-12/` | **Pass** |
-| D | Tag / SHA recorded | `v2.0.0-beta.12` · NSIS `ff122f93…11285b1` | **Pass** |
-| E | Tor preference | Tor **OFF** for takes | **Pass** (soak env) |
-| F | Cold-run tip L1 | `pnpm verify:operator-tagged-build-cold-run` | **Pass 2026-12-02** |
+| A | HFR5 L1 | `pnpm verify:human-first-remaster-hfr5` | **Pass 2026-12-31** (9 tests) |
+| B | Demo kit shelf | `docs/assets/demo/human-first-remaster-2026-12/` | **Pass** · refreshed for beta.14 |
+| C | Tag / SHA | `v2.0.0-beta.14` · NSIS SHA256 `214057fab60ed98e502c201bd103efe71d4ccc791d9f70e63b63f0f66e680abc` | **Pass** · matches GitHub asset digest |
+| D | Tor preference | Tor **OFF** for takes | Presenter owed |
+| E | Packaged mtime `:check` | `pnpm test:ensure-latest-packaged:check` | **Stale residual** — pin files (`p2-release-channel.ts`) touched **after** package for `releaseTag` · **≠** rebuild for published-cut demo · use GitHub/installer SHA above |
+| F | Stranger cold-run class | P2.2 tip retained | **Landed** prior · Soft invent false · ≠ invent peer DM |
 
-**Tag:** `v2.0.0-beta.12`  
-**NSIS:** `release-assets/windows/Obscur_2.0.0_x64-setup.exe` · SHA256 `ff122f936f257acc7d531ae585db70040e19ac26d67fd33f20cd5abda11285b1`  
-**HEAD at tip (may be ahead of tag):** `150f5700` + HFR1–HFR5 — **not** inside beta.12 installer  
-**Soak report:** [operator-tagged-build-cold-run-latest.md](../../../handoffs/operator-tagged-build-cold-run-latest.md)
+**Tag:** `v2.0.0-beta.14`  
+**NSIS:** `release-assets/windows/Obscur_2.0.0_x64-setup.exe` · SHA256 `214057fab60ed98e502c201bd103efe71d4ccc791d9f70e63b63f0f66e680abc`  
+**Download:** https://github.com/Dendro-X0/Obscur/releases/tag/v2.0.0-beta.14  
+**gaClaimable:** **true** (posture A) · Soft invent false · Olm/SFU/Company-DC deferred
 
-## 2. Operator cold run (Tor OFF)
+## 2. Operator cold run (Tor OFF) — presenter owed
 
 | # | Step | Result | Notes |
 |---|------|--------|-------|
-| 1 | Launch tagged exe or remaster · no crash | **Pass** | release-exe CDP `:9240` |
-| 2 | Unlock → human shell · no soak flood | **Pass** | authStep=`created` · labSoakVisible=false |
-| 3 | Empty / list thread human | **Pass** | |
-| 4 | Trust door human | **Pass** | |
-| 5 | Settings glance · soak hidden | **Pass** | |
-| 6 | Optional Continuity honesty | Skip | |
-| 7 | Optional 1:1 voice · no video claim | Skip | |
-| 8 | Quit + relaunch unlock | Partial | not automated this tip |
+| 1 | Launch tagged beta.14 exe · no crash | ☐ | Prefer GitHub download |
+| 2 | Unlock → human shell · no soak flood | ☐ | |
+| 3 | Empty / list thread human | ☐ | |
+| 4 | Network/Trust · invite honesty | ☐ | |
+| 5 | Settings + Support glance | ☐ | |
+| 6 | Optional Continuity honesty | Skip OK | |
+| 7 | Optional 1:1 voice · no video claim | Skip OK | |
+| 8 | Quit + relaunch unlock | ☐ | |
 
 ## 3. Hitch classes
 
@@ -62,13 +63,14 @@ PROOF BEFORE RECORD: Agent L1 green · operator §1–5 smoke · no P0 hitch on 
 
 | Field | Value |
 |-------|--------|
-| **Validation verdict** | **Landed (smoke)** · marketing Pass false |
-| **OK to demo / record** | ☑ Yes — on **v2.0.0-beta.12** surface · say Official Beta · do not claim HFR polish in this installer |
-| **Blockers** | none for §1–5 |
-| **Segments skipped** | Soft L3 · Tor · Matrix · SFU video · Continuity optional · voice · quit+relaunch |
-| **Maintainer sign-off** | agent soak Landed · eyes still welcome |
-| **Date (UTC)** | 2026-12-02T19:05:04Z |
+| **Validation verdict** | **Agent preflight Landed** · marketing Pass invent **false** · operator eyes owed on camera path |
+| **OK to demo / record** | ☑ Yes — on **v2.0.0-beta.14** published installer · say GA **with deferrals** |
+| **Blockers** | none for agent L1 · presenter T-30 checklist remaining |
+| **Segments skipped** | Soft L3 invent · Olm/SFU/Company-DC · Tor re-claim · peer DM invent |
+| **Maintainer sign-off** | agent kit ready · eyes still welcome on live take |
+| **Date (UTC)** | 2026-12-31T12:10:00Z |
 | **operatorColdRunPass** | **false** |
 | **packagedDemoClaimable** | **false** |
+| **Soft invent** | **false** |
 
-_Smoke Landed ≠ invent Pass · next cut may ship HFR1–HFR5 face_
+_Agent kit ready ≠ invent Soft L3 Fixed / operatorColdRunPass / GA without deferrals_

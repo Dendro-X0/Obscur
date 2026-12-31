@@ -1,9 +1,9 @@
 # Current Session Handoff
 
-- Last Updated (UTC): 2026-12-31T12:00:00Z
-- Session Status: **HOLD** · **v2.0.0-beta.14 Published** · **gaClaimable true** · Soft invent false · GA live PARKED · live-secret HOLD · cut beta.14 Landed
+- Last Updated (UTC): 2026-12-31T12:10:00Z
+- Session Status: **HOLD** · **friends/tech demo kit Landed (beta.14)** · **v2.0.0-beta.14 Published** · **gaClaimable true** · Soft invent false · live-secret HOLD
 - Active Owner: ENGINE-LAB
-- New-chat boot: docs/handoffs/session-checkpoint-2026-12-31-cut-beta-14.md · docs/program/production-public-release-plan-2026-12.md · docs/program/retained-pass-no-recredential-law-2026-12.md · docs/handoffs/current-session.md
+- New-chat boot: docs/handoffs/session-checkpoint-2026-12-31-friends-tech-demo-beta-14.md · docs/assets/demo/human-first-remaster-2026-12/README.md · docs/program/retained-pass-no-recredential-law-2026-12.md · docs/handoffs/current-session.md
 - Release: https://github.com/Dendro-X0/Obscur/releases/tag/v2.0.0-beta.14 · SHA `214057fab60ed98e502c201bd103efe71d4ccc791d9f70e63b63f0f66e680abc`
 
 
@@ -241,12 +241,12 @@ DECISION 2026-12-12 — named ask TB parity · TBP1 invent refused · TB_PARITY_
 ## Next Atomic Step
 
 ```text
-PRODUCTION CLOSE — docs/program/production-public-release-plan-2026-12.md
-  STATUS: HOLD · v2.0.0-beta.14 Published · gaClaimable true · Soft invent false · live-secret HOLD retained
-  TIP: docs/handoffs/session-checkpoint-2026-12-31-cut-beta-14.md
-  PROOF: Win NSIS SHA 214057fab60ed98e502c201bd103efe71d4ccc791d9f70e63b63f0f66e680abc · version.json pin 2.0.0-beta.14
-  NEXT: stop · HOLD · or named ask `publish GA cut` / reopen GA4|GA5|GA6 with secrets volunteered
-  LAW: retained-pass · Soft invent false · ≠ invent Soft L3 Fixed · ≠ invent Olm/SFU/Company-DC · ≠ ask ENV
+FRIENDS/TECH DEMO — docs/assets/demo/human-first-remaster-2026-12/README.md
+  STATUS: HOLD · agent kit Landed on v2.0.0-beta.14 · Soft invent false · live-secret HOLD retained
+  TIP: docs/handoffs/session-checkpoint-2026-12-31-friends-tech-demo-beta-14.md
+  PROOF: verify:human-first-remaster-hfr5 · published SHA 214057fab60ed98e502c201bd103efe71d4ccc791d9f70e63b63f0f66e680abc
+  NEXT: maintainer live take · or `publish GA cut` · or stop · HOLD
+  LAW: retained-pass · Soft invent false · ≠ invent Soft L3 Fixed · ≠ invent operatorColdRunPass · ≠ invent Olm/SFU/Company-DC · ≠ ask ENV
   PARKED LIVE RETAINED: GA4b · GA5b · GA6 · DCS-LIVE · ≠ ENV nag
   TESTING STANDARD (2026-12): docs/program/testing-latest-build-standard-2026-12.md
 Do NOT re-verify Tor Verified or Matrix cleartext Pass
@@ -259,7 +259,7 @@ Do NOT invent dual_login / mxc Pass from continue
 Do NOT invent SFU / conference Pass from umbrella AV Pass stamp
 Do NOT invent live delta / Continuity Pass tip re-claim / M4b L3 invent from Partial tip
 Do NOT invent Soft L3 Fixed / Continuity live delta from beta.14 cut tip
-Do NOT invent operatorColdRunPass from stale exe
+Do NOT invent operatorColdRunPass / packagedDemoClaimable from agent kit alone
 Do NOT test against stale packaged exe when remaster sources are newer
 Do NOT invent Olm Pass / sfuVideoClaimable true from continue
 Do NOT invent Olm Pass / olmClaimable true from Matrix cleartext L3
