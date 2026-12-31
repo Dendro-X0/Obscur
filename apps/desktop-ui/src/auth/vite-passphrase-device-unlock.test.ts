@@ -4,15 +4,39 @@ import type { PublicKeyHex } from "@dweb/crypto/public-key-hex";
 import { createDelegatingDeviceUnlockPort } from "@obscur/auth-engine";
 import {
   createVitePassphraseDeviceUnlockHandlers,
+  isPassphraseIdentityMaterial,
+  isPasswordlessNativeOnlyIdentity,
   maybeInvokeNativeStorageLock,
   NATIVE_STORAGE_LOCK_CMD,
+  PASSWORDLESS_NATIVE_ONLY_SENTINEL,
   type ViteIdentityRecord,
 } from "./vite-passphrase-device-unlock";
 
 const hex = "ab".repeat(32) as PublicKeyHex;
 
+const durableRead = vi.fn(async () => ({
+  record: null as ViteIdentityRecord | null,
+  durableHit: false,
+  path: "profiles/lab/identity.record.json",
+}));
+
+vi.mock("./durable-identity-appdata", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("./durable-identity-appdata")>();
+  return {
+    ...actual,
+    mirrorViteIdentityRecordDurable: vi.fn(async () => ({ durable: true, path: "x" })),
+    readViteIdentityRecordDurable: (...args: unknown[]) => durableRead(...args),
+  };
+});
+
 vi.mock("@dweb/crypto/decrypt-private-key-hex", () => ({
-  decryptPrivateKeyHex: vi.fn(async ({ passphrase }: { passphrase: string }) => {
+  decryptPrivateKeyHex: vi.fn(async ({
+    payload,
+    passphrase,
+  }: { payload: string; passphrase: string }) => {
+    if (payload === PASSWORDLESS_NATIVE_ONLY_SENTINEL) {
+      throw new SyntaxError("Unexpected token '_', \"__obscur_n\"... is not valid JSON");
+    }
     if (passphrase !== "correct-horse") {
       throw new Error("decrypt failed");
     }
@@ -27,11 +51,78 @@ vi.mock("@dweb/crypto/derive-public-key-hex", () => ({
 describe("Cut 4.4 / K2d vite passphrase device unlock", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    durableRead.mockResolvedValue({
+      record: null,
+      durableHit: false,
+      path: "profiles/lab/identity.record.json",
+    });
+  });
+
+  it("classifies passwordless sentinel vs passphrase envelope", () => {
+    expect(isPasswordlessNativeOnlyIdentity({
+      encryptedPrivateKey: PASSWORDLESS_NATIVE_ONLY_SENTINEL,
+    })).toBe(true);
+    expect(isPassphraseIdentityMaterial({
+      encryptedPrivateKey: PASSWORDLESS_NATIVE_ONLY_SENTINEL,
+    })).toBe(false);
+    expect(isPassphraseIdentityMaterial({
+      encryptedPrivateKey: "{\"v\":2,\"saltB64\":\"x\"}",
+    })).toBe(true);
+  });
+
+  it("prefers durable Argon2 over localStorage passwordless sentinel", async () => {
+    const durable: ViteIdentityRecord = {
+      encryptedPrivateKey: "{\"v\":2,\"alg\":\"Argon2id/AES-256-GCM\",\"saltB64\":\"x\",\"ivB64\":\"y\",\"ciphertextB64\":\"z\"}",
+      publicKeyHex: hex,
+    };
+    durableRead.mockResolvedValue({
+      record: durable,
+      durableHit: true,
+      path: "profiles/profile-2/identity.record.json",
+    });
+    const port = createDelegatingDeviceUnlockPort(
+      createVitePassphraseDeviceUnlockHandlers({
+        readIdentityRecord: () => ({
+          encryptedPrivateKey: PASSWORDLESS_NATIVE_ONLY_SENTINEL,
+          publicKeyHex: hex,
+        }),
+        invokeNativeStorageUnlock: null,
+      }),
+    );
+    const ok = await port.unlockWithPassphrase({
+      profileId: "profile-2",
+      passphrase: "correct-horse" as Passphrase,
+      expectedPublicKeyHex: hex,
+      context: "unlock",
+    });
+    expect(ok.status).toBe("ok");
+    expect(durableRead).toHaveBeenCalled();
+  });
+
+  it("surfaces Continuity message instead of raw JSON parse for sentinel-only", async () => {
+    const port = createDelegatingDeviceUnlockPort(
+      createVitePassphraseDeviceUnlockHandlers({
+        readIdentityRecord: () => ({
+          encryptedPrivateKey: PASSWORDLESS_NATIVE_ONLY_SENTINEL,
+          publicKeyHex: hex,
+        }),
+        invokeNativeStorageUnlock: null,
+      }),
+    );
+    const result = await port.unlockWithPassphrase({
+      profileId: "profile-2",
+      passphrase: "obscur-lab-b" as Passphrase,
+      expectedPublicKeyHex: hex,
+      context: "unlock",
+    });
+    expect(result.status).toBe("failed");
+    expect(result.message ?? "").not.toMatch(/Unexpected token/);
+    expect(result.message ?? "").toMatch(/Continuity|passphrase unlock material/i);
   });
 
   it("unlocks when passphrase matches stored identity", async () => {
     const record: ViteIdentityRecord = {
-      encryptedPrivateKey: "encrypted",
+      encryptedPrivateKey: "{\"v\":2}",
       publicKeyHex: hex,
     };
     const port = createDelegatingDeviceUnlockPort(
@@ -78,7 +169,7 @@ describe("Cut 4.4 / K2d vite passphrase device unlock", () => {
 
   it("K2d invokes native storage unlock after identity ok", async () => {
     const record: ViteIdentityRecord = {
-      encryptedPrivateKey: "encrypted",
+      encryptedPrivateKey: "{\"v\":2}",
       publicKeyHex: hex,
     };
     const invokeNativeStorageUnlock = vi.fn(async () => "write-key-b64");
@@ -100,7 +191,7 @@ describe("Cut 4.4 / K2d vite passphrase device unlock", () => {
 
   it("K2d surfaces UNLOCK_RATE_LIMITED from native storage unlock", async () => {
     const record: ViteIdentityRecord = {
-      encryptedPrivateKey: "encrypted",
+      encryptedPrivateKey: "{\"v\":2}",
       publicKeyHex: hex,
     };
     const port = createDelegatingDeviceUnlockPort(

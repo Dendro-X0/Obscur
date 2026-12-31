@@ -1,7 +1,10 @@
 /**
- * U10 — presentational failed-send retry control.
- * Props only · ≠ Soft L3 invent · ≠ delivered invent · ≠ Tor Verified.
+ * U10 / PB8V1 — presentational failed-send retry control.
+ * Props only · ≠ Soft L3 invent · ≠ delivered invent · ≠ Search rewrite.
  */
+
+import { cn } from "@dweb/ui-kit/cn";
+import { PRE_BETA8_VISUAL_PORT_STAMP } from "../pre-beta8-visual-port";
 
 export type FailedSendRetrySurfaceProps = Readonly<{
   label: string;
@@ -19,9 +22,14 @@ export function FailedSendRetrySurface(props: FailedSendRetrySurfaceProps) {
   return (
     <button
       type="button"
-      className="pt-failed-send-retry failed-send-retry-surface text-[10px] font-medium text-zinc-500 underline-offset-2 hover:underline dark:text-zinc-400"
+      className={cn(
+        "pt-failed-send-retry failed-send-retry-surface failed-send-retry-surface--pb8v1",
+        "rounded-full px-1.5 text-[10px] font-bold uppercase tracking-wide text-rose-600 underline-offset-2",
+        "hover:underline dark:text-rose-400",
+      )}
       data-testid="failed-send-retry"
       data-u10-donor="true"
+      data-pb8v1={PRE_BETA8_VISUAL_PORT_STAMP}
       data-busy={busy ? "true" : "false"}
       disabled={props.disabled === true || busy}
       aria-label={busy ? "Retrying…" : label}

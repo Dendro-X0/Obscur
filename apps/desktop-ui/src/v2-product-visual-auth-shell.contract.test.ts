@@ -26,9 +26,11 @@ describe("V2 product visual auth + shell chrome", () => {
 
   it("AuthDoor product face has no Copy cue clusters · keeps functional testids", () => {
     const auth = readText("apps/desktop-ui/src/auth/AuthDoor.tsx");
-    // HFR2 supersedes V2 stamp on AuthDoor panels · TitleBar stamps unchanged below.
+    // HFR7 unlock/create · HFR2 shell-ready/bind · TitleBar stamps unchanged below.
+    expect(auth).toContain('data-obscur-visual="hfr7"');
     expect(auth).toContain('data-obscur-visual="hfr2"');
     expect(auth).toContain("auth-door-surface");
+    expect(auth).toContain("auth-actions--primary");
     expect(auth).toContain('data-testid="auth-door-locked"');
     expect(auth).toContain('data-testid="auth-door-create"');
     expect(auth).toContain('data-testid="auth-unlock-submit"');

@@ -1,12 +1,50 @@
 # Obscur v2 — known limitations (presenter sheet)
 
-**Status:** Active (2026-08-23) · **Beta:** [v2.0.0-beta-release.md](../releases/v2.0.0-beta-release.md)  
-**Audience:** Maintainers, demo hosts, support — honest product truth after Phase 1 verification  
-**Register:** [unified-verification-issues-register.md](../archive/program/inactive-2026-08/unified-verification-issues-register.md) · **Scope:** [version-roadmap-scope.md](./version-roadmap-scope.md)
+**Status:** Active · **GA10b aligned (2026-12-05)** · Phase 1 history retained below  
+**Audience:** Maintainers, demo hosts, support — honest product truth  
+**GA bar:** [ga-release-checklist-2026-12.md](./ga-release-checklist-2026-12.md) · [ga-release-bar-2026-12.md](../../specs/backend/ga-release-bar-2026-12.md)  
+**Freshness:** [testing-latest-build-standard-2026-12.md](./testing-latest-build-standard-2026-12.md) · `scripts/lib/packaged-exe-freshness.mjs`  
+**Law:** [retained-pass-no-recredential-law-2026-12.md](./retained-pass-no-recredential-law-2026-12.md)  
+**Beta notes:** [v2.0.0-beta-release.md](../releases/v2.0.0-beta-release.md)
 
 ---
 
-## What Phase 1 verified (summary)
+## GA release bar honesty (2026-12 · binding for demos)
+
+Market **GA** only with `gaClaimable` **true** (named flip tip) and GA-defer ACK retained for Olm / SFU / Company-DC. Remaster band claimables ≠ invent deferred carriers.
+
+| Band | Presenter status | Do not claim |
+|------|------------------|--------------|
+| GA0–GA1 | Specs + daily depth **Landed (L1 practical)** | Full V2 feature parity |
+| GA2 Soft L3 remount | **CLOSED** · remountClaimable | Soft L3 hung-dial invent from tip alone |
+| GA3 Continuity restore | **CLOSED** · continuityGaClaimable | Continuity invent from Partial tip · live delta invent |
+| GA4 Matrix Olm | **GA-defer (ACK)** · live PARKED · olmClaimable **false** | Olm Pass · re-ask Matrix ENV |
+| GA5 SFU video | **GA-defer (ACK)** · live PARKED · sfuVideoClaimable **false** | SFU video Pass · re-ask SFU ENV |
+| GA6 Company-DC | **GA-defer (ACK)** · live PARKED (M2a) · Verified **unclaimed** | Live company-DC Pass / Verified |
+| GA7 Full-app i18n | **CLOSED** · fullAppI18nClaimable | That all locales are soak-proven beyond English lab |
+| GA8 Notifications / privacy | **CLOSED** · depthClaimable | Push **delivery** Pass |
+| GA9 Groups membership | **CLOSED** · membershipClaimable | Membership densify as sole multiparty invent |
+| GA10 Packaged stranger cold-run | **CLOSED** · GA10e Pass · coldRunClaimable **true** · band invent GA **false** | Stale beta exe as Pass · invent GA from GA10 alone |
+| **gaClaimable** | **true** · named flip `…-ga-claimable-flip` · Soft invent **false** | Olm/SFU/Company-DC Verified · ENV nag |
+
+### Packaged freshness (GA10)
+
+- Proof surface = **current remaster tree**. Prefer `pnpm -C apps/desktop dev:vite-lab` for daily UI.
+- Packaged / stranger / L4: run freshness gate (`pnpm test:packaged-exe-freshness` / `pnpm test:ensure-latest-packaged`) before treating `obscur_desktop_app.exe` as the product under test.
+- **Refuse** stale beta.N exe when remaster sources are newer. Freshness green ≠ invent Pass / gaClaimable.
+
+### Demo language (GA-aligned)
+
+- “Product **GA** is claimable under posture A with deferrals · **gaClaimable true** (named flip) · Soft invent false.”
+- “Matrix Olm, SFU video, and Company-DC live are **GA-defer (ACK)** — cleartext / 1:1 voice retained; do not demo as Verified Pass; do not ask operators to re-enter ENV.”
+- “Install a **current** build; old beta installers are not today’s product.”
+- “Voice notes + 1:1 audio ship; **usable SFU video** is not a Pass.”
+- “Groups membership UI depth ≠ invent Soft L3 · room chatter fanout has its own multipartySyncClaimable tip.”
+- “Say **GA with deferrals** — not Olm/SFU/Company-DC Verified.”
+
+---
+
+## What Phase 1 verified (summary) · historical (2026-08)
 
 | Area | Status | Evidence |
 |------|--------|----------|

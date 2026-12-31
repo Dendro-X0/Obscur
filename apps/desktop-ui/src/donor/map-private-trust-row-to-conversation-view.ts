@@ -18,6 +18,8 @@ export type MapPrivateTrustRowToConversationViewParams = Readonly<{
   density?: ConversationRowSurfaceProps["density"];
   metaTime?: string;
   presenceTone?: ConversationRowSurfaceProps["presenceTone"];
+  /** Donor densify — Viewed / Active crumb · ≠ presence sync Pass. */
+  presenceDetail?: string | null;
 }>;
 
 export const mapPrivateTrustRowToConversationViewProps = (
@@ -37,4 +39,6 @@ export const mapPrivateTrustRowToConversationViewProps = (
   hasDraft: params.hasDraft,
   hasNote: params.hasNote,
   presenceTone: params.presenceTone,
+  presenceDetail: params.presenceDetail,
+  avatarUrl: params.row.avatarUrl,
 });

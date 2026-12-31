@@ -14,6 +14,7 @@ export const SESSION_STATUS_CMD = "get_session_status" as const;
 export const SESSION_INIT_CMD = "init_native_session" as const;
 export const SESSION_CLEAR_CMD = "clear_native_session" as const;
 export const SESSION_FORCE_RESTORE_CMD = "desktop_force_session_restore" as const;
+export const SESSION_BIND_LEASE_CMD = "desktop_bind_session_lease" as const;
 
 type TauriInvoke = <T>(cmd: string, args?: Record<string, unknown>) => Promise<T>;
 
@@ -97,6 +98,19 @@ export const createNativeSessionStorePorts = (params: Readonly<{
       const expected = expectedPubkeyHex?.trim() || undefined;
       const wire = await invoke<StatusWire>(SESSION_FORCE_RESTORE_CMD, {
         expectedPubkeyHex: expected ?? null,
+      });
+      return mapStatus(wire ?? {});
+    },
+
+    bindLease: async (publicKeyHex, profileId) => {
+      const pubkey = publicKeyHex.trim();
+      if (!pubkey) {
+        throw new Error("public_key_hex_required");
+      }
+      const invoke = resolveInvoke();
+      const wire = await invoke<StatusWire>(SESSION_BIND_LEASE_CMD, {
+        publicKeyHex: pubkey,
+        profileId: profileId?.trim() || null,
       });
       return mapStatus(wire ?? {});
     },

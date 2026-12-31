@@ -22,22 +22,27 @@ describe("Official Beta OB4 product chrome", () => {
     expect(home).toContain("ProductDoors");
   });
 
-  it("exposes Settings / Private home / Trust / Continuity as product doors", () => {
+  it("exposes Settings / Network / Files rail · Home+Continuity hosted in Settings", () => {
     const doors = readText("apps/desktop-ui/src/product/ProductDoors.tsx");
     expect(doors).toContain('data-testid="product-doors"');
     expect(doors).toContain("product-door-tab-${active}");
     expect(doors).toContain('data-testid="product-doors-tablist"');
-    expect(doors).toContain('id: "settings"');
-    expect(doors).toContain('id: "home"');
-    expect(doors).toContain('id: "trust"');
-    expect(doors).toContain('id: "continuity"');
-    expect(doors).toContain("≠ Continuity Pass");
+    expect(doors).toContain('"settings"');
+    expect(doors).toContain('"network"');
+    expect(doors).toContain('"files"');
+    expect(doors).toContain("data-settings-hosts=\"home-continuity\"");
+    expect(doors).not.toContain('active === "home"');
+    expect(doors).not.toContain('active === "continuity"');
+    expect(doors).not.toContain("{active === \"home\"");
 
     const rail = readText("apps/desktop-ui/src/donor/ProductDoorsRail.tsx");
     expect(rail).toContain("product-door-tab-${door.id}");
 
     const settings = readText("apps/desktop-ui/src/settings/SettingsDoor.tsx");
     expect(settings).toContain("product-door");
+    expect(settings).toContain("settings-section-private-home");
+    expect(settings).toContain("settings-section-continuity");
+    expect(settings).toContain("continuityPorts");
     expect(settings).toContain("@dweb/ui-kit/button");
     expect(settings).toContain("@dweb/ui-kit/input");
 
@@ -47,7 +52,7 @@ describe("Official Beta OB4 product chrome", () => {
     expect(trust).toContain("DM ≠ contact");
 
     const continuity = readText("apps/desktop-ui/src/continuity/ContinuityDoor.tsx");
-    expect(continuity).toContain("product-door");
+    expect(continuity).toContain("embedded");
     expect(continuity).toContain("≠ Continuity Pass");
   });
 

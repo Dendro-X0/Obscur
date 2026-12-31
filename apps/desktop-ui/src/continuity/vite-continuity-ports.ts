@@ -1,11 +1,13 @@
 /**
- * Cut 8–13 — Vite Continuity M1/M2/M4 + M5 registry + M6 home backfill ports.
- * No apps/pwa import · ≠ Continuity Pass · Soft L3 paused · M5 ≠ live sync · M6 ≠ invent CRM.
+ * Cut 8–15 + R6b + F2a Cut16 — Vite Continuity M1–M6 + peer grants + pairing + device deltas.
+ * No apps/pwa import · ≠ Continuity Pass · Soft L3 paused · M5 ≠ live sync · Cut16 ≠ live delta Pass.
  * @see specs/backend/cut8-native-continuity-m1-adapter-design-2026-11-10.md
  * @see specs/backend/cut9-continuity-m2-auto-dc-design-2026-11-10.md
  * @see specs/backend/cut10-continuity-m4-device-transfer-design-2026-11-10.md
  * @see specs/backend/cut12-continuity-m5-linked-devices-design-2026-11-10.md
  * @see specs/backend/cut13-continuity-m6-home-backfill-design-2026-11-10.md
+ * @see specs/backend/r6b-continuity-device-pairing-design-2026-11.md
+ * @see specs/backend/f2a-continuity-cut16-device-delta-design-2026-12.md
  */
 
 import type { Passphrase } from "@dweb/crypto/passphrase";
@@ -25,6 +27,13 @@ import {
 } from "../auth/vite-passphrase-device-unlock";
 import { readVitePrivateDcSession } from "../private-trust/vite-private-dc-session";
 import {
+  acceptContinuityDeviceDeltaOffer,
+  createContinuityDeviceDeltaOffer,
+  readContinuityDeviceDeltaRecords,
+  recordOutgoingContinuityDeviceDelta,
+  serializeContinuityDeviceDeltaOffer,
+} from "./continuity-device-delta";
+import {
   enrollContinuityLinkedDevice,
   readContinuityLinkedDevices,
   revokeContinuityLinkedDevice,
@@ -39,6 +48,11 @@ import {
   readContinuityM6BackfillReport,
   runContinuityM6HomeBackfill,
 } from "./continuity-m6-backfill";
+import {
+  acceptContinuityPairingOffer,
+  createContinuityPairingOffer,
+  type ContinuityPairingSession,
+} from "./continuity-pairing";
 import {
   acceptContinuityPeerHistoryGrant,
   buildOpaquePeerHistoryJson,
@@ -172,6 +186,7 @@ export const createViteContinuityPorts = (
   const downloadOnExport = params.downloadOnExport !== false;
   const readHomeSession = params.readHomeSession ?? readVitePrivateDcSession;
   const fetchImpl = params.fetchImpl ?? fetch;
+  let activePairing: ContinuityPairingSession | null = null;
 
   const inventoryFromLocal = () => {
     const record = readIdentity(params.profileId);
@@ -339,6 +354,11 @@ export const createViteContinuityPorts = (
         }
         writeViteSettingsResidue(params.profileId, {
           displayName: snapshot.profile.username ?? "",
+          username: snapshot.profile.username ?? "",
+          avatarUrl: "",
+          description: "",
+          friendCode: "",
+          boundIdentityPublicKeyHex: snapshot.publicKeyHex,
           relayList: snapshot.relayList,
           privacySettings: snapshot.privacySettings,
           uiSettings: snapshot.uiSettings,
@@ -370,7 +390,7 @@ export const createViteContinuityPorts = (
           honesty: snap.honesty,
           inventory: snap,
           reasonCode: "home_unavailable",
-          error: "Private home session missing — set OBSCUR_PRIVATE_DC_BASE_URL or Continuity home session",
+          error: "Private home session missing — open Private home door and save base URL (or OBSCUR_PRIVATE_DC_BASE_URL) · ≠ Continuity Pass",
         };
       }
       const exported = await ports.exportSealedSnapshot({
@@ -423,7 +443,7 @@ export const createViteContinuityPorts = (
           honesty: snap.honesty,
           inventory: snap,
           reasonCode: "home_unavailable",
-          error: "Private home session missing — set OBSCUR_PRIVATE_DC_BASE_URL or Continuity home session",
+          error: "Private home session missing — open Private home door and save base URL (or OBSCUR_PRIVATE_DC_BASE_URL) · ≠ Continuity Pass",
         };
       }
       const record = readIdentity(params.profileId);
@@ -539,7 +559,7 @@ export const createViteContinuityPorts = (
         return {
           ok: false,
           reasonCode: "home_unavailable",
-          error: "Private home session missing — set private home before M6 backfill",
+          error: "Private home session missing — open Private home door and save base URL before M6 backfill · ≠ Continuity Pass"
         };
       }
       return runContinuityM6HomeBackfill({
@@ -599,6 +619,85 @@ export const createViteContinuityPorts = (
     },
 
     listPeerHistoryGrants: () => readContinuityPeerHistoryGrants(params.profileId),
+
+    createPairingSession: (request) => {
+      const record = readIdentity(params.profileId);
+      const inventory = inventoryFromLocal();
+      const created = createContinuityPairingOffer({
+        publicKeyHexHint: request?.publicKeyHexHint ?? record?.publicKeyHex ?? "",
+        inventoryHashes: request?.inventoryHashes
+          ?? inventory.tiersPresent.map((tier) => `tier:${tier}`),
+      });
+      if (created.ok && created.session) {
+        activePairing = created.session;
+      }
+      return created;
+    },
+
+    acceptPairingSession: (request) => {
+      const record = readIdentity(params.profileId);
+      const accepted = acceptContinuityPairingOffer({
+        offerJson: request.offerJson,
+        transferCode: request.transferCode,
+        localPublicKeyHexHint: request.localPublicKeyHexHint ?? record?.publicKeyHex ?? "",
+      });
+      if (accepted.ok && accepted.session) {
+        activePairing = accepted.session;
+      }
+      return accepted;
+    },
+
+    getActivePairingSession: () => activePairing,
+
+    endPairingSession: () => {
+      activePairing = null;
+    },
+
+    createDeviceDeltaOffer: (request) => {
+      try {
+        const inventory = inventoryFromLocal();
+        const offer = createContinuityDeviceDeltaOffer({
+          targetDeviceId: request.targetDeviceId,
+          inventoryHashes: request.inventoryHashes
+            ?? inventory.tiersPresent.map((tier) => `tier:${tier}`),
+          sourceDeviceIdHint: readContinuityLinkedDevices(params.profileId)[0]?.deviceId,
+        });
+        recordOutgoingContinuityDeviceDelta({
+          profileId: params.profileId,
+          offer,
+        });
+        return {
+          ok: true,
+          deltaOfferJson: serializeContinuityDeviceDeltaOffer(offer),
+          transferCode: offer.transferCode,
+          offer,
+          liveDeltaSyncClaimable: false,
+        };
+      } catch (error) {
+        return {
+          ok: false,
+          reasonCode: "missing_target",
+          error: error instanceof Error ? error.message : "Device delta create failed",
+          liveDeltaSyncClaimable: false,
+        };
+      }
+    },
+
+    acceptDeviceDeltaOffer: (request) => {
+      const accepted = acceptContinuityDeviceDeltaOffer({
+        profileId: params.profileId,
+        offerJson: request.offerJson,
+        transferCode: request.transferCode,
+      });
+      return {
+        ...accepted,
+        liveDeltaSyncClaimable: false as const,
+      };
+    },
+
+    listDeviceDeltaRecords: () => readContinuityDeviceDeltaRecords(params.profileId),
+
+    getLiveDeltaSyncClaimable: () => false,
   };
 
   return ports;

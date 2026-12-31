@@ -42,7 +42,7 @@ describe("human-first-remaster HFR5 · demo-kit refresh · ≠ Pass invent", () 
     expect(kit.packagedDemoClaimable).toBe(false);
     expect(kit.operatorColdRunPass).toBe(false);
     expect(kit.honesty).toContain("Pass invent false");
-    expect(kit.nonClaims).toContain("Tor Verified");
+    expect(kit.nonClaims).toContain("Tor Moat / TB parity invent");
     expect(kit.nonClaims).toContain("MainShell product face");
   });
 

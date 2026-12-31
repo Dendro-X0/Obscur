@@ -27,6 +27,7 @@ describe("createVitePassphraseIdentity (Cut 11.1)", () => {
           store.delete(key);
         },
       },
+      dispatchEvent: vi.fn(() => true),
     });
   });
 
@@ -50,5 +51,17 @@ describe("createVitePassphraseIdentity (Cut 11.1)", () => {
       profileId: "default",
       passphrase: "short" as Passphrase,
     })).rejects.toThrow(/at least 8/i);
+  });
+
+  it("refuses create on an occupied profile window (AI1)", async () => {
+    const { createVitePassphraseIdentity } = await import("./vite-passphrase-device-unlock");
+    await createVitePassphraseIdentity({
+      profileId: "default",
+      passphrase: "long-enough-pass" as Passphrase,
+    });
+    await expect(createVitePassphraseIdentity({
+      profileId: "default",
+      passphrase: "long-enough-pass" as Passphrase,
+    })).rejects.toThrow(/already has an account/i);
   });
 });

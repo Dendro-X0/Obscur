@@ -25,8 +25,8 @@ describe("V3 product visual messenger shell", () => {
   it("MessengerShellLayout + EmptyThreadView have no Copy product chrome", () => {
     const shell = readText("apps/desktop-ui/src/private-trust/chrome/MessengerShellLayout.tsx");
     const empty = readText("apps/desktop-ui/src/private-trust/chrome/EmptyThreadView.tsx");
-    // HFR2 supersedes V3 stamp on messenger shell layout.
-    expect(shell).toContain('data-obscur-visual="hfr2"');
+    // HFR8 supersedes HFR2/V3 stamp on messenger shell layout.
+    expect(shell).toContain('data-obscur-visual="hfr8"');
     expect(shell).toContain("messenger-shell-layout-body");
     expect(shell).not.toContain("copyMessagePlaintext");
     expect(shell).not.toContain("messenger-shell-layout-copy");

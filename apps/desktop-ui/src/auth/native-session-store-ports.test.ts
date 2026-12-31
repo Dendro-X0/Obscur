@@ -3,6 +3,7 @@
  */
 import { describe, expect, it, vi } from "vitest";
 import {
+  SESSION_BIND_LEASE_CMD,
   SESSION_CLEAR_CMD,
   SESSION_FORCE_RESTORE_CMD,
   SESSION_INIT_CMD,
@@ -11,7 +12,7 @@ import {
 } from "./native-session-store-ports";
 
 describe("createNativeSessionStorePorts (K70)", () => {
-  it("getStatus · init · clear · forceRestore map wire", async () => {
+  it("getStatus · init · clear · forceRestore · bindLease map wire", async () => {
     const invoke = vi.fn(async (cmd: string, args?: Record<string, unknown>) => {
       if (cmd === SESSION_STATUS_CMD) {
         return { is_active: true, npub: "npub1lab", is_native: true };
@@ -26,6 +27,10 @@ describe("createNativeSessionStorePorts (K70)", () => {
       if (cmd === SESSION_FORCE_RESTORE_CMD) {
         expect(args).toEqual({ expectedPubkeyHex: "pk" });
         return { isActive: true, npub: "npub1lab", isNative: true };
+      }
+      if (cmd === SESSION_BIND_LEASE_CMD) {
+        expect(args).toEqual({ publicKeyHex: "ab".repeat(32), profileId: "lab" });
+        return { isActive: true, npub: "ab".repeat(32), isNative: true };
       }
       throw new Error(`unexpected ${cmd}`);
     });
@@ -48,11 +53,17 @@ describe("createNativeSessionStorePorts (K70)", () => {
       npub: "npub1lab",
       isNative: true,
     });
-    expect(invoke).toHaveBeenCalledTimes(4);
+    await expect(ports.bindLease("ab".repeat(32), "lab")).resolves.toEqual({
+      isActive: true,
+      npub: "ab".repeat(32),
+      isNative: true,
+    });
+    expect(invoke).toHaveBeenCalledTimes(5);
   });
 
-  it("refuses empty nsec", async () => {
+  it("refuses empty nsec / empty bind pubkey", async () => {
     const ports = createNativeSessionStorePorts({ invoke: vi.fn() });
     await expect(ports.init("  ")).rejects.toThrow(/nsec_required/);
+    await expect(ports.bindLease("  ")).rejects.toThrow(/public_key_hex_required/);
   });
 });

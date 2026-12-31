@@ -1,10 +1,11 @@
 /**
- * U9 — presentational pending-attachment tile.
- * Props only · ≠ Soft L3 invent · ≠ media upload Pass · ≠ Tor Verified.
+ * U9 / CPT1 / PB8V1 — presentational pending-attachment tile (beta.7 densify).
+ * Props only · ≠ Soft L3 invent · ≠ media upload Pass · ≠ Search rewrite.
  */
 
 import { Button } from "@dweb/ui-kit/button";
 import { cn } from "@dweb/ui-kit/cn";
+import { PRE_BETA8_VISUAL_PORT_STAMP } from "../pre-beta8-visual-port";
 import {
   classifyComposerPendingAttachmentKind,
   type ComposerPendingAttachmentKind,
@@ -17,6 +18,8 @@ export type ComposerPendingAttachmentTileSurfaceProps = Readonly<{
   previewUrl: string;
   onRemove: (id: string) => void;
   disabled?: boolean;
+  /** CPT1 — optional calm progress 0–100 while flush/attach runs · ≠ upload Pass. */
+  progressPercent?: number | null;
 }>;
 
 const kindLabel = (kind: ComposerPendingAttachmentKind): string => {
@@ -40,45 +43,86 @@ export function ComposerPendingAttachmentTileSurface(
     fileName: props.fileName,
   });
   const disabled = props.disabled === true;
+  const progressRaw = typeof props.progressPercent === "number"
+    ? props.progressPercent
+    : null;
+  const progressIndeterminate = progressRaw !== null && progressRaw < 0;
+  const progress = progressRaw !== null && !progressIndeterminate
+    ? Math.max(0, Math.min(100, progressRaw))
+    : null;
 
   return (
     <div
-      className="pt-composer-pending-tile composer-pending-attachment-tile-surface relative w-28 shrink-0"
+      className={cn(
+        "pt-composer-pending-tile composer-pending-attachment-tile-surface composer-pending-attachment-tile-surface--pb8v1",
+        "w-20 shrink-0",
+      )}
       data-testid="composer-pending-attachment-tile"
       data-u9-donor="true"
+      data-obscur-visual={`cpt1 ${PRE_BETA8_VISUAL_PORT_STAMP}`}
+      data-pb8v1={PRE_BETA8_VISUAL_PORT_STAMP}
       data-kind={kind}
       data-attachment-id={props.id}
+      data-busy={disabled ? "true" : "false"}
     >
       <div
         className={cn(
-          "relative aspect-square overflow-hidden rounded-xl border border-black/10 bg-zinc-100 dark:border-white/10 dark:bg-zinc-900",
+          "pt-composer-pending-tile-stage relative overflow-hidden rounded-2xl border border-border/60 bg-muted/40",
+          disabled && "pt-composer-pending-tile-stage--busy opacity-70",
         )}
       >
+        <span
+          className="pt-composer-pending-tile-kind absolute left-1 top-1 z-[1] rounded-full bg-black/55 px-1.5 py-0.5 text-[8px] font-bold uppercase tracking-wide text-white"
+          data-testid="composer-pending-attachment-kind"
+          data-kind={kind}
+        >
+          {kindLabel(kind)}
+        </span>
         {kind === "image" ? (
           <img
             src={props.previewUrl}
             alt={props.fileName}
-            className="h-full w-full object-cover"
+            className="pt-composer-pending-tile-media h-20 w-full object-cover"
           />
         ) : kind === "video" ? (
           <video
             src={props.previewUrl}
-            className="h-full w-full object-cover"
+            className="pt-composer-pending-tile-media h-20 w-full object-cover"
             muted
             playsInline
             preload="metadata"
           />
         ) : (
-          <div className="flex h-full w-full flex-col items-center justify-center gap-1 px-2 text-center text-[10px] font-semibold uppercase tracking-wide text-zinc-500 dark:text-zinc-400">
+          <div className="pt-composer-pending-tile-fallback flex h-20 items-center justify-center text-[10px] font-bold text-muted-foreground">
             <span>{kindLabel(kind)}</span>
           </div>
         )}
-        <div className="absolute inset-x-0 bottom-0 flex justify-end p-1">
+        {progressIndeterminate || progress !== null ? (
+          <div
+            className={
+              progressIndeterminate
+                ? "pt-composer-pending-tile-progress pt-composer-pending-tile-progress--indeterminate"
+                : "pt-composer-pending-tile-progress"
+            }
+            data-testid="composer-pending-attachment-progress"
+            role="progressbar"
+            aria-valuemin={0}
+            aria-valuemax={100}
+            aria-valuenow={progress ?? undefined}
+            aria-label="Attachment progress"
+          >
+            <span
+              className="pt-composer-pending-tile-progress-bar"
+              style={progress !== null ? { width: `${progress}%` } : undefined}
+            />
+          </div>
+        ) : null}
+        <div className="pt-composer-pending-tile-actions absolute bottom-1 right-1">
           <Button
             type="button"
             size="sm"
             variant="outline"
-            className="h-7 px-2 text-[10px]"
+            className="pt-composer-pending-tile-remove h-6 rounded-full px-2 text-[9px]"
             data-testid="composer-pending-attachment-remove"
             disabled={disabled}
             onClick={() => {
@@ -90,7 +134,7 @@ export function ComposerPendingAttachmentTileSurface(
         </div>
       </div>
       <div
-        className="mt-1 truncate px-0.5 text-[10px] text-zinc-500 dark:text-zinc-400"
+        className="pt-composer-pending-tile-name mt-1 truncate text-[10px] text-muted-foreground"
         title={props.fileName}
         data-testid="composer-pending-attachment-name"
       >

@@ -5,12 +5,32 @@ import {
   privateTrustComposeTransportCopy,
   type PrivateTrustProtocolId,
 } from "@obscur/private-trust-engine";
+import type { AccountSpineSyncPorts } from "../account-sync/ports";
 import type { ContinuityPorts } from "../continuity/ports";
 import { LAB_AUTH_DOOR_DEFAULTS } from "../auth/lab-device-unlock-port";
 import {
+  HUMAN_FIRST_HFR8_COMPOSER_PLACEHOLDER,
+} from "../human-first-remaster-hfr8";
+import {
+  HUMAN_FIRST_HFR9_SHELL_LEDES,
+  HUMAN_FIRST_HFR9_SHELL_TITLES,
+} from "../human-first-remaster-hfr9";
+import { HUMAN_FIRST_HFR11_STAMP } from "../human-first-remaster-hfr11";
+import { HUMAN_FIRST_HFR12_STAMP } from "../human-first-remaster-hfr12";
+import { HUMAN_FIRST_HFR13_STAMP } from "../human-first-remaster-hfr13";
+import { HUMAN_FIRST_HFR14_STAMP } from "../human-first-remaster-hfr14";
+import {
+  applyInboundGroupInviteConsent,
+  applyInboundGroupLifecycle,
+  applyInboundGroupThreadMsg,
+  isGroupInviteConsentPlaintext,
+  isGroupThreadMsgPlaintext,
+  type JoinedGroupRow,
   type JoinedGroupsPorts,
   type RemasterMultipartyWire,
 } from "../groups";
+import { isTrustLifecyclePlaintext } from "../trust/trust-lifecycle-notify";
+import type { NetworkDirectoryScopeId } from "../network-visual-donor-wave1";
 import { ProductDoors, type ProductDoorId } from "../product/ProductDoors";
 import type { QuarantineItem, QuarantinePorts } from "../quarantine";
 import { REMASTER_SHELL_HONESTY } from "../remaster-honesty-copy";
@@ -18,37 +38,69 @@ import type { ConfiguredRelayUrlsPorts } from "../settings/configured-relay-urls
 import type { DmTombstonesPorts } from "../settings/dm-tombstones-ports";
 import type { DrSessionMetaPorts } from "../settings/dr-session-meta-ports";
 import type { OutboxDuePorts } from "../settings/outbox-due-ports";
-import type { ProductSignalsPorts } from "../product-signals";
+import type { PeerSignalsWirePorts, ProductSignalsPorts } from "../product-signals";
+import type { ReactionSyncPorts } from "../reaction-sync";
 import type { ProfileWipePorts } from "../settings/profile-wipe-ports";
 import type { RelayCheckpointsPorts } from "../settings/relay-checkpoints-ports";
 import { REMASTER_OPEN_GROUPS_DOOR_EVENT } from "../groups/open-groups-door-event";
-import { REMASTER_OPEN_PROFILES_MANAGE_EVENT } from "../profiles/open-profiles-manage-event";
 import { REMASTER_OPEN_SETTINGS_SECTION_EVENT } from "../settings/open-settings-section-event";
 import { REMASTER_OPEN_FILES_DOOR_EVENT } from "../storage/open-files-door-event";
 import { REMASTER_OPEN_CONTINUITY_DOOR_EVENT } from "../continuity/open-continuity-door-event";
+import { dispatchRemasterOpenSettingsSection } from "../settings/open-settings-section-event";
 import { REMASTER_OPEN_TRUST_DOOR_EVENT } from "../trust/open-trust-door-event";
+import { readViteIdentityRecord } from "../auth/vite-passphrase-device-unlock";
+import { readSessionSigningKey } from "../auth/session-signing-key";
+import { publishDiscoveryRelayFace } from "../discovery/discovery-relay-face-dr1";
+import {
+  publishSelfFriendCodeDeviceClaim,
+  startFriendCodeDeviceClaimBus,
+} from "../settings/friend-code-device-claims";
 import {
   isViteSettingsCompactUi,
   readViteSettingsResidue,
   viteSettingsDisplayName,
   VITE_SETTINGS_RESIDUE_CHANGED_EVENT,
 } from "../settings/vite-settings-residue";
+import { applyRemasterThemeFromResidue } from "../shell/remaster-theme";
+import { RemasterConfirmDialog } from "../shell/RemasterConfirmDialog";
+import {
+  RemasterDoorPanelSkeleton,
+  RemasterPanelSuspenseSkeleton,
+  RemasterSettingsPanelSkeleton,
+} from "../shell/RemasterLoadingSkeletons";
+import { MediaDeviceConsentDialog } from "../shell/MediaDeviceConsentDialog";
+import { toast } from "@dweb/ui-kit/toast";
+import {
+  GA1D_STAMP,
+  presentLastSeenLabel,
+  presentTypingIndicatorLabel,
+} from "../ga1d-typing-presence-chrome";
+import { TYPING_PRESENCE_DELIVERY_POLISH_WAVE1_STAMP } from "../typing-presence-delivery-polish-wave1";
+import { useRemasterI18n } from "../i18n";
 import {
   indexDmThreadIntoLabSearch,
 } from "../search/lab-message-search-live-index";
 import type { MessageSearchHit, MessageSearchPorts } from "../search/message-search-ports";
 import type { VaultMediaIndexPorts } from "../storage";
-import { applyLocalMessageEdits } from "./local-message-edits";
+import { VaultPreviewDoor } from "../storage/VaultPreviewDoor";
+import { hydrateThreadAttachmentPreviews } from "../donor/hydrate-thread-attachment-previews";
+import { MediaGalleryOverlayView } from "../donor/MediaGalleryOverlayView";
+import {
+  collectThreadMediaGalleryItems,
+  findThreadMessageIdForAttachment,
+} from "./collect-thread-media-gallery-items";
+import { STRANGER_FIRST_IMPRESSION_WAVE2_STAMP } from "../stranger-first-impression-wave2";
+import {
+  demoteChatsInventLaundry,
+  STRANGER_FIRST_IMPRESSION_WAVE9_STAMP,
+} from "../stranger-first-impression-wave9-chats";
+import { decodeDeleteWireV1 } from "./delete-wire-v1";
+import { decodeEditWireV1 } from "./edit-wire-v1";
+import { applyLocalMessageEdits, writeLocalMessageEdit } from "./local-message-edits";
+import { decodePeerSignalsWireV1 } from "./peer-signals-wire-v1";
+import { decodeReactionWireV1 } from "./reaction-wire-v1";
 
 /** LH1 — door panels load on demand · auth/messenger shell stays lighter. */
-const ContinuityDoor = lazy(async () => {
-  const mod = await import("../continuity/ContinuityDoor");
-  return { default: mod.ContinuityDoor };
-});
-const GroupsDoor = lazy(async () => {
-  const mod = await import("../groups/GroupsDoor");
-  return { default: mod.GroupsDoor };
-});
 const SettingsDoor = lazy(async () => {
   const mod = await import("../settings/SettingsDoor");
   return { default: mod.SettingsDoor };
@@ -61,13 +113,13 @@ const StorageDoor = lazy(async () => {
   const mod = await import("../storage/StorageDoor");
   return { default: mod.StorageDoor };
 });
-const TrustDoor = lazy(async () => {
-  const mod = await import("../trust/TrustDoor");
-  return { default: mod.TrustDoor };
+const NetworkDoor = lazy(async () => {
+  const mod = await import("../network/NetworkDoor");
+  return { default: mod.NetworkDoor };
 });
-const PrivateHomeSessionDoor = lazy(async () => {
-  const mod = await import("./PrivateHomeSessionDoor");
-  return { default: mod.PrivateHomeSessionDoor };
+const DiscoveryDoor = lazy(async () => {
+  const mod = await import("../discovery/DiscoveryDoor");
+  return { default: mod.DiscoveryDoor };
 });
 /** PTH1 — defer quarantine + voice chrome off the messenger shell chunk. */
 const QuarantinePanel = lazy(async () => {
@@ -80,14 +132,25 @@ const VoiceDock = lazy(async () => {
 });
 
 const DoorSuspenseFallback = (
-  <div className="product-door-suspense muted" data-testid="product-door-suspense" data-obscur-visual="lh1">
-    Loading door…
-  </div>
+  <RemasterDoorPanelSkeleton
+    className="product-door-suspense"
+    testId="product-door-suspense"
+    label="Loading door"
+  />
+);
+const SettingsSuspenseFallback = (
+  <RemasterSettingsPanelSkeleton
+    className="product-door-suspense"
+    testId="settings-door-suspense"
+    label="Loading settings"
+  />
 );
 const PthSuspenseFallback = (
-  <div className="pth-panel-suspense muted" data-testid="pth-panel-suspense" data-obscur-visual="pth1">
-    Loading…
-  </div>
+  <RemasterPanelSuspenseSkeleton
+    className="pth-panel-suspense"
+    testId="pth-panel-suspense"
+    label="Loading"
+  />
 );
 import {
   ingestInboundVoiceSignalsFromMessages,
@@ -99,10 +162,14 @@ import {
   type VoiceCallType,
   type VoicePorts,
 } from "../voice";
+import { ConnectionProfilePanel } from "../trust/ConnectionProfilePanel";
 import {
   isTrustHomeListState,
+  isTrustedContactForDial,
   normalizePeerPubkey,
+  resolvePeerDisplayLabel,
   shortPeerLabel,
+  type TrustEdgeRow,
   type TrustPorts,
 } from "../trust/ports";
 import {
@@ -111,14 +178,16 @@ import {
   ConversationListScopeBar,
   ConversationListSectionHeader,
   ConversationRowSurface,
+  formatConversationRowPresenceDetail,
   MessageBubbleSurface,
-  PresenceLabelSurface,
+  MessagingListFooterSurface,
   ResponsiveShellFrame,
   SidebarListChromeView,
   ThreadArchivedBannerSurface,
   ThreadChromeSeparatorView,
   ThreadColumnFrame,
   ThreadHeaderBar,
+  ThreadHistorySearchSurface,
   ThreadJumpChipStack,
   ThreadMarkedUnreadBannerSurface,
   ThreadMutedBannerSurface,
@@ -128,7 +197,11 @@ import {
   JumpToLatestSurface,
   UnreadDividerSurface,
   mapPrivateTrustRowToConversationViewProps,
+  matchThreadHistorySearch,
+  ShellNavIcon,
+  type SidebarChatListMode,
   type SidebarListChromeTab,
+  type ThreadHistorySearchHit,
 } from "../donor";
 import {
   buildThreadChromeItems,
@@ -142,8 +215,8 @@ import {
   resolveNarrowMessengerPane,
   resolveNarrowThreadTitle,
   formatComposerRelayStatusLabel,
+  formatPublicRelayOnlyDmSendStatus,
   formatLastSeenLabel,
-  formatTypingIndicatorLabel,
   insertComposerQuickEmoji,
   scrollMessageIntoView,
   formatThreadArchivedBannerLabel,
@@ -152,10 +225,13 @@ import {
   formatThreadPinnedBannerLabel,
   buildConversationListScopeChips,
   formatConversationListActiveScopeSummary,
+  ChatsThreadHeaderActions,
   ProductStatusStrip,
   useNarrowMessengerBackNavigation,
   useNarrowViewport,
 } from "./chrome/product-shell";
+/** Direct import — Vite product-shell re-export of TriageInboxView was dropping (blank shell). */
+import { TriageInboxView } from "./chrome/TriageInboxView";
 import {
   isTypingTarget,
   stepConversationSelection,
@@ -164,6 +240,7 @@ import {
   fetchPeerCasBlobIntoQuarantine,
   type CasBlobTransport,
 } from "./cas-blob-ports";
+import { CAS_BLOB_INGESTED_EVENT } from "./attach-cross-window-cas-blob";
 import type { RemasterFileTransferWire } from "./remaster-file-transfer-wire";
 import {
   clearAllComposerDraftsViaPorts,
@@ -197,8 +274,10 @@ import {
   setMessageStarred,
 } from "./message-stars";
 import {
+  getMessageReactions,
   listMessageReactionsStore,
   toggleMessageReaction,
+  writeMessageReactionsMap,
   type MessageReactionsStore,
 } from "./message-reactions";
 import type { MessageReactionEmoji } from "./chrome/message-reaction-emoji";
@@ -237,26 +316,51 @@ import {
 } from "./conversation-unread";
 import { applyInboundEnvelopesAndRefresh } from "./apply-inbound-envelopes-and-refresh";
 import { mergeOlderThreadMessages } from "./merge-older-thread-messages";
-import { mergePrivateTrustHomeList } from "./merge-private-trust-home-list";
+import {
+  applyMessageOpenedPeerSeeds,
+  mergePrivateTrustHomeList,
+} from "./merge-private-trust-home-list";
 import { S1_THREAD_PAGE_LIMIT, S1_VISUAL_STAMP } from "./s1-dm-budgets";
+import { subscribeTrustedPeerDmCarrier } from "./attach-trusted-peer-dm-carrier";
+import type { DmCarrierPort } from "./broadcast-channel-dm-carrier";
+import type { DmCarrierMessage } from "./dm-carrier-codec";
+import {
+  isTrustCrmCarrierBody,
+  subscribeDmCarrierTrustCrm,
+} from "./dm-carrier-trust-crm";
+import { resolveRemasterNostrRelayUrls } from "./remaster-nostr-relay-urls";
+import type { RemasterNostrWire } from "./remaster-nostr-wire";
 import type {
   PrivateTrustConversationRow,
   PrivateTrustHomePorts,
   PrivateTrustMessageRow,
 } from "./ports";
 import { refreshUnreadIds } from "./refresh-unread-ids";
+import {
+  filterConversationsForChatsLane,
+  partitionTrustSidebarEdges,
+} from "./trust-sidebar-lanes";
 
 /** MP1 — product protocol chips · Matrix remaster face (cleartext HS · ≠ Olm). */
 const PROTOCOL_CHIPS: ReadonlyArray<Readonly<{ id: PrivateTrustProtocolId; label: string }>> = [
   { id: "private_dc", label: "Private DC" },
-  { id: "nostr", label: "Obscur-Nostr" },
+  { id: "nostr", label: "Nostr" },
   { id: "matrix", label: "Matrix" },
 ];
 
 export type PrivateTrustHomeProps = Readonly<{
   ports: PrivateTrustHomePorts;
   trustPorts?: TrustPorts;
+  /**
+   * Remaster same-origin dual-profile DM carrier (BroadcastChannel).
+   * Trusted ingest only · ≠ Nostr auto-contact · Soft L3 invent false.
+   */
+  dmCarrier?: DmCarrierPort | null;
+  /** Remaster Obscur-Nostr public-relay wire · subscribe when face is nostr. */
+  nostrWire?: RemasterNostrWire | null;
   continuityPorts?: ContinuityPorts;
+  /** AS4b — Plane A account-state sync · claimable false. */
+  accountSyncPorts?: AccountSpineSyncPorts;
   /** M1d — quarantine attach/preview/consent ports. */
   quarantinePorts?: QuarantinePorts;
   /**
@@ -288,6 +392,10 @@ export type PrivateTrustHomeProps = Readonly<{
   profileWipePorts?: ProfileWipePorts;
   /** B5w — typing · presence · peer wipe · delivered · push (local · ≠ sync Pass). */
   productSignalsPorts?: ProductSignalsPorts;
+  /** RSP1b — remaster reaction peer publish/hydrate · ≠ reaction sync Pass. */
+  reactionSyncPorts?: ReactionSyncPorts;
+  /** TPS1b — remaster peer typing/presence/delivery wire · ≠ sync Pass. */
+  peerSignalsWirePorts?: PeerSignalsWirePorts;
   /** R27 — read-only kernel DM tombstones. */
   dmTombstonesPorts?: DmTombstonesPorts;
   /** R28 — read-only kernel outbox due queue. */
@@ -301,6 +409,9 @@ export type PrivateTrustHomeProps = Readonly<{
 }>;
 
 export function PrivateTrustHome(props: PrivateTrustHomeProps) {
+  const { t } = useRemasterI18n();
+  /** SFI9 — stranger face demotes Soft L3 / sync-Pass invent laundry in status lines. */
+  const strangerFace = props.demoFace === true;
   const [protocolId, setProtocolId] = useState<PrivateTrustProtocolId>(() => (
     props.ports.resolveProtocolId()
   ));
@@ -310,58 +421,180 @@ export function PrivateTrustHome(props: PrivateTrustHomeProps) {
   const [draft, setDraft] = useState("");
   /** F1b — device-local edit mode · ≠ edit sync Pass. */
   const [editingMessageId, setEditingMessageId] = useState<string | null>(null);
-  const [statusLine, setStatusLine] = useState<string | null>(null);
+  const [statusLine, setStatusLineRaw] = useState<string | null>(null);
+  const setStatusLine = useCallback((line: string | null) => {
+    if (line === null) {
+      setStatusLineRaw(null);
+      return;
+    }
+    setStatusLineRaw(demoteChatsInventLaundry(line, strangerFace));
+  }, [strangerFace]);
   const [busy, setBusy] = useState(false);
   /** R1 — chats primary; null door = chats surface. */
   const [activeDoor, setActiveDoor] = useState<ProductDoorId | null>(null);
-  /** PD1–PD6 — Settings / Groups / Files / Trust / Continuity door deep-links. */
+  /** NVD1 — Network directory scope (Trust/Groups deep-links remap here). */
+  const [networkScope, setNetworkScope] = useState<NetworkDirectoryScopeId>("people");
+  const [networkScopeNonce, setNetworkScopeNonce] = useState(0);
+  /** WS1 — TrustDoor listEdges cache invalidation after carrier CRM ingest. */
+  const [crmEdgesRefreshRequestId, setCrmEdgesRefreshRequestId] = useState(0);
+  /** Global Search is the single lookup page · Network Add / sealed paste hand off here. */
+  const [searchLookupRequestId, setSearchLookupRequestId] = useState(0);
+  const [searchLookupPasteSeed, setSearchLookupPasteSeed] = useState("");
+  const openNetwork = useCallback((scope: NetworkDirectoryScopeId): void => {
+    setNetworkScope(scope);
+    setNetworkScopeNonce((value) => value + 1);
+    setActiveDoor("network");
+  }, []);
+  const openGlobalSearch = useCallback((paste?: string): void => {
+    setSearchLookupPasteSeed((paste ?? "").trim());
+    setSearchLookupRequestId((value) => value + 1);
+    setActiveDoor("search");
+  }, []);
+  /** @deprecated Prefer openGlobalSearch — kept for transitional Discovery callers. */
+  const openAddContact = openGlobalSearch;
+  /** PD1–PD6 / NVD1 — Settings / Network / Files / Continuity door deep-links. */
   useEffect(() => {
     const onOpenSettings = (): void => {
       setActiveDoor("settings");
     };
     const onOpenGroups = (): void => {
-      setActiveDoor("groups");
+      openNetwork("groups");
     };
     const onOpenFiles = (): void => {
       setActiveDoor("files");
     };
     const onOpenTrust = (): void => {
-      setActiveDoor("trust");
+      openNetwork("people");
     };
     const onOpenContinuity = (): void => {
-      setActiveDoor("continuity");
+      setActiveDoor("settings");
+      dispatchRemasterOpenSettingsSection("continuity");
     };
     if (typeof window === "undefined") {
       return;
     }
-    window.addEventListener(REMASTER_OPEN_PROFILES_MANAGE_EVENT, onOpenSettings);
     window.addEventListener(REMASTER_OPEN_SETTINGS_SECTION_EVENT, onOpenSettings);
     window.addEventListener(REMASTER_OPEN_GROUPS_DOOR_EVENT, onOpenGroups);
     window.addEventListener(REMASTER_OPEN_FILES_DOOR_EVENT, onOpenFiles);
     window.addEventListener(REMASTER_OPEN_TRUST_DOOR_EVENT, onOpenTrust);
     window.addEventListener(REMASTER_OPEN_CONTINUITY_DOOR_EVENT, onOpenContinuity);
     return () => {
-      window.removeEventListener(REMASTER_OPEN_PROFILES_MANAGE_EVENT, onOpenSettings);
       window.removeEventListener(REMASTER_OPEN_SETTINGS_SECTION_EVENT, onOpenSettings);
       window.removeEventListener(REMASTER_OPEN_GROUPS_DOOR_EVENT, onOpenGroups);
       window.removeEventListener(REMASTER_OPEN_FILES_DOOR_EVENT, onOpenFiles);
       window.removeEventListener(REMASTER_OPEN_TRUST_DOOR_EVENT, onOpenTrust);
       window.removeEventListener(REMASTER_OPEN_CONTINUITY_DOOR_EVENT, onOpenContinuity);
     };
-  }, []);
+  }, [openNetwork]);
   /** R65 — pending Groups room from search open hit. */
   const [pendingOpenGroupId, setPendingOpenGroupId] = useState<string | null>(null);
   const [pendingGroupHighlightEventId, setPendingGroupHighlightEventId] = useState<string | null>(null);
   const [listFilter, setListFilter] = useState("");
   /** U1 — donor sidebar tab (props-only chrome · ≠ Soft L3 invent). */
   const [sidebarListTab, setSidebarListTab] = useState<SidebarListChromeTab>("chats");
+  /** Beta.7 Chat / Group segmented control · Group lists joined rooms (≠ Network invent). */
+  const [sidebarChatListMode, setSidebarChatListMode] = useState<SidebarChatListMode>("chat");
+  const [joinedGroupRows, setJoinedGroupRows] = useState<ReadonlyArray<JoinedGroupRow>>([]);
+  /** JIT1 — Trust CRM edges for Requests / Junk triage lanes. */
+  const [trustEdges, setTrustEdges] = useState<ReadonlyArray<TrustEdgeRow>>([]);
   const [quarantineItems, setQuarantineItems] = useState<ReadonlyArray<QuarantineItem>>([]);
   /** Content hashes present in local quarantine (for CAS Fetch chip). */
   const [localCasIds, setLocalCasIds] = useState<ReadonlySet<string>>(() => new Set());
+  /** FFW2 — hydrated local attachment preview URLs · revoke on thread change. */
+  const [threadAttachmentPreviews, setThreadAttachmentPreviews] = useState<
+    Readonly<Record<string, string>>
+  >({});
+  const threadPreviewRevokeRef = useRef<(() => void) | null>(null);
+  /** Dual-profile CAS auto-fetch attempts · avoid retry storms · ≠ Continuity invent. */
+  const autoFetchAttemptedRef = useRef<Set<string>>(new Set());
+  /** Stable active conversation for carrier inbound (edit sync) without resub storms. */
+  const activeConversationIdRef = useRef<string | null>(null);
+  activeConversationIdRef.current = activeConversationId;
+  const [threadVaultPreview, setThreadVaultPreview] = useState<Readonly<{
+    src: string;
+    fileName: string;
+    mimeType?: string | null;
+  }> | null>(null);
+  /** MGD1 — thread-scoped media gallery overlay. */
+  const [threadMediaGalleryOpen, setThreadMediaGalleryOpen] = useState(false);
   const [fetchingCasId, setFetchingCasId] = useState<string | null>(null);
   const [voiceStatus, setVoiceStatus] = useState<VoiceCallStatus | null>(null);
+  /** NFW3 — Connection Profile from thread · ≠ invent contacts. */
+  const [threadProfilePeer, setThreadProfilePeer] = useState<string | null>(null);
   const [clearHistoryConfirm, setClearHistoryConfirm] = useState(false);
+  /** HFR22 — media consent before outgoing dial · ≠ AV Pass invent. */
+  const [mediaConsentCallType, setMediaConsentCallType] = useState<"voice" | "video" | null>(null);
   const settingsProfileId = props.profileId ?? LAB_AUTH_DOOR_DEFAULTS.profileId;
+  /**
+   * Cross-WebView friend-code claims + DR1 relay face publish.
+   * Bus was missing from live PrivateTrustHome · Discovery stayed vanity_unresolved across windows.
+   * ≠ Soft L3 invent · ≠ remote directory Pass.
+   */
+  useEffect(() => {
+    let cancelled = false;
+    let stopBus: (() => void) | null = null;
+    const readSelfClaim = () => {
+      const residue = readViteSettingsResidue(settingsProfileId);
+      const pubkey = (
+        residue.boundIdentityPublicKeyHex
+        || readViteIdentityRecord(settingsProfileId)?.publicKeyHex
+        || ""
+      ).trim().toLowerCase();
+      const friendCode = residue.friendCode.trim().toUpperCase();
+      if (!friendCode || pubkey.length < 8) {
+        return null;
+      }
+      return {
+        profileId: settingsProfileId,
+        friendCode,
+        pubkey,
+        updatedAtUnixMs: Date.now(),
+        ...(residue.displayName.trim() ? { displayName: residue.displayName.trim() } : {}),
+        ...(residue.avatarUrl.trim() ? { avatarUrl: residue.avatarUrl.trim() } : {}),
+      };
+    };
+    const publishSelf = (): void => {
+      publishSelfFriendCodeDeviceClaim(
+        settingsProfileId,
+        readViteSettingsResidue,
+        (id) => readViteIdentityRecord(id)?.publicKeyHex,
+      );
+      const residue = readViteSettingsResidue(settingsProfileId);
+      const pubkey = (
+        residue.boundIdentityPublicKeyHex
+        || readViteIdentityRecord(settingsProfileId)?.publicKeyHex
+        || ""
+      ).trim().toLowerCase();
+      if (
+        pubkey.length === 64
+        && residue.friendCode.trim()
+        && readSessionSigningKey(settingsProfileId)
+      ) {
+        void publishDiscoveryRelayFace({
+          profileId: settingsProfileId,
+          publicKeyHex: pubkey,
+          friendCode: residue.friendCode,
+          displayName: residue.displayName,
+          username: residue.username,
+          description: residue.description,
+          avatarUrl: residue.avatarUrl,
+        }).catch(() => undefined);
+      }
+    };
+    const onResidue = (): void => {
+      if (!cancelled) {
+        publishSelf();
+      }
+    };
+    stopBus = startFriendCodeDeviceClaimBus({ readSelfClaim });
+    publishSelf();
+    window.addEventListener(VITE_SETTINGS_RESIDUE_CHANGED_EVENT, onResidue);
+    return () => {
+      cancelled = true;
+      stopBus?.();
+      window.removeEventListener(VITE_SETTINGS_RESIDUE_CHANGED_EVENT, onResidue);
+    };
+  }, [settingsProfileId]);
   const [preferredDial, setPreferredDial] = useState<VoiceCallType>(() => (
     readPreferredDialType(settingsProfileId)
   ));
@@ -408,10 +641,22 @@ export function PrivateTrustHome(props: PrivateTrustHomeProps) {
   const threadScrollRef = useRef<HTMLDivElement | null>(null);
   const [nearThreadBottom, setNearThreadBottom] = useState(true);
   const [highlightMessageId, setHighlightMessageId] = useState<string | null>(null);
+  /** Donor densify — in-thread Search Messages pill · ≠ cloud search invent. */
+  const [threadHistoryQuery, setThreadHistoryQuery] = useState("");
+  const [threadHistoryOpen, setThreadHistoryOpen] = useState(false);
+  const [threadHistoryBusy, setThreadHistoryBusy] = useState(false);
+  const [threadHistoryHits, setThreadHistoryHits] = useState<ReadonlyArray<ThreadHistorySearchHit>>([]);
+  /** Narrow/mobile — briefly reveal Search Messages while scrolling the thread. */
+  const [threadSearchScrollReveal, setThreadSearchScrollReveal] = useState(false);
+  const threadSearchScrollRevealTimerRef = useRef<number | null>(null);
   /** U16 — presentational typing cue · ≠ typing sync Pass invent. */
   const [peerTypingLabel, setPeerTypingLabel] = useState<string | null>(null);
   /** U17 — presentational last-seen ms · ≠ presence sync Pass invent. */
   const [peerLastSeenAtMs, setPeerLastSeenAtMs] = useState<number | null>(null);
+  /** List-row activity map · local getPresence crumbs · ≠ presence sync Pass. */
+  const [presenceByConversationId, setPresenceByConversationId] = useState<
+    Readonly<Record<string, number>>
+  >({});
   /** U21 — staged composer attachments before quarantine flush · ≠ media upload Pass. */
   const [pendingAttachments, setPendingAttachments] = useState<ReadonlyArray<{
     id: string;
@@ -465,6 +710,14 @@ export function PrivateTrustHome(props: PrivateTrustHomeProps) {
     setShowStarredOnly(false);
     setPeerTypingLabel(null);
     setPeerLastSeenAtMs(null);
+    setThreadHistoryQuery("");
+    setThreadHistoryOpen(false);
+    setThreadHistoryHits([]);
+    setThreadSearchScrollReveal(false);
+    if (threadSearchScrollRevealTimerRef.current != null) {
+      window.clearTimeout(threadSearchScrollRevealTimerRef.current);
+      threadSearchScrollRevealTimerRef.current = null;
+    }
     setPendingAttachments((prev) => {
       for (const row of prev) {
         URL.revokeObjectURL(row.previewUrl);
@@ -486,17 +739,54 @@ export function PrivateTrustHome(props: PrivateTrustHomeProps) {
     }).catch(() => {
       setDraft("");
     });
-    // B5w — hydrate local presence residue · ≠ presence sync Pass.
+    // B5w / TPS1b — hydrate local + peer-bus presence · ≠ presence sync Pass.
     if (props.productSignalsPorts) {
       const conversationId = activeConversationId;
-      void props.productSignalsPorts.getPresence(conversationId).then((ms) => {
-        setPeerLastSeenAtMs(ms);
-      }).catch(() => {
-        setPeerLastSeenAtMs(null);
-      });
-      void props.productSignalsPorts.setPresence({
+      const ports = props.productSignalsPorts;
+      void (async () => {
+        let prior: number | null = null;
+        try {
+          const ms = await ports.getPresence(conversationId);
+          prior = typeof ms === "number" && ms > 0 ? ms : null;
+        } catch {
+          prior = null;
+        }
+        const stamp = Date.now();
+        try {
+          await ports.setPresence({
+            peerOrConversationId: conversationId,
+            lastSeenAtMs: stamp,
+          });
+        } catch {
+          // Best-effort local stamp · ≠ presence sync Pass.
+        }
+        // Prefer prior last-seen for Viewed crumbs; fall back to this-open stamp.
+        const resolved = prior ?? stamp;
+        setPeerLastSeenAtMs(resolved);
+        setPresenceByConversationId((prev) => (
+          prev[conversationId] === resolved ? prev : { ...prev, [conversationId]: resolved }
+        ));
+      })();
+    }
+    if (props.peerSignalsWirePorts && activeConversationId) {
+      const conversationId = activeConversationId;
+      const selfPeer = settingsProfileId || "local";
+      const now = Date.now();
+      void props.peerSignalsWirePorts.publishPresence({
         peerOrConversationId: conversationId,
-        lastSeenAtMs: Date.now(),
+        lastSeenAtMs: now,
+        fromPeerId: selfPeer,
+      }).then(async () => {
+        const peerMs = await props.peerSignalsWirePorts?.hydratePeerPresence({
+          peerOrConversationId: conversationId,
+          excludePeerId: selfPeer,
+        });
+        if (typeof peerMs === "number" && peerMs > 0) {
+          setPeerLastSeenAtMs(peerMs);
+          setPresenceByConversationId((prev) => (
+            prev[conversationId] === peerMs ? prev : { ...prev, [conversationId]: peerMs }
+          ));
+        }
       }).catch(() => undefined);
     }
     setThreadNoteDraft(readThreadNote(settingsProfileId, activeConversationId));
@@ -542,6 +832,7 @@ export function PrivateTrustHome(props: PrivateTrustHomeProps) {
       const residue = readViteSettingsResidue(settingsProfileId);
       setCompactUi(isViteSettingsCompactUi(residue));
       setDisplayName(viteSettingsDisplayName(residue));
+      applyRemasterThemeFromResidue(residue);
       setPinnedIds(listPinnedConversations(settingsProfileId));
       setMutedIds(listMutedConversations(settingsProfileId));
       setArchivedIds(listArchivedConversations(settingsProfileId));
@@ -677,6 +968,10 @@ export function PrivateTrustHome(props: PrivateTrustHomeProps) {
     [privateTrustFace],
   );
   const composerTransportStatus = useMemo(() => {
+    /** Stranger face — no relay/carrier laundry under the composer. */
+    if (strangerFace) {
+      return null;
+    }
     if (transportCopy) {
       return {
         label: transportCopy.label,
@@ -691,9 +986,9 @@ export function PrivateTrustHome(props: PrivateTrustHomeProps) {
     return {
       label: relay.label,
       tone: relay.tone,
-      detail: "Configured relay list · live open unknown · ≠ live mesh Pass",
+      detail: "Configured relay list · dial unproven · ≠ delivered invent · ≠ live mesh Pass",
     };
-  }, [configuredRelayCount, transportCopy]);
+  }, [configuredRelayCount, strangerFace, transportCopy]);
 
   useEffect(() => {
     if (!props.configuredRelayUrlsPorts) {
@@ -718,15 +1013,24 @@ export function PrivateTrustHome(props: PrivateTrustHomeProps) {
     };
   }, [props.configuredRelayUrlsPorts]);
 
+  const trustSidebarLanes = useMemo(
+    () => partitionTrustSidebarEdges(trustEdges),
+    [trustEdges],
+  );
+
   const filteredConversations = useMemo(() => {
     const q = listFilter.trim().toLowerCase();
     const pinned = new Set(pinnedIds);
     const muted = new Set(mutedIds);
     const unread = new Set(unreadIds);
     const archived = new Set(archivedIds);
+    const chatsLane = filterConversationsForChatsLane(conversations, trustEdges, {
+      // Leave / remove must drop hex ghosts — CRM edge is membership, not port residue.
+      requireCrmContact: protocolId !== "matrix" && Boolean(props.trustPorts),
+    });
     const visible = showArchived
-      ? conversations
-      : conversations.filter((row) => !archived.has(row.id.trim().toLowerCase()));
+      ? chatsLane
+      : chatsLane.filter((row) => !archived.has(row.id.trim().toLowerCase()));
     // K56 — kernel row.unreadCount (K55) ∪ chrome unreadIds.
     const unreadFiltered = showUnreadOnly
       ? visible.filter((row) => conversationHasUnread(row, unread))
@@ -795,54 +1099,291 @@ export function PrivateTrustHome(props: PrivateTrustHomeProps) {
     showPinnedOnly,
     showUnreadOnly,
     threadNoteDraft,
+    trustEdges,
     unreadIds,
+    protocolId,
+    props.trustPorts,
   ]);
 
   const conversationListSections = useMemo(
-    () => partitionConversationListSections(filteredConversations, pinnedIds),
+    () => partitionConversationListSections(filteredConversations, pinnedIds, {
+      restLabel: "DIRECT MESSAGES",
+    }),
     [filteredConversations, pinnedIds],
   );
+
+  /** List densify — hydrate local last-seen for visible rows · ≠ presence sync Pass. */
+  useEffect(() => {
+    const ports = props.productSignalsPorts;
+    if (!ports) {
+      return;
+    }
+    const ids = filteredConversations.map((row) => row.id);
+    if (ids.length === 0) {
+      return;
+    }
+    let cancelled = false;
+    void (async () => {
+      const entries = await Promise.all(ids.map(async (id) => {
+        try {
+          const ms = await ports.getPresence(id);
+          return typeof ms === "number" && ms > 0 ? [id, ms] as const : null;
+        } catch {
+          return null;
+        }
+      }));
+      if (cancelled) {
+        return;
+      }
+      setPresenceByConversationId((prev) => {
+        let changed = false;
+        const next: Record<string, number> = { ...prev };
+        for (const entry of entries) {
+          if (!entry) {
+            continue;
+          }
+          const [id, ms] = entry;
+          if (next[id] !== ms) {
+            next[id] = ms;
+            changed = true;
+          }
+        }
+        return changed ? next : prev;
+      });
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [filteredConversations, props.productSignalsPorts]);
+
+  /** Keep active peer last-seen mirrored into the list activity map. */
+  useEffect(() => {
+    if (!activeConversationId || typeof peerLastSeenAtMs !== "number" || peerLastSeenAtMs <= 0) {
+      return;
+    }
+    setPresenceByConversationId((prev) => (
+      prev[activeConversationId] === peerLastSeenAtMs
+        ? prev
+        : { ...prev, [activeConversationId]: peerLastSeenAtMs }
+    ));
+  }, [activeConversationId, peerLastSeenAtMs]);
+
+  const refreshJoinedGroupRows = useCallback(async (): Promise<void> => {
+    if (!props.joinedGroupsPorts) {
+      setJoinedGroupRows([]);
+      return;
+    }
+    try {
+      setJoinedGroupRows(await props.joinedGroupsPorts.listJoined());
+    } catch {
+      setJoinedGroupRows([]);
+    }
+  }, [props.joinedGroupsPorts]);
+
+  useEffect(() => {
+    if (sidebarChatListMode === "group") {
+      void refreshJoinedGroupRows();
+    }
+  }, [sidebarChatListMode, refreshJoinedGroupRows]);
+
+  const filteredJoinedGroups = useMemo(() => {
+    const q = listFilter.trim().toLowerCase();
+    const rows = [...joinedGroupRows].sort((a, b) => b.joinedAtUnixMs - a.joinedAtUnixMs);
+    if (!q) return rows;
+    return rows.filter((row) => (
+      row.name.toLowerCase().includes(q)
+      || row.id.toLowerCase().includes(q)
+      || row.kind.toLowerCase().includes(q)
+    ));
+  }, [joinedGroupRows, listFilter]);
+
+  const onOpenSidebarGroup = useCallback((groupId: string): void => {
+    const id = groupId.trim();
+    if (!id) return;
+    setPendingOpenGroupId(id);
+    setPendingGroupHighlightEventId(null);
+    openNetwork("groups");
+  }, [openNetwork]);
+
+  const onCreateSidebarGroup = useCallback((): void => {
+    if (!props.joinedGroupsPorts || busy) return;
+    setBusy(true);
+    void (async () => {
+      try {
+        const row = await props.joinedGroupsPorts!.createJoined({ name: "New group" });
+        await refreshJoinedGroupRows();
+        setPendingOpenGroupId(row.id);
+        openNetwork("groups");
+        setStatusLine(
+          "Created group · Soft L3 invent not claimed · ≠ multiparty sync Pass",
+        );
+      } catch (error) {
+        setStatusLine(error instanceof Error ? error.message : "Create group failed");
+      } finally {
+        setBusy(false);
+      }
+    })();
+  }, [busy, openNetwork, props.joinedGroupsPorts, refreshJoinedGroupRows]);
 
   const activeConversation = useMemo(() => (
     conversations.find((row) => row.id === activeConversationId) ?? null
   ), [conversations, activeConversationId]);
 
-  /** U17 — props-driven presence label · empty until a port sets peerLastSeenAtMs. */
+  /** Pending invite ≠ contact · Call/Video only after Accept (trusted|muted). */
+  const activePeerTrustState = useMemo(() => {
+    if (!activeConversation) {
+      return null;
+    }
+    const peer = normalizePeerPubkey(activeConversation.id);
+    return trustEdges.find((row) => normalizePeerPubkey(row.peerPubkey) === peer)?.state ?? null;
+  }, [activeConversation, trustEdges]);
+  const dialAllowed = !props.trustPorts || isTrustedContactForDial(activePeerTrustState);
+
+  /** U17 / GA1d — props-driven presence label · empty until a port sets peerLastSeenAtMs. */
   const peerPresence = useMemo(
     () => formatLastSeenLabel(peerLastSeenAtMs, Date.now()),
     [peerLastSeenAtMs],
   );
+  const peerPresenceLabel = presentLastSeenLabel(peerPresence, t);
+  /** Donor densify — offline default when last-seen unset · ≠ presence sync Pass. */
+  const headerPresenceLabel = peerPresenceLabel || t("messenger.presence.offline");
+  const headerPresenceTone = peerPresenceLabel ? peerPresence.tone : "offline";
+  const headerPresenceDetail = formatConversationRowPresenceDetail(peerPresence);
+  const peerTypingPresented = presentTypingIndicatorLabel(peerTypingLabel, t);
+  const ga1dActive = Boolean(peerPresenceLabel) || Boolean(peerTypingPresented);
+
+  /**
+   * Message-opened peers stick across refresh when native CRM list throws (Cut 3 /
+   * lab Trust vs native home split) or muted peers are outside TRUST_HOME_LIST_STATES.
+   * Soft L3 invent not claimed · ≠ invent contacts.
+   */
+  const messageOpenedPeersRef = useRef<Map<string, PrivateTrustConversationRow>>(new Map());
 
   const refreshConversations = useCallback(async () => {
-    const rows = await props.ports.listConversations();
+    // Cut 3 / remaster: native CRM list may fail while lab Trust edges still hold peers.
+    let rows: ReadonlyArray<PrivateTrustConversationRow> = [];
+    try {
+      rows = await props.ports.listConversations();
+    } catch {
+      rows = [];
+    }
 
     // MP1 — Matrix rooms are HS-scoped · not Soft L3 Trust CRM edges.
     if (protocolId === "matrix" || !props.trustPorts) {
-      setConversations(rows);
+      setTrustEdges([]);
+      const seeded = applyMessageOpenedPeerSeeds(rows, messageOpenedPeersRef.current);
+      setConversations(seeded);
       setActiveConversationId((current) => {
-        if (current && rows.some((row) => row.id === current)) {
+        if (current && seeded.some((row) => normalizePeerPubkey(row.id) === normalizePeerPubkey(current))) {
           return current;
         }
         if (current && protocolId !== "matrix") {
           return current;
         }
-        return narrowViewport ? null : (rows[0]?.id ?? null);
+        return narrowViewport ? null : (seeded[0]?.id ?? null);
       });
       return;
     }
 
     // K57 — ports keep membership; trust edges overlay labels + edge-only fill (no dual drop).
-    const edges = await props.trustPorts.listEdges();
-    const merged = mergePrivateTrustHomeList({ portRows: rows, edges });
-    const mergedIds = new Set(merged.map((row) => normalizePeerPubkey(row.id)));
-    setConversations(merged);
+    let edges: Awaited<ReturnType<TrustPorts["listEdges"]>> = [];
+    try {
+      edges = await props.trustPorts.listEdges();
+    } catch {
+      edges = [];
+    }
+    setTrustEdges(edges);
+    // Seed lab/native thread map for CRM home-list peers (residue boot ≠ wait for Accept).
+    if (props.ports.ensurePeerConversation) {
+      for (const edge of edges) {
+        if (!isTrustHomeListState(edge.state)) {
+          continue;
+        }
+        try {
+          await props.ports.ensurePeerConversation(edge.peerPubkey);
+        } catch {
+          // Best-effort · merge still fills UI from edges
+        }
+      }
+    }
+    let portRows = rows;
+    try {
+      portRows = await props.ports.listConversations();
+    } catch {
+      portRows = rows;
+    }
+    const merged = mergePrivateTrustHomeList({ portRows, edges });
+    const seeded = applyMessageOpenedPeerSeeds(merged, messageOpenedPeersRef.current);
+    const mergedIds = new Set(seeded.map((row) => normalizePeerPubkey(row.id)));
+    setConversations(seeded);
     setActiveConversationId((current) => {
       if (current && mergedIds.has(normalizePeerPubkey(current))) {
         return current;
       }
-      return narrowViewport ? null : (merged[0]?.id ?? null);
+      return narrowViewport ? null : (seeded[0]?.id ?? null);
     });
   }, [props.ports, props.trustPorts, narrowViewport, protocolId]);
+
+  const openMessageTrustedPeer = useCallback((peerPubkey: string): void => {
+    const peer = peerPubkey.trim().toLowerCase();
+    if (!peer) {
+      return;
+    }
+    void (async () => {
+      let ensureError: string | null = null;
+      let seedLabel = shortPeerLabel(peer);
+      let seedPreview = "trusted";
+      try {
+        if (props.ports.ensurePeerConversation) {
+          await props.ports.ensurePeerConversation(peer);
+        }
+      } catch (error) {
+        // Native lease miss must not trap Message — still open Chats if the peer is known.
+        ensureError = error instanceof Error
+          ? error.message
+          : "Could not ensure chat · Soft L3 invent not claimed";
+      }
+      try {
+        if (props.trustPorts) {
+          const edges = await props.trustPorts.listEdges();
+          const edge = edges.find((row) => normalizePeerPubkey(row.peerPubkey) === peer);
+          if (edge) {
+            seedLabel = resolvePeerDisplayLabel(peer, edge.displayLabel);
+            seedPreview = edge.state;
+          }
+        }
+      } catch {
+        // Trust edges optional for seed label
+      }
+      const seedRow: PrivateTrustConversationRow = {
+        id: peer,
+        peerLabel: seedLabel,
+        preview: seedPreview,
+        updatedAtUnixMs: Date.now(),
+      };
+      messageOpenedPeersRef.current.set(peer, seedRow);
+      try {
+        await refreshConversations();
+      } catch {
+        // list can still paint from Message seed
+      }
+      setSidebarListTab("chats");
+      setListFilter("");
+      setConversations((current) => {
+        if (current.some((row) => normalizePeerPubkey(row.id) === peer)) {
+          return current;
+        }
+        return [seedRow, ...current];
+      });
+      setActiveDoor(null);
+      setActiveConversationId(peer);
+      setStatusLine(
+        ensureError
+          ? `${ensureError} · opened Chats for ${peer.slice(0, 8)}…`
+          : null,
+      );
+    })();
+  }, [props.ports, props.trustPorts, refreshConversations]);
 
   const refreshThread = useCallback(async (conversationId: string | null) => {
     if (!conversationId) {
@@ -944,6 +1485,232 @@ export function PrivateTrustHome(props: PrivateTrustHomeProps) {
     return () => window.removeEventListener("obscur-private-trust-inbound", onInbound);
   }, [receiveInboundAndRefresh]);
 
+  // Remaster dual-profile DM carrier — trusted ingest only · ≠ invent contacts.
+  // Retry until live self exists (same race as CRM subscribe) · Soft L3 invent false.
+  useEffect(() => {
+    const carrier = props.dmCarrier;
+    const trust = props.trustPorts;
+    if (!carrier || !trust || !props.ports.persistT3Inbound) {
+      return;
+    }
+    const readSelf = (): string => normalizePeerPubkey(
+      props.selfPubkey
+      || readViteIdentityRecord(settingsProfileId)?.publicKeyHex
+      || readViteSettingsResidue(settingsProfileId).boundIdentityPublicKeyHex
+      || "",
+    );
+    let attachedSelf = "";
+    let stopDm: (() => void) | null = null;
+    const onTrustedInbound = async (message: DmCarrierMessage): Promise<void> => {
+      const peerEdit = decodeEditWireV1(message.body);
+      if (peerEdit) {
+        if (props.ports.applyPeerMessageEdit) {
+          await props.ports.applyPeerMessageEdit({
+            conversationId: message.fromPeerId,
+            messageId: peerEdit.messageId,
+            body: peerEdit.body,
+            editedAtUnixMs: peerEdit.editedAtUnixMs,
+          });
+        } else {
+          writeLocalMessageEdit(settingsProfileId, {
+            messageId: peerEdit.messageId,
+            conversationId: message.fromPeerId,
+            body: peerEdit.body,
+            editedAtUnixMs: peerEdit.editedAtUnixMs,
+          });
+        }
+        await refreshConversations();
+        const active = activeConversationIdRef.current;
+        if (active && normalizePeerPubkey(active) === normalizePeerPubkey(message.fromPeerId)) {
+          await refreshThread(active);
+        }
+        return;
+      }
+      const peerDelete = decodeDeleteWireV1(message.body);
+      if (peerDelete) {
+        await props.ports.applyPeerMessageDelete?.({
+          conversationId: message.fromPeerId,
+          messageId: peerDelete.messageId,
+        });
+        await refreshConversations();
+        const active = activeConversationIdRef.current;
+        if (active && normalizePeerPubkey(active) === normalizePeerPubkey(message.fromPeerId)) {
+          await refreshThread(active);
+        }
+        return;
+      }
+      const peerReaction = decodeReactionWireV1(message.body);
+      if (peerReaction && props.reactionSyncPorts) {
+        await props.reactionSyncPorts.publishReaction({
+          profileId: normalizePeerPubkey(message.fromPeerId) || message.fromPeerId,
+          messageId: peerReaction.messageId,
+          emoji: peerReaction.emoji,
+          active: peerReaction.active,
+          // Do not re-publish — inbound already crossed the carrier.
+          conversationId: undefined,
+        });
+        const hydrated = await props.reactionSyncPorts.hydrateReactions(
+          settingsProfileId,
+          peerReaction.messageId,
+        );
+        await props.reactionSyncPorts.applyHydratedReactions(
+          settingsProfileId,
+          peerReaction.messageId,
+          hydrated,
+        );
+        setReactionStore(
+          writeMessageReactionsMap(settingsProfileId, peerReaction.messageId, hydrated),
+        );
+        return;
+      }
+      const peerSignal = decodePeerSignalsWireV1(message.body);
+      if (peerSignal && props.peerSignalsWirePorts) {
+        const fromPeer = normalizePeerPubkey(message.fromPeerId) || message.fromPeerId;
+        // Dual-profile: receiver conversation key is the sender pubkey.
+        if (peerSignal.kind === "typing") {
+          await props.peerSignalsWirePorts.publishTyping({
+            conversationId: fromPeer,
+            isTyping: peerSignal.isTyping,
+            fromPeerId: fromPeer,
+            skipCarrier: true,
+          });
+          if (
+            activeConversationIdRef.current
+            && normalizePeerPubkey(activeConversationIdRef.current) === normalizePeerPubkey(fromPeer)
+          ) {
+            const typing = await props.peerSignalsWirePorts.hydratePeerTyping({
+              conversationId: fromPeer,
+              excludePeerId: settingsProfileId || "local",
+            });
+            setPeerTypingLabel(typing ? shortPeerLabel(fromPeer) : null);
+          }
+          return;
+        }
+        if (peerSignal.kind === "presence") {
+          await props.peerSignalsWirePorts.publishPresence({
+            peerOrConversationId: fromPeer,
+            lastSeenAtMs: peerSignal.lastSeenAtMs,
+            fromPeerId: fromPeer,
+            skipCarrier: true,
+          });
+          if (
+            activeConversationIdRef.current
+            && normalizePeerPubkey(activeConversationIdRef.current) === normalizePeerPubkey(fromPeer)
+          ) {
+            setPeerLastSeenAtMs(peerSignal.lastSeenAtMs);
+          }
+          return;
+        }
+        if (peerSignal.kind === "delivery") {
+          await props.peerSignalsWirePorts.publishDeliveryReceipt({
+            messageEventId: peerSignal.messageEventId,
+            fromPeerId: fromPeer,
+            skipCarrier: true,
+          });
+          return;
+        }
+      }
+      await receiveInboundAndRefresh({
+        conversationId: message.fromPeerId,
+        peerPubkey: message.fromPeerId,
+        envelopes: [{
+          envelope: message.body,
+          eventId: message.clientMessageId,
+        }],
+      });
+    };
+    const attach = (): void => {
+      const self = readSelf();
+      if (!self || self === attachedSelf) {
+        return;
+      }
+      stopDm?.();
+      attachedSelf = self;
+      stopDm = subscribeTrustedPeerDmCarrier({
+        carrier,
+        selfPeerId: self,
+        trustPorts: trust,
+        onTrustedInbound,
+      });
+    };
+    attach();
+    const timer = window.setInterval(attach, 750);
+    const onVisible = (): void => {
+      if (document.visibilityState === "visible") {
+        attach();
+      }
+    };
+    document.addEventListener("visibilitychange", onVisible);
+    return () => {
+      window.clearInterval(timer);
+      document.removeEventListener("visibilitychange", onVisible);
+      stopDm?.();
+    };
+  }, [
+    props.dmCarrier,
+    props.selfPubkey,
+    props.trustPorts,
+    props.ports.persistT3Inbound,
+    props.ports.applyPeerMessageEdit,
+    props.ports.applyPeerMessageDelete,
+    props.reactionSyncPorts,
+    props.peerSignalsWirePorts,
+    settingsProfileId,
+    receiveInboundAndRefresh,
+    refreshConversations,
+    refreshThread,
+  ]);
+
+  // Obscur-Nostr public-relay inbound — trusted CRM only · ≠ invent contacts.
+  useEffect(() => {
+    if (protocolId !== "nostr" || !props.nostrWire || !props.trustPorts) {
+      return;
+    }
+    const self = (props.selfPubkey ?? "").trim().toLowerCase();
+    const sk = readSessionSigningKey(settingsProfileId);
+    if (!self || !sk || !props.ports.persistT3Inbound) {
+      return;
+    }
+    const relayUrls = resolveRemasterNostrRelayUrls(settingsProfileId);
+    return props.nostrWire.subscribeInbound({
+      selfPubkey: self,
+      selfPrivateKeyHex: sk,
+      relayUrls,
+      onInbound: (message) => {
+        void (async () => {
+          let fromState: TrustEdgeRow["state"] | null = null;
+          try {
+            const edges = await props.trustPorts!.listEdges();
+            fromState = edges.find(
+              (row) => normalizePeerPubkey(row.peerPubkey) === message.fromPeerId,
+            )?.state ?? null;
+          } catch {
+            fromState = null;
+          }
+          if (!isTrustedContactForDial(fromState)) {
+            return;
+          }
+          await receiveInboundAndRefresh({
+            conversationId: message.fromPeerId,
+            peerPubkey: message.fromPeerId,
+            envelopes: [{
+              envelope: message.body,
+              eventId: message.eventId,
+            }],
+          });
+        })();
+      },
+    });
+  }, [
+    protocolId,
+    props.nostrWire,
+    props.selfPubkey,
+    props.trustPorts,
+    props.ports.persistT3Inbound,
+    settingsProfileId,
+    receiveInboundAndRefresh,
+  ]);
+
   const refreshQuarantine = useCallback(async () => {
     if (!props.quarantinePorts) {
       setQuarantineItems([]);
@@ -978,6 +1745,96 @@ export function PrivateTrustHome(props: PrivateTrustHomeProps) {
     void refreshLocalCasIds();
   }, [refreshLocalCasIds]);
 
+  // Cross-window CAS push landed · refresh local availability without inventing Continuity Pass.
+  useEffect(() => {
+    const onIngested = () => {
+      void refreshQuarantine();
+      void refreshLocalCasIds();
+    };
+    window.addEventListener(CAS_BLOB_INGESTED_EVENT, onIngested);
+    return () => {
+      window.removeEventListener(CAS_BLOB_INGESTED_EVENT, onIngested);
+    };
+  }, [refreshQuarantine, refreshLocalCasIds]);
+
+  // Inbound pointer without local bytes → auto Fetch when transport present (dual-profile sync).
+  useEffect(() => {
+    if (!props.quarantinePorts || !props.casBlobTransport) {
+      return;
+    }
+    const missing = thread.filter((message) => {
+      if (message.direction !== "in" || !message.attachment) {
+        return false;
+      }
+      const id = message.attachment.quarantineItemId.trim().toLowerCase();
+      return Boolean(id) && !localCasIds.has(id) && !autoFetchAttemptedRef.current.has(id);
+    });
+    if (missing.length === 0) {
+      return;
+    }
+    let cancelled = false;
+    void (async () => {
+      for (const message of missing) {
+        if (cancelled || !message.attachment) {
+          return;
+        }
+        const id = message.attachment.quarantineItemId.trim().toLowerCase();
+        autoFetchAttemptedRef.current.add(id);
+        if (await props.quarantinePorts!.hasItem(id)) {
+          continue;
+        }
+        await fetchPeerCasBlobIntoQuarantine({
+          quarantine: props.quarantinePorts!,
+          transport: props.casBlobTransport!,
+          attachment: message.attachment,
+        });
+      }
+      if (!cancelled) {
+        await refreshLocalCasIds();
+        await refreshQuarantine();
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [
+    thread,
+    localCasIds,
+    props.quarantinePorts,
+    props.casBlobTransport,
+    refreshLocalCasIds,
+    refreshQuarantine,
+  ]);
+
+  useEffect(() => {
+    let cancelled = false;
+    const ports = props.quarantinePorts;
+    if (!ports || localCasIds.size === 0) {
+      threadPreviewRevokeRef.current?.();
+      threadPreviewRevokeRef.current = null;
+      setThreadAttachmentPreviews({});
+      return;
+    }
+    void (async () => {
+      const hydrated = await hydrateThreadAttachmentPreviews(
+        ports,
+        Array.from(localCasIds),
+      );
+      if (cancelled) {
+        hydrated.revokeAll();
+        return;
+      }
+      threadPreviewRevokeRef.current?.();
+      threadPreviewRevokeRef.current = hydrated.revokeAll;
+      setThreadAttachmentPreviews(hydrated.byItemId);
+    })();
+    return () => {
+      cancelled = true;
+      threadPreviewRevokeRef.current?.();
+      threadPreviewRevokeRef.current = null;
+    };
+  }, [props.quarantinePorts, localCasIds]);
+
   useEffect(() => {
     if (!props.voicePorts) {
       setVoiceStatus(null);
@@ -987,7 +1844,25 @@ export function PrivateTrustHome(props: PrivateTrustHomeProps) {
   }, [props.voicePorts]);
 
   const onAttachClick = () => {
-    fileInputRef.current?.click();
+    const input = fileInputRef.current;
+    if (!input) {
+      return;
+    }
+    // Yield a frame before the OS picker blocks the webview (Explorer open lag).
+    window.setTimeout(() => {
+      const picker = input as HTMLInputElement & {
+        showPicker?: () => void;
+      };
+      try {
+        if (typeof picker.showPicker === "function") {
+          picker.showPicker();
+          return;
+        }
+      } catch {
+        // Fall through to click() when showPicker is denied / unavailable.
+      }
+      input.click();
+    }, 0);
   };
 
   const onRemovePendingAttachment = useCallback((id: string) => {
@@ -1000,12 +1875,12 @@ export function PrivateTrustHome(props: PrivateTrustHomeProps) {
     });
   }, []);
 
-  const onStagePendingFiles = useCallback((files: FileList | null) => {
-    if (!files || files.length === 0) {
+  const onStagePendingFileList = useCallback((files: ReadonlyArray<File>) => {
+    if (files.length === 0) {
       return;
     }
     const stamped = Date.now();
-    const next = Array.from(files).map((file, index) => ({
+    const next = files.map((file, index) => ({
       id: `pending-${stamped}-${index}-${file.name}`,
       file,
       previewUrl: URL.createObjectURL(file),
@@ -1016,18 +1891,54 @@ export function PrivateTrustHome(props: PrivateTrustHomeProps) {
         ? `Staged ${next[0]?.file.name ?? "file"} · attach to quarantine when ready · ≠ media upload Pass`
         : `Staged ${next.length} files · attach to quarantine when ready · ≠ media upload Pass`,
     );
+  }, []);
+
+  const onStagePendingFiles = useCallback((files: FileList | null) => {
+    if (!files || files.length === 0) {
+      return;
+    }
+    onStagePendingFileList(Array.from(files));
     if (fileInputRef.current) {
       fileInputRef.current.value = "";
     }
-  }, []);
+  }, [onStagePendingFileList]);
+
+  const onVoiceNoteCapture = useCallback((file: File) => {
+    onStagePendingFileList([file]);
+    setStatusLine(
+      `Voice note staged · ${file.name} · attach to quarantine when ready · ≠ media upload Pass`,
+    );
+  }, [onStagePendingFileList]);
 
   const callBusy = busy
     || (voiceStatus !== null && voiceStatus.phase !== "ended" && voiceStatus.phase !== "idle");
 
-  const onStartVoice = async (callType: "voice" | "video") => {
+  const onStartVoice = (callType: "voice" | "video") => {
     if (!props.voicePorts || !activeConversation) {
       return;
     }
+    if (!dialAllowed) {
+      setStatusLine(
+        activePeerTrustState === "pending"
+          ? "Accept owed · pending invite ≠ contact · Soft L3 invent not claimed"
+          : "Not a trusted contact yet · Accept owed · Soft L3 invent not claimed",
+      );
+      return;
+    }
+    setMediaConsentCallType(callType);
+  };
+
+  const onAllowMediaConsent = async () => {
+    if (!props.voicePorts || !activeConversation || !mediaConsentCallType) {
+      return;
+    }
+    if (!dialAllowed) {
+      setMediaConsentCallType(null);
+      setStatusLine("Accept owed · pending invite ≠ contact · Soft L3 invent not claimed");
+      return;
+    }
+    const callType = mediaConsentCallType;
+    setMediaConsentCallType(null);
     setPreferredDial(writePreferredDialType(settingsProfileId, callType));
     setStatusLine(null);
     try {
@@ -1037,7 +1948,9 @@ export function PrivateTrustHome(props: PrivateTrustHomeProps) {
         callType,
       });
     } catch (error) {
-      setStatusLine(error instanceof Error ? error.message : "Call failed");
+      const message = error instanceof Error ? error.message : "Call failed";
+      setStatusLine(message);
+      toast.error(message, { title: "Call failed" });
     }
   };
 
@@ -1068,8 +1981,11 @@ export function PrivateTrustHome(props: PrivateTrustHomeProps) {
         setStatusLine(
           "Cleared local history · Soft L3 invent not claimed · ≠ peer remote wipe",
         );
+        toast.success("Local history cleared", { title: "Cleared" });
       } catch (error) {
-        setStatusLine(error instanceof Error ? error.message : "Clear history failed");
+        const message = error instanceof Error ? error.message : "Clear history failed";
+        setStatusLine(message);
+        toast.error(message, { title: "Clear failed" });
       } finally {
         setBusy(false);
       }
@@ -1094,7 +2010,7 @@ export function PrivateTrustHome(props: PrivateTrustHomeProps) {
         // K58 — unread refresh after delete (parity with send).
         await refreshUnreadIds(props.ports, settingsProfileId, setUnreadIds);
         setStatusLine(
-          "Deleted local message · Soft L3 invent not claimed · ≠ peer remote delete",
+          "Deleted · peer sync when online · Soft L3 invent not claimed · Continuity invent false",
         );
       } catch (error) {
         setStatusLine(error instanceof Error ? error.message : "Delete failed");
@@ -1137,11 +2053,40 @@ export function PrivateTrustHome(props: PrivateTrustHomeProps) {
   };
 
   const onToggleReaction = (messageId: string, emoji: MessageReactionEmoji) => {
+    const before = getMessageReactions(settingsProfileId, messageId);
     const next = toggleMessageReaction(settingsProfileId, messageId, emoji);
     setReactionStore(next);
     setReactionPickerMessageId(null);
+    const after = next[messageId] ?? {};
+    const active = (after[emoji] ?? 0) > (before[emoji] ?? 0);
+    if (props.reactionSyncPorts) {
+      void props.reactionSyncPorts.publishReaction({
+        profileId: settingsProfileId,
+        messageId,
+        emoji,
+        active,
+        conversationId: activeConversationId ?? undefined,
+      }).then(async () => {
+        const hydrated = await props.reactionSyncPorts?.hydrateReactions(
+          settingsProfileId,
+          messageId,
+        );
+        if (hydrated && props.reactionSyncPorts) {
+          await props.reactionSyncPorts.applyHydratedReactions(
+            settingsProfileId,
+            messageId,
+            hydrated,
+          );
+          setReactionStore(
+            writeMessageReactionsMap(settingsProfileId, messageId, hydrated),
+          );
+        }
+      }).catch(() => undefined);
+    }
     setStatusLine(
-      "Reaction toggled locally · Soft L3 invent not claimed · ≠ reaction sync Pass · ≠ Continuity invent",
+      props.reactionSyncPorts
+        ? "Reaction · peer sync when online · Soft L3 invent not claimed · Continuity invent false"
+        : "Reaction toggled locally · Soft L3 invent not claimed · ≠ Continuity invent",
     );
   };
 
@@ -1269,60 +2214,82 @@ export function PrivateTrustHome(props: PrivateTrustHomeProps) {
     })();
   };
 
+  /** Quarantine attach staged files · returns items that landed (Files-only or chat Send). */
+  const flushPendingAttachmentsToQuarantine = async (): Promise<Readonly<{
+    items: ReadonlyArray<QuarantineItem>;
+    stagedCount: number;
+    firstFailure: string | null;
+  }>> => {
+    const quarantine = props.quarantinePorts;
+    if (!quarantine || pendingAttachments.length === 0) {
+      return { items: [], stagedCount: 0, firstFailure: null };
+    }
+    const staged = pendingAttachments;
+    const items: QuarantineItem[] = [];
+    let firstFailure: string | null = null;
+    for (const row of staged) {
+      const bytes = new Uint8Array(await row.file.arrayBuffer());
+      const result = await quarantine.attachBytes({
+        fileName: row.file.name,
+        mimeType: row.file.type || "application/octet-stream",
+        bytes,
+      });
+      if (!result.ok) {
+        firstFailure ??= result.reason;
+        continue;
+      }
+      items.push(result.item);
+    }
+    for (const row of staged) {
+      URL.revokeObjectURL(row.previewUrl);
+    }
+    setPendingAttachments([]);
+    if (fileInputRef.current) {
+      fileInputRef.current.value = "";
+    }
+    return { items, stagedCount: staged.length, firstFailure };
+  };
+
   const onFlushPendingAttachments = async () => {
     if (!props.quarantinePorts || pendingAttachments.length === 0 || busy) {
       return;
     }
     setBusy(true);
     setStatusLine(null);
-    const staged = pendingAttachments;
     try {
-      let attached = 0;
-      let lastName = "";
-      let lastQuarantined = false;
-      let firstFailure: string | null = null;
-      for (const row of staged) {
-        const bytes = new Uint8Array(await row.file.arrayBuffer());
-        const result = await props.quarantinePorts.attachBytes({
-          fileName: row.file.name,
-          mimeType: row.file.type || "application/octet-stream",
-          bytes,
-        });
-        if (!result.ok) {
-          firstFailure ??= result.reason;
-          continue;
-        }
-        attached += 1;
-        lastName = result.item.fileName;
-        lastQuarantined = result.item.contentAvailabilityState === "quarantined";
-      }
-      for (const row of staged) {
-        URL.revokeObjectURL(row.previewUrl);
-      }
-      setPendingAttachments([]);
+      const { items, stagedCount, firstFailure } = await flushPendingAttachmentsToQuarantine();
+      const attached = items.length;
+      const last = items[items.length - 1];
+      const lastName = last?.fileName ?? "";
+      const lastQuarantined = last?.contentAvailabilityState === "quarantined";
       if (attached === 0) {
-        setStatusLine(firstFailure ?? "Attach failed");
+        setStatusLine(firstFailure ?? t("messenger.attach.failed"));
         return;
       }
       if (attached === 1) {
         setStatusLine(
           lastQuarantined
-            ? `Attached ${lastName} (quarantined · preview denied)`
-            : `Attached ${lastName}`,
+            ? t("messenger.attach.saved.one.held").replaceAll("{name}", lastName)
+            : t("messenger.attach.saved.one").replaceAll("{name}", lastName),
         );
       } else {
         setStatusLine(
           firstFailure
-            ? `Attached ${attached} of ${staged.length} files · some failed (${firstFailure})`
-            : `Attached ${attached} files`,
+            ? t("messenger.attach.saved.partial")
+              .replaceAll("{n}", String(attached))
+              .replaceAll("{total}", String(stagedCount))
+            : t("messenger.attach.saved.many").replaceAll("{n}", String(attached)),
         );
       }
       await refreshQuarantine();
+      toast.success(
+        attached === 1
+          ? t("messenger.attach.saved.one").replaceAll("{name}", lastName || "file")
+          : t("messenger.attach.saved.many").replaceAll("{n}", String(attached)),
+        { title: t("messenger.attach.openFiles") },
+      );
     } finally {
       setBusy(false);
-      if (fileInputRef.current) {
-        fileInputRef.current.value = "";
-      }
     }
   };
 
@@ -1332,22 +2299,181 @@ export function PrivateTrustHome(props: PrivateTrustHomeProps) {
     setActiveConversationId(null);
     setStatusLine(
       next === "matrix"
-        ? "Matrix · Olm product path · dual_login product path · Settings → Matrix · ≠ Olm Pass · ≠ dual_login Pass · ≠ promote Pass"
-        : null,
+        ? "Matrix · Matrix promote cleartext Pass · Olm product path · dual_login product path · Settings → Matrix · ≠ Olm Pass · ≠ dual_login Pass"
+        : next === "nostr"
+          ? "Obscur-Nostr · Settings → Protocols · Obscur-Nostr · ≠ invent relay Pass"
+          : null,
     );
   };
 
+  /**
+   * CRM edges own contact membership (Accept → trusted) · ≠ Nostr relay auto-contact.
+   * ensurePeerConversation is best-effort: remaster vite may keep lab Trust while
+   * native DM store SQLite is closed (Cut 3) — merge still fills Chats from edges.
+   * Leave/remove also drops local conversation residue (ports kept orphans otherwise).
+   */
   const onEdgesChanged = async () => {
-    if (props.trustPorts && props.ports.ensurePeerConversation) {
-      const edges = await props.trustPorts.listEdges();
-      for (const edge of edges) {
-        if (isTrustHomeListState(edge.state)) {
-          await props.ports.ensurePeerConversation(edge.peerPubkey);
+    if (props.trustPorts) {
+      try {
+        const edges = await props.trustPorts.listEdges();
+        const keep = new Set(
+          edges
+            .filter((edge) => isTrustHomeListState(edge.state))
+            .map((edge) => normalizePeerPubkey(edge.peerPubkey))
+            .filter(Boolean),
+        );
+        if (props.ports.ensurePeerConversation) {
+          for (const edge of edges) {
+            if (!isTrustHomeListState(edge.state)) {
+              continue;
+            }
+            try {
+              await props.ports.ensurePeerConversation(edge.peerPubkey);
+            } catch {
+              // Best-effort seed · CRM edge remains authoritative via mergePrivateTrustHomeList
+            }
+          }
         }
+        if (props.ports.removeLocalConversation) {
+          let rows: ReadonlyArray<PrivateTrustConversationRow> = [];
+          try {
+            rows = await props.ports.listConversations();
+          } catch {
+            rows = [];
+          }
+          for (const row of rows) {
+            const id = normalizePeerPubkey(row.id);
+            if (!id || keep.has(id)) {
+              continue;
+            }
+            messageOpenedPeersRef.current.delete(id);
+            try {
+              await props.ports.removeLocalConversation(id);
+            } catch {
+              // Best-effort prune · chats lane still hides orphans via requireCrmContact
+            }
+          }
+        }
+        setActiveConversationId((current) => {
+          const cur = normalizePeerPubkey(current ?? "");
+          if (cur && !keep.has(cur)) {
+            return null;
+          }
+          return current;
+        });
+        setThreadProfilePeer((current) => {
+          const profile = normalizePeerPubkey(current ?? "");
+          if (profile && !keep.has(profile)) {
+            return null;
+          }
+          return current;
+        });
+      } catch {
+        // listEdges miss — still refresh so UI does not keep stale pending
       }
     }
+    setCrmEdgesRefreshRequestId((value) => value + 1);
     await refreshConversations();
   };
+
+  const onEdgesChangedRef = useRef(onEdgesChanged);
+  onEdgesChangedRef.current = onEdgesChanged;
+
+  // CRM lifecycle / invite over DM carrier — leave demote + OOB add → pending on peer.
+  // Group thread fanout ingest must not depend on ingestTrustInvitePlaintext (M4 dual).
+  // Retry until live self exists (boot mount often races unlock) · Soft L3 invent false.
+  useEffect(() => {
+    const carrier = props.dmCarrier;
+    if (!carrier) {
+      return;
+    }
+    const trust = props.trustPorts;
+    const readSelf = (): string => normalizePeerPubkey(
+      props.selfPubkey
+      || readViteIdentityRecord(settingsProfileId)?.publicKeyHex
+      || readViteSettingsResidue(settingsProfileId).boundIdentityPublicKeyHex
+      || "",
+    );
+    let attachedSelf = "";
+    let stopCrm: (() => void) | null = null;
+    const attach = (): void => {
+      const self = readSelf();
+      if (!self || self === attachedSelf) {
+        return;
+      }
+      stopCrm?.();
+      attachedSelf = self;
+      stopCrm = subscribeDmCarrierTrustCrm({
+        carrier,
+        selfPeerId: self,
+        ingestPlaintext: async (plaintext) => {
+          if (isGroupInviteConsentPlaintext(plaintext) && props.joinedGroupsPorts) {
+            await applyInboundGroupInviteConsent({
+              plaintext,
+              selfPubkey: self,
+              joinedGroupsPorts: props.joinedGroupsPorts,
+            });
+            return;
+          }
+          if (isGroupThreadMsgPlaintext(plaintext) && props.joinedGroupsPorts) {
+            const result = await applyInboundGroupThreadMsg({
+              plaintext,
+              selfPubkey: self,
+              joinedGroupsPorts: props.joinedGroupsPorts,
+            });
+            try {
+              (window as Window & { __obscurGroupFanoutIngestLast?: unknown })
+                .__obscurGroupFanoutIngestLast = {
+                  atUnixMs: Date.now(),
+                  self: self.slice(0, 16),
+                  ...result,
+                  messagePlaintext: result.message?.plaintext?.slice(0, 80),
+                };
+            } catch {
+              // ignore
+            }
+            return;
+          }
+          if (
+            isTrustLifecyclePlaintext(plaintext)
+            && plaintext.includes("group_member_remove")
+            && props.joinedGroupsPorts
+          ) {
+            await applyInboundGroupLifecycle({
+              plaintext,
+              selfPubkey: self,
+              joinedGroupsPorts: props.joinedGroupsPorts,
+            });
+            return;
+          }
+          if (!trust?.ingestTrustInvitePlaintext) {
+            return;
+          }
+          await trust.ingestTrustInvitePlaintext(plaintext);
+          await onEdgesChangedRef.current();
+        },
+      });
+    };
+    attach();
+    const timer = window.setInterval(attach, 750);
+    const onVisible = (): void => {
+      if (document.visibilityState === "visible") {
+        attach();
+      }
+    };
+    document.addEventListener("visibilitychange", onVisible);
+    return () => {
+      window.clearInterval(timer);
+      document.removeEventListener("visibilitychange", onVisible);
+      stopCrm?.();
+    };
+  }, [
+    props.dmCarrier,
+    props.selfPubkey,
+    props.trustPorts,
+    props.joinedGroupsPorts,
+    settingsProfileId,
+  ]);
 
   const onEditLocalMessage = (message: PrivateTrustMessageRow) => {
     if (message.direction !== "out" || !props.ports.editLocalMessage) {
@@ -1409,7 +2535,7 @@ export function PrivateTrustHome(props: PrivateTrustHomeProps) {
         await refreshThread(activeConversationId);
         await refreshConversations();
         setStatusLine(
-          "Edited locally · Soft L3 invent not claimed · ≠ edit sync Pass · ≠ peer remote edit",
+          "Edited · peer sync when online · Soft L3 invent not claimed · Continuity invent false",
         );
       } catch (error) {
         setStatusLine(error instanceof Error ? error.message : "Edit failed");
@@ -1419,19 +2545,95 @@ export function PrivateTrustHome(props: PrivateTrustHomeProps) {
       return;
     }
     const body = formatReplyQuotedPlaintext(replyCue, draft);
-    if (!body.trim()) {
+    const hasStaged = pendingAttachments.length > 0;
+    // GA1b — staged alone enables Send (messenger path · ≠ Files-only flush).
+    if (!body.trim() && !hasStaged) {
       return;
     }
     setBusy(true);
     setStatusLine(null);
     try {
+      if (hasStaged && props.quarantinePorts) {
+        const { items, firstFailure } = await flushPendingAttachmentsToQuarantine();
+        if (items.length === 0) {
+          setStatusLine(firstFailure ?? t("messenger.attach.failed"));
+          return;
+        }
+        await refreshQuarantine();
+        let placed = 0;
+        let placeFailure: string | null = null;
+        if (props.ports.sendQuarantineAttachment) {
+          // att-v1 peer wire is private_dc-only · remaster stranger face stays nostr for text.
+          const attachmentCarrier = protocolId === "matrix" ? protocolId : "private_dc";
+          for (const item of items) {
+            const placedResult = await props.ports.sendQuarantineAttachment({
+              conversationId: activeConversationId,
+              carrier: attachmentCarrier,
+              attachment: {
+                quarantineItemId: item.id,
+                fileName: item.fileName,
+                mimeType: item.mimeType,
+                contentAvailabilityState: item.contentAvailabilityState,
+                byteLength: item.byteLength,
+              },
+            });
+            if (!placedResult.ok) {
+              placeFailure ??= placedResult.error
+                ?? placedResult.reasonCode
+                ?? "Attachment send refused";
+              continue;
+            }
+            placed += 1;
+          }
+        }
+        if (placed > 0) {
+          setStatusLine(
+            placed === 1
+              ? `Attachment sent: ${items[0]?.fileName ?? "file"} · peer sync when online`
+              : `Attachments sent: ${placed} · peer sync when online`,
+          );
+        } else if (!body.trim()) {
+          setStatusLine(
+            placeFailure
+              ?? (props.ports.sendQuarantineAttachment
+                ? t("messenger.attach.failed")
+                : "Saved to Files · chat attach wire unavailable on this carrier"),
+          );
+          if (!props.ports.sendQuarantineAttachment) {
+            toast.success(
+              t("messenger.attach.saved.many").replaceAll("{n}", String(items.length)),
+              { title: t("messenger.attach.openFiles") },
+            );
+          }
+          await refreshConversations();
+          await refreshThread(activeConversationId);
+          return;
+        }
+        if (!body.trim()) {
+          await refreshConversations();
+          await refreshThread(activeConversationId);
+          await refreshUnreadIds(props.ports, settingsProfileId, setUnreadIds);
+          return;
+        }
+      }
+
+      if (!body.trim()) {
+        return;
+      }
       const result = await props.ports.sendDm({
         conversationId: activeConversationId,
         body,
         carrier: protocolId,
       });
       if (!result.ok) {
-        setStatusLine(result.error ?? result.reasonCode ?? "Send refused");
+        // P1.4 — public-relay dial unpaid honesty · ≠ invent delivered
+        setStatusLine(formatPublicRelayOnlyDmSendStatus({
+          ok: false,
+          protocolId,
+          hasDmCarrier: Boolean(props.dmCarrier),
+          error: result.error,
+          reasonCode: result.reasonCode,
+        }));
         return;
       }
       // F1c — clear draft via ports · ≠ draft sync Pass.
@@ -1443,7 +2645,8 @@ export function PrivateTrustHome(props: PrivateTrustHomeProps) {
       setDraft("");
       setDraftScopeIds((prev) => prev.filter((id) => id !== activeConversationId));
       setReplyCue(null);
-      // B5w — clear local typing · bump presence · never invent delivered from home ACK.
+      // B5w / TPS1b — clear local + peer-bus typing · bump presence · never invent delivered Pass.
+      const selfPeer = settingsProfileId || "local";
       if (props.productSignalsPorts) {
         await props.productSignalsPorts.setTyping({
           conversationId: activeConversationId,
@@ -1455,11 +2658,32 @@ export function PrivateTrustHome(props: PrivateTrustHomeProps) {
         }).catch(() => undefined);
         setPeerLastSeenAtMs(Date.now());
       }
-      setStatusLine(
-        result.deliveryStatus === "accepted"
-          ? "Accepted by home (≠ delivered)"
-          : "Sent",
-      );
+      if (props.peerSignalsWirePorts) {
+        await props.peerSignalsWirePorts.publishTyping({
+          conversationId: activeConversationId,
+          isTyping: false,
+          fromPeerId: selfPeer,
+        }).catch(() => undefined);
+        await props.peerSignalsWirePorts.publishPresence({
+          peerOrConversationId: activeConversationId,
+          lastSeenAtMs: Date.now(),
+          fromPeerId: selfPeer,
+        }).catch(() => undefined);
+        if (result.messageId) {
+          await props.peerSignalsWirePorts.publishDeliveryReceipt({
+            messageEventId: result.messageId,
+            fromPeerId: selfPeer,
+            conversationId: activeConversationId,
+          }).catch(() => undefined);
+        }
+      }
+      // P1.4 — public-relay-only vs carrier fanout · accepted ≠ delivered
+      setStatusLine(formatPublicRelayOnlyDmSendStatus({
+        ok: true,
+        deliveryStatus: result.deliveryStatus,
+        protocolId,
+        hasDmCarrier: Boolean(props.dmCarrier),
+      }));
       await refreshConversations();
       await refreshThread(activeConversationId);
       // K57 — keep unread badge/filter aligned after send.
@@ -1477,9 +2701,11 @@ export function PrivateTrustHome(props: PrivateTrustHomeProps) {
     setBusy(true);
     setStatusLine(null);
     try {
+      // att-v1 peer wire is private_dc-only · remaster stranger face stays nostr for text.
+      const attachmentCarrier = protocolId === "matrix" ? protocolId : "private_dc";
       const result = await props.ports.sendQuarantineAttachment({
         conversationId: activeConversationId,
-        carrier: protocolId,
+        carrier: attachmentCarrier,
         attachment: {
           quarantineItemId: item.id,
           fileName: item.fileName,
@@ -1493,7 +2719,7 @@ export function PrivateTrustHome(props: PrivateTrustHomeProps) {
         return;
       }
       setStatusLine(
-        `Attachment pointer on thread: ${item.fileName} · Fetch when peer transport present`,
+        `Attachment sent: ${item.fileName} · peer sync when online`,
       );
       await refreshConversations();
       await refreshThread(activeConversationId);
@@ -1543,13 +2769,30 @@ export function PrivateTrustHome(props: PrivateTrustHomeProps) {
   };
 
   const visibleThread = useMemo(() => {
-    const base = thread.filter((message) => !shouldHideVoiceSignalBody(message.body));
+    // Voice control + Trust CRM invite/lifecycle ride the DM carrier — never chat bubbles.
+    const base = thread.filter((message) => (
+      !shouldHideVoiceSignalBody(message.body)
+      && !isTrustCrmCarrierBody(message.body)
+    ));
     if (!showStarredOnly) {
       return base;
     }
     const starred = new Set(starredIds);
     return base.filter((message) => starred.has(message.id));
   }, [showStarredOnly, starredIds, thread]);
+
+  /** MGD1 — thread-scoped media gallery items (attachments in this chat). */
+  const threadMediaGalleryItems = useMemo(
+    () => collectThreadMediaGalleryItems({
+      messages: thread,
+      previewByItemId: threadAttachmentPreviews,
+    }),
+    [thread, threadAttachmentPreviews],
+  );
+
+  useEffect(() => {
+    setThreadMediaGalleryOpen(false);
+  }, [activeConversationId]);
 
   /** U5 — presentational unread cue when local unread marker is set (≠ Soft L3 invent). */
   const firstUnreadMessageId = useMemo(() => {
@@ -1601,6 +2844,17 @@ export function PrivateTrustHome(props: PrivateTrustHomeProps) {
       clientHeight: el.clientHeight,
       scrollHeight: el.scrollHeight,
     }));
+    // Mobile / narrow — reveal Search Messages while browsing via scroll · ≠ invent Pass.
+    if (narrowViewport) {
+      setThreadSearchScrollReveal(true);
+      if (threadSearchScrollRevealTimerRef.current != null) {
+        window.clearTimeout(threadSearchScrollRevealTimerRef.current);
+      }
+      threadSearchScrollRevealTimerRef.current = window.setTimeout(() => {
+        setThreadSearchScrollReveal(false);
+        threadSearchScrollRevealTimerRef.current = null;
+      }, 1600);
+    }
   };
 
   useEffect(() => {
@@ -1614,6 +2868,13 @@ export function PrivateTrustHome(props: PrivateTrustHomeProps) {
       scrollHeight: el.scrollHeight,
     }));
   }, [visibleThread.length, activeConversationId]);
+
+  useEffect(() => () => {
+    if (threadSearchScrollRevealTimerRef.current != null) {
+      window.clearTimeout(threadSearchScrollRevealTimerRef.current);
+      threadSearchScrollRevealTimerRef.current = null;
+    }
+  }, []);
 
   const onCopyScopeId = () => {
     if (!activeConversationId) {
@@ -1707,16 +2968,20 @@ export function PrivateTrustHome(props: PrivateTrustHomeProps) {
     backToConversationList,
   ]);
 
+  // HFR11 — stranger: list owns empty · thread stays quiet (no dual empty).
   const threadEmptyVariant = conversations.length === 0
-    ? "no-conversations"
+    ? (props.demoFace === true ? null : "no-conversations")
     : activeConversationId === null
       ? "no-selection"
       : visibleThread.length === 0
         ? "empty-thread"
         : null;
 
-  const openTrust = () => setActiveDoor("trust");
-  const openContinuity = () => setActiveDoor("continuity");
+  const openTrust = () => openNetwork("people");
+  const openContinuity = () => {
+    setActiveDoor("settings");
+    dispatchRemasterOpenSettingsSection("continuity");
+  };
   const openFiles = () => setActiveDoor("files");
   const openChats = () => setActiveDoor(null);
   const clearFilter = () => setListFilter("");
@@ -1737,9 +3002,9 @@ export function PrivateTrustHome(props: PrivateTrustHomeProps) {
     if (source === "group") {
       setPendingOpenGroupId(scopeId);
       setPendingGroupHighlightEventId(eventId || null);
-      setActiveDoor("groups");
+      openNetwork("groups");
       setStatusLine(
-        `Group hit · open room ${scopeId.slice(0, 12)}… in Groups · Soft L3 invent not claimed · ≠ multiparty sync Pass · ≠ cloud search invent`,
+        `Group hit · open room ${scopeId.slice(0, 12)}… in Network · Soft L3 invent not claimed · ≠ multiparty sync Pass · ≠ cloud search invent`,
       );
       return;
     }
@@ -1768,12 +3033,146 @@ export function PrivateTrustHome(props: PrivateTrustHomeProps) {
       window.clearTimeout(clearTimer);
     };
   }, [highlightMessageId, activeConversationId, visibleThread.length]);
+
+  /** In-thread Search Messages · local text + media file crumbs · ≠ cloud search invent. */
+  useEffect(() => {
+    const needle = threadHistoryQuery.trim();
+    if (!needle || !activeConversationId) {
+      setThreadHistoryHits([]);
+      setThreadHistoryBusy(false);
+      return;
+    }
+    let cancelled = false;
+    setThreadHistoryBusy(true);
+    void (async () => {
+      const localHits = matchThreadHistorySearch(
+        visibleThread.map((row) => ({
+          id: row.id,
+          body: row.body,
+          attachmentFileName: row.attachment?.fileName ?? null,
+          attachmentMimeType: row.attachment?.mimeType ?? null,
+        })),
+        needle,
+      );
+      const byId = new Map(localHits.map((hit) => [hit.id, hit]));
+      if (props.messageSearchPorts) {
+        try {
+          const remote = await props.messageSearchPorts.search(needle, 50);
+          for (const hit of remote) {
+            if (hit.scopeId.trim() !== activeConversationId) {
+              continue;
+            }
+            const id = hit.eventId.trim();
+            if (!id || byId.has(id)) {
+              continue;
+            }
+            const label = hit.plaintext.replace(/\s+/g, " ").trim().slice(0, 96);
+            byId.set(id, {
+              id,
+              label: label || id,
+              kind: /\.(png|jpe?g|gif|webp|mp4|webm|mov|m4a|mp3|wav|pdf)\b/i.test(label)
+                || /^(image|video|audio|application)\//i.test(label)
+                ? "media"
+                : "text",
+            });
+          }
+        } catch {
+          // Local matches still usable · ≠ invent search Pass.
+        }
+      }
+      if (cancelled) {
+        return;
+      }
+      setThreadHistoryHits([...byId.values()].slice(0, 40));
+      setThreadHistoryBusy(false);
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [
+    activeConversationId,
+    props.messageSearchPorts,
+    threadHistoryQuery,
+    visibleThread,
+  ]);
+
   const chatDensity = compactUi ? "compact" : "default";
   const emptyDensity = chatDensity;
 
+  const threadHeaderActions = activeConversation ? (
+    <ChatsThreadHeaderActions
+      busy={busy}
+      callBusy={callBusy}
+      dialAllowed={dialAllowed}
+      preferredDial={preferredDial}
+      hasTrustPorts={Boolean(props.trustPorts)}
+      hasVoicePorts={Boolean(props.voicePorts)}
+      canClearHistory={Boolean(props.ports.clearLocalHistory)}
+      pinned={isConversationPinned(settingsProfileId, activeConversation.id)}
+      muted={isConversationMuted(settingsProfileId, activeConversation.id)}
+      archived={isConversationArchived(settingsProfileId, activeConversation.id)}
+      unread={isConversationUnread(settingsProfileId, activeConversation.id)}
+      starredCount={starredIds.length}
+      relativeTimestamps={relativeTimestamps}
+      showStarredOnly={showStarredOnly}
+      threadEmpty={thread.length === 0}
+      mediaCount={threadMediaGalleryItems.length}
+      onOpenProfile={props.trustPorts ? () => {
+        setThreadProfilePeer(activeConversation.id);
+      } : undefined}
+      onOpenMedia={props.quarantinePorts || threadMediaGalleryItems.length > 0
+        ? () => {
+          setThreadMediaGalleryOpen(true);
+          setStatusLine(
+            threadMediaGalleryItems.length > 0
+              ? `Media gallery · ${threadMediaGalleryItems.length} in this chat · ≠ AV Pass · Soft L3 invent not claimed`
+              : "No media in this chat yet · Soft L3 invent not claimed",
+          );
+        }
+        : undefined}
+      onCopyScopeId={onCopyScopeId}
+      onRefreshThread={() => {
+        void (async () => {
+          try {
+            await refreshThread(activeConversation.id);
+            setStatusLine("Thread refreshed · ≠ delivered invent · Soft L3 Fixed not claimed");
+          } catch (error) {
+            setStatusLine(error instanceof Error ? error.message : "Refresh failed");
+          }
+        })();
+      }}
+      onLoadOlder={() => {
+        void (async () => {
+          try {
+            await loadOlderThread(activeConversation.id);
+            setStatusLine(
+              "Loaded older · Soft L3 invent not claimed · ≠ delivered invent",
+            );
+          } catch (error) {
+            setStatusLine(error instanceof Error ? error.message : "Load older failed");
+          }
+        })();
+      }}
+      onTogglePin={onTogglePin}
+      onToggleMute={onToggleMute}
+      onToggleArchive={onToggleArchive}
+      onToggleUnread={onToggleUnread}
+      onExportThread={onExportThread}
+      onExportStarred={onExportStarred}
+      onClearStars={onClearAllStars}
+      onToggleRelativeTimestamps={() => setRelativeTimestamps((value) => !value)}
+      onJumpLatest={onJumpToLatest}
+      onToggleStarredOnly={() => setShowStarredOnly((value) => !value)}
+      onClearHistory={() => setClearHistoryConfirm(true)}
+      onStartVoice={(type) => {
+        void onStartVoice(type);
+      }}
+    />
+  ) : null;
+
   const doorNodes = {
     settings: (
-      <Suspense fallback={DoorSuspenseFallback}>
+      <Suspense fallback={SettingsSuspenseFallback}>
         <SettingsDoor
           profileId={props.profileId ?? LAB_AUTH_DOOR_DEFAULTS.profileId}
           configuredRelayUrlsPorts={props.configuredRelayUrlsPorts}
@@ -1789,42 +3188,69 @@ export function PrivateTrustHome(props: PrivateTrustHomeProps) {
           outboxDuePorts={props.outboxDuePorts}
           drSessionMetaPorts={props.drSessionMetaPorts}
           demoFace={props.demoFace}
+          trustPorts={props.trustPorts}
+          continuityPorts={props.continuityPorts}
+          accountSyncPorts={props.accountSyncPorts}
         />
       </Suspense>
     ),
-    home: (
+    network: (
       <Suspense fallback={DoorSuspenseFallback}>
-        <PrivateHomeSessionDoor
-          profileId={props.profileId ?? LAB_AUTH_DOOR_DEFAULTS.profileId}
+        <NetworkDoor
+          profileId={settingsProfileId}
+          trustPorts={props.trustPorts}
+          selfPubkey={props.selfPubkey}
+          demoFace={props.demoFace}
+          messageSearchPorts={props.messageSearchPorts}
+          onEdgesChanged={() => {
+            void onEdgesChanged();
+          }}
+          edgesRefreshRequestId={crmEdgesRefreshRequestId}
+          initialScope={networkScope}
+          scopeNonce={networkScopeNonce}
+          onOpenTrustPeople={() => openNetwork("people")}
+          onOpenGlobalSearch={openGlobalSearch}
+          onMessageTrusted={openMessageTrustedPeer}
+          onOpenSearchHit={
+            props.messageSearchPorts ? onOpenSearchHit : undefined
+          }
+          dmCarrier={props.dmCarrier}
+          groups={{
+            joinedGroupsPorts: props.joinedGroupsPorts,
+            multipartyWire: props.multipartyWire,
+            profileId: props.profileId ?? LAB_AUTH_DOOR_DEFAULTS.profileId,
+            messageSearchPorts: props.messageSearchPorts,
+            pendingOpenGroupId,
+            onPendingOpenGroupConsumed: () => setPendingOpenGroupId(null),
+            pendingHighlightEventId: pendingGroupHighlightEventId,
+            onPendingHighlightEventConsumed: () => setPendingGroupHighlightEventId(null),
+            demoFace: props.demoFace,
+            trustPorts: props.trustPorts,
+          }}
         />
       </Suspense>
     ),
-    trust: props.trustPorts
-      ? (
-        <Suspense fallback={DoorSuspenseFallback}>
-          <TrustDoor
-            ports={props.trustPorts}
-            selfPubkey={props.selfPubkey}
-            onEdgesChanged={() => {
-              void onEdgesChanged();
-            }}
-          />
-        </Suspense>
-      )
-      : (
-        <div className="auth-actions">
-          <p className="muted" data-testid="trust-door-missing">
-            Trust ports unavailable
-          </p>
-        </div>
-      ),
-    continuity: props.continuityPorts
-      ? (
-        <Suspense fallback={DoorSuspenseFallback}>
-          <ContinuityDoor ports={props.continuityPorts} />
-        </Suspense>
-      )
-      : null,
+    search: (
+      <Suspense fallback={DoorSuspenseFallback}>
+        <DiscoveryDoor
+          profileId={settingsProfileId}
+          trustPorts={props.trustPorts}
+          messageSearchPorts={props.messageSearchPorts}
+          demoFace={props.demoFace}
+          onOpenNetworkPeople={() => openNetwork("people")}
+          onOpenAddContact={openAddContact}
+          lookupRequestId={searchLookupRequestId}
+          lookupPasteSeed={searchLookupPasteSeed}
+          onMessageTrusted={openMessageTrustedPeer}
+          onEdgesChanged={() => {
+            void onEdgesChanged();
+          }}
+          onOpenSearchHit={
+            props.messageSearchPorts ? onOpenSearchHit : undefined
+          }
+        />
+      </Suspense>
+    ),
     files: props.quarantinePorts
       ? (
         <Suspense fallback={DoorSuspenseFallback}>
@@ -1845,92 +3271,135 @@ export function PrivateTrustHome(props: PrivateTrustHomeProps) {
         </Suspense>
       )
       : null,
-    groups: (
-      <Suspense fallback={DoorSuspenseFallback}>
-        <GroupsDoor
-          onOpenTrust={openTrust}
-          joinedGroupsPorts={props.joinedGroupsPorts}
-          multipartyWire={props.multipartyWire}
-          profileId={props.profileId ?? LAB_AUTH_DOOR_DEFAULTS.profileId}
-          messageSearchPorts={props.messageSearchPorts}
-          pendingOpenGroupId={pendingOpenGroupId}
-          onPendingOpenGroupConsumed={() => setPendingOpenGroupId(null)}
-          pendingHighlightEventId={pendingGroupHighlightEventId}
-          onPendingHighlightEventConsumed={() => setPendingGroupHighlightEventId(null)}
-          demoFace={props.demoFace}
-        />
-      </Suspense>
-    ),
   };
+
+  const shellSurfaceKey = chatsActive
+    ? "chats"
+    : (activeDoor ?? "chats");
+  const shellTitle = HUMAN_FIRST_HFR9_SHELL_TITLES[shellSurfaceKey];
+  const shellLede = HUMAN_FIRST_HFR9_SHELL_LEDES[shellSurfaceKey];
 
   return (
     <section
-      className={`pt-home pt-shell${compactUi ? " pt-shell-compact" : ""}`}
+      className={`pt-home pt-shell pt-home--sfi2 pt-home--sfi9${compactUi ? " pt-shell-compact" : ""}${strangerFace ? " pt-home--stranger" : ""}`}
       data-testid="private-trust-home"
-      data-obscur-visual={S1_VISUAL_STAMP}
+      data-obscur-visual={`${S1_VISUAL_STAMP} ${STRANGER_FIRST_IMPRESSION_WAVE9_STAMP}`}
+      data-hfr9-shell="true"
+      data-hfr11={HUMAN_FIRST_HFR11_STAMP}
+      data-hfr12={HUMAN_FIRST_HFR12_STAMP}
+      data-hfr13={HUMAN_FIRST_HFR13_STAMP}
+      data-hfr14={HUMAN_FIRST_HFR14_STAMP}
+      data-stranger-first={strangerFace ? "true" : "false"}
+      data-sfi2={STRANGER_FIRST_IMPRESSION_WAVE2_STAMP}
+      data-sfi9={STRANGER_FIRST_IMPRESSION_WAVE9_STAMP}
       data-compact={compactUi ? "true" : "false"}
+      data-shell-surface={shellSurfaceKey}
     >
 
-      <header className="pt-home-header pt-shell-header">
-        <div>
-          <p className="brand" data-testid="pt-brand">Obscur</p>
-          <h1 data-testid="pt-messages-title">Messages</h1>
-          {displayName ? (
-            <div className="auth-actions">
-              <p className="pt-shell-display-name" data-testid="shell-display-name">
-                {displayName}
-              </p>
+      <nav
+        className="shell-nav-rail"
+        data-testid="shell-nav-rail"
+        aria-label="Product doors"
+      >
+        <Button
+          type="button"
+          size="icon"
+          variant={chatsActive ? "primary" : "ghost"}
+          className="pt-shell-chats shell-nav-rail-btn"
+          data-testid="shell-nav-chats"
+          data-obscur-visual="hfr9"
+          aria-pressed={chatsActive}
+          aria-label="Chats"
+          title="Chats"
+          onClick={openChats}
+        >
+          <ShellNavIcon id="chats" />
+          <span className="sr-only">Chats</span>
+        </Button>
 
-            </div>
-          ) : null}
-          <p className="lede pt-shell-lede" data-testid="pt-shell-lede">Your private chats — people you trust live in Trust</p>
+        <ProductDoors
+          variant="shell"
+          showPanel={false}
+          activeDoor={activeDoor}
+          onActiveDoorChange={setActiveDoor}
+          settings={doorNodes.settings}
+          network={doorNodes.network}
+          search={doorNodes.search}
+          files={doorNodes.files}
+        />
+
+        {/* NVD1 — soak aliases remap legacy Trust/Groups tabs → Network scopes */}
+        <span className="sr-only" data-lab-soak-panel="true" data-testid="network-door-soak-aliases">
+          <button
+            type="button"
+            data-testid="product-door-tab-trust"
+            onClick={() => openNetwork("people")}
+          >
+            Trust
+          </button>
+          <button
+            type="button"
+            data-testid="product-door-tab-groups"
+            onClick={() => openNetwork("groups")}
+          >
+            Groups
+          </button>
+        </span>
+      </nav>
+
+      <div className="pt-shell-stage" data-testid="pt-shell-stage">
+        {/* Chats stranger face — no Messages title strip · donor flush list/thread */}
+        {chatsActive ? (
+          <h1 className="sr-only" data-testid="pt-messages-title">{shellTitle}</h1>
+        ) : (
+        <header className="pt-home-header pt-shell-header">
+          <div className="pt-shell-header-center">
+            <p className="brand sr-only" data-testid="pt-brand">Obscur</p>
+            <h1 data-testid="pt-messages-title">{shellTitle}</h1>
+            {displayName && props.demoFace !== true ? (
+              <div className="auth-actions">
+                <p className="pt-shell-display-name" data-testid="shell-display-name">
+                  {displayName}
+                </p>
+              </div>
+            ) : null}
+            {props.demoFace !== true ? (
+              <p className="lede pt-shell-lede" data-testid="pt-shell-lede">{shellLede}</p>
+            ) : null}
           </div>
-        {props.onLock ? (
-          <>
+          {props.onLock && props.demoFace !== true ? (
             <Button
               type="button"
               variant="outline"
+              className="pt-shell-header-lock"
               data-testid="shell-lock"
               onClick={props.onLock}
             >
               Lock
             </Button>
+          ) : null}
+        </header>
+        )}
 
-          </>
-        ) : null}
-      </header>
-
-      <div className="pt-shell-body">
-        <Button
-          type="button"
-          size="sm"
-          variant={chatsActive ? "primary" : "outline"}
-          className="pt-shell-chats"
-          data-testid="shell-nav-chats"
-          aria-pressed={chatsActive}
-          onClick={openChats}
-        >
-          Chats
-        </Button>
-
-        <ProductDoors
-          variant="shell"
-          activeDoor={activeDoor}
-          onActiveDoorChange={setActiveDoor}
-          settings={doorNodes.settings}
-          home={doorNodes.home}
-          trust={doorNodes.trust}
-          groups={doorNodes.groups}
-          files={doorNodes.files}
-          continuity={doorNodes.continuity}
-        />
+        <div className="pt-shell-stage-body" data-testid="pt-shell-stage-body">
+          <ProductDoors
+            variant="shell"
+            showTabs={false}
+            activeDoor={activeDoor}
+            onActiveDoorChange={setActiveDoor}
+            settings={doorNodes.settings}
+            network={doorNodes.network}
+            search={doorNodes.search}
+            files={doorNodes.files}
+          />
 
         {chatsActive ? (
           <MessengerShellLayout
             className="pt-shell-main"
             narrow={narrowViewport}
           >
-            <div className="pt-carrier-bar" data-testid="pt-carrier-bar">
+            {props.demoFace !== true ? (
+            <div className="pt-carrier-bar" data-testid="pt-carrier-bar" data-lab-soak-panel="true">
 
       <div
         className="pt-protocol-chips"
@@ -1964,7 +3433,7 @@ export function PrivateTrustHome(props: PrivateTrustHomeProps) {
                 <div className="auth-actions">
                   <p className="pt-transport" data-testid="matrix-face-chrome">
                     <strong data-testid="pt-matrix-cs-label">Matrix · CS</strong>
-                    <span data-testid="pt-matrix-cs-honesty">Matrix homeserver path · end-to-end encryption Pass not claimed</span>
+                    <span data-testid="pt-matrix-cs-honesty">Matrix homeserver path · Matrix promote cleartext Pass · end-to-end encryption Pass not claimed · ≠ Olm Pass</span>
                     </p>
 
                 </div>
@@ -1974,17 +3443,51 @@ export function PrivateTrustHome(props: PrivateTrustHomeProps) {
                 </>
               )}
             </div>
+            ) : null}
 
             <ResponsiveShellFrame narrowPane={narrowPane}>
 
               {narrowPane !== "thread" ? (
-        <aside className="pt-list" aria-label="Conversations" data-testid="conversation-list">
+        <aside className="pt-list pt-list--pb8v1" aria-label="Conversations" data-testid="conversation-list">
           <span className="sr-only" data-testid="conversation-list-aria-label">Conversations</span>
-          <div className="auth-actions">
+          <SidebarListChromeView
+            activeTab={sidebarListTab}
+            onTabChange={setSidebarListTab}
+            searchQuery={listFilter}
+            onSearchChange={setListFilter}
+            chatsUnread={unreadIds.length}
+            requestsUnread={trustSidebarLanes.requests.length}
+            junkUnread={trustSidebarLanes.junk.length}
+            onNewChat={sidebarChatListMode === "group" ? onCreateSidebarGroup : openTrust}
+            newChatDisabled={busy || (sidebarChatListMode === "group" && !props.joinedGroupsPorts)}
+            chatListMode={sidebarChatListMode}
+            onChatListModeChange={(mode) => {
+              setSidebarChatListMode(mode);
+              if (mode === "group") void refreshJoinedGroupRows();
+            }}
+            searchPlaceholder={
+              sidebarChatListMode === "group"
+                ? "Search groups…"
+                : "Search users and communities…"
+            }
+          />
+          {/* Donor densify — operator list laundry collapsed · Soft L3 invent not claimed */}
+          <details
+            className="pt-chats-list-operator-tools"
+            data-testid="chats-list-operator-tools"
+            data-lab-soak-panel="true"
+          >
+            <summary
+              className="pt-chats-list-operator-tools-summary"
+              data-testid="chats-list-operator-tools-summary"
+            >
+              List tools
+            </summary>
+          <div className="pt-list-toolbar">
                   <Button
                     type="button"
                     size="sm"
-                    variant="outline"
+                    variant="ghost"
                     data-testid="conversation-list-refresh"
                     disabled={busy}
                     onClick={() => {
@@ -2000,34 +3503,7 @@ export function PrivateTrustHome(props: PrivateTrustHomeProps) {
                   >
                     Refresh list
                   </Button>
-
-                </div>
-          <SidebarListChromeView
-            activeTab={sidebarListTab}
-            onTabChange={setSidebarListTab}
-            searchQuery={listFilter}
-            onSearchChange={setListFilter}
-            chatsUnread={unreadIds.length}
-            requestsUnread={0}
-            onNewChat={openTrust}
-            newChatDisabled={busy}
-          />
-          {sidebarListTab === "requests" ? (
-                  <EmptyThreadView
-                    variant="no-conversations"
-                    density={emptyDensity}
-                    onOpenTrust={openTrust}
-                    onOpenContinuity={props.continuityPorts ? openContinuity : undefined}
-                  />
-          ) : conversations.length === 0 ? (
-                  <EmptyThreadView
-                    variant="no-conversations"
-                    density={emptyDensity}
-                    onOpenTrust={openTrust}
-                    onOpenContinuity={props.continuityPorts ? openContinuity : undefined}
-                  />
-          ) : (
-            <>
+          </div>
               <label className="pt-list-filter" data-testid="pt-list-filter-label">
                 <span className="muted" data-testid="pt-list-filter-caption">Filter</span>
                 <input
@@ -2315,6 +3791,7 @@ export function PrivateTrustHome(props: PrivateTrustHomeProps) {
                         />
                       </Suspense>
                     ) : null}
+                    {props.demoFace !== true ? (
                     <ProductStatusStrip
                       testId="show-archived-list"
                       label={showArchived ? "Showing archived" : "Archived hidden"}
@@ -2331,6 +3808,8 @@ export function PrivateTrustHome(props: PrivateTrustHomeProps) {
                           : undefined
                       }
                     />
+                    ) : null}
+                    {props.demoFace !== true ? (
                     <ProductStatusStrip
                       testId="list-sort-mode"
                       label={`Sort: ${conversationListSortLabel(listSort)}`}
@@ -2347,6 +3826,8 @@ export function PrivateTrustHome(props: PrivateTrustHomeProps) {
                           : undefined
                       }
                     />
+                    ) : null}
+                    {props.demoFace !== true ? (
                     <ProductStatusStrip
                       testId="list-filter-text"
                       label={listFilter.trim() ? `Filter: ${listFilter.trim()}` : "No list filter"}
@@ -2363,7 +3844,156 @@ export function PrivateTrustHome(props: PrivateTrustHomeProps) {
                           : undefined
                       }
                     />
-                    {filteredConversations.length === 0 ? (
+                    ) : null}
+          </details>
+          <div className="pt-list-scroll-body" data-testid="conversation-list-scroll-body">
+          {sidebarListTab === "requests" || sidebarListTab === "junk" ? (
+                  <TriageInboxView
+                    variant={sidebarListTab}
+                    edges={
+                      sidebarListTab === "junk"
+                        ? trustSidebarLanes.junk
+                        : trustSidebarLanes.requests
+                    }
+                    busy={busy}
+                    onOpenTrust={openTrust}
+                    onSelect={(peer) => {
+                      void (async () => {
+                        openNetwork("people");
+                        setStatusLine(
+                          sidebarListTab === "junk"
+                            ? `Junk peer · ${peer.slice(0, 8)}… · Soft L3 invent not claimed`
+                            : `Request · ${peer.slice(0, 8)}… · Soft L3 invent not claimed`,
+                        );
+                      })();
+                    }}
+                    onAccept={props.trustPorts ? (peer) => {
+                      void (async () => {
+                        if (!props.trustPorts) {
+                          return;
+                        }
+                        setBusy(true);
+                        try {
+                          const accepted = await props.trustPorts.acceptTrustInvite(peer);
+                          if (accepted.edge.state !== "trusted") {
+                            throw new Error(
+                              `Accept did not land trusted · state=${accepted.edge.state}`,
+                            );
+                          }
+                          // Seed Chats membership from CRM Accept (≠ invent from messages / relays).
+                          try {
+                            await props.ports.ensurePeerConversation?.(peer);
+                          } catch {
+                            // Native DM seed optional · merge fills from trusted edge
+                          }
+                          const seedRow: PrivateTrustConversationRow = {
+                            id: normalizePeerPubkey(peer),
+                            peerLabel: resolvePeerDisplayLabel(
+                              peer,
+                              accepted.edge.displayLabel,
+                            ),
+                            preview: "trusted",
+                            updatedAtUnixMs: accepted.edge.updatedAtUnixMs || Date.now(),
+                          };
+                          messageOpenedPeersRef.current.set(seedRow.id, seedRow);
+                          await onEdgesChanged();
+                          setActiveConversationId(seedRow.id);
+                          setSidebarListTab("chats");
+                          setActiveDoor(null);
+                          setStatusLine(
+                            "Trusted contact · Soft L3 invent not claimed · ≠ Nostr auto-contact",
+                          );
+                        } catch (error) {
+                          setStatusLine(error instanceof Error ? error.message : "Accept failed");
+                        } finally {
+                          setBusy(false);
+                        }
+                      })();
+                    } : undefined}
+                    onBlock={props.trustPorts ? (peer) => {
+                      void (async () => {
+                        if (!props.trustPorts) {
+                          return;
+                        }
+                        setBusy(true);
+                        try {
+                          await props.trustPorts.setBlocked(peer);
+                          await onEdgesChanged();
+                          setStatusLine("Moved to Junk · Soft L3 invent not claimed");
+                          setSidebarListTab("junk");
+                        } catch (error) {
+                          setStatusLine(error instanceof Error ? error.message : "Block failed");
+                        } finally {
+                          setBusy(false);
+                        }
+                      })();
+                    } : undefined}
+                    onUnblock={props.trustPorts ? (peer) => {
+                      void (async () => {
+                        if (!props.trustPorts) {
+                          return;
+                        }
+                        setBusy(true);
+                        try {
+                          await props.trustPorts.unblockPeer(peer);
+                          await onEdgesChanged();
+                          setStatusLine("Unblocked · not trusted · Soft L3 invent not claimed");
+                        } catch (error) {
+                          setStatusLine(error instanceof Error ? error.message : "Unblock failed");
+                        } finally {
+                          setBusy(false);
+                        }
+                      })();
+                    } : undefined}
+                  />
+          ) : sidebarChatListMode === "group" ? (
+            !props.joinedGroupsPorts ? (
+              <EmptyThreadView
+                variant="filter-empty"
+                density={emptyDensity}
+                onClearFilter={() => setSidebarChatListMode("chat")}
+              />
+            ) : filteredJoinedGroups.length === 0 ? (
+              <EmptyThreadView
+                variant={joinedGroupRows.length === 0 ? "no-conversations" : "filter-empty"}
+                density={emptyDensity}
+                demoFace={props.demoFace}
+                onClearFilter={joinedGroupRows.length === 0 ? undefined : clearFilter}
+                onOpenTrust={joinedGroupRows.length === 0 ? openTrust : undefined}
+              />
+            ) : (
+              <div
+                className="pt-conversation-list-section"
+                data-testid="conversation-list-section"
+                data-section-id="groups"
+              >
+                {filteredJoinedGroups.map((row) => (
+                  <ConversationRowSurface
+                    key={row.id}
+                    id={row.id}
+                    label={row.name.trim() || row.id.slice(0, 12)}
+                    preview={row.kind.trim() || "Group"}
+                    selected={pendingOpenGroupId === row.id}
+                    onSelect={onOpenSidebarGroup}
+                    density={chatDensity}
+                    metaTime={formatMessageTimestamp(
+                      row.joinedAtUnixMs,
+                      relativeTimestamps ? "relative" : "clock",
+                    )}
+                  />
+                ))}
+              </div>
+            )
+          ) : conversations.length === 0 ? (
+                  <EmptyThreadView
+                    variant="no-conversations"
+                    density={emptyDensity}
+                    demoFace={props.demoFace}
+                    onOpenTrust={openTrust}
+                    onOpenFiles={props.quarantinePorts ? openFiles : undefined}
+                    onOpenContinuity={props.continuityPorts ? openContinuity : undefined}
+                  />
+          ) : filteredConversations.length === 0 ? (
                       <EmptyThreadView
                         variant="filter-empty"
                         density={emptyDensity}
@@ -2377,13 +4007,22 @@ export function PrivateTrustHome(props: PrivateTrustHomeProps) {
                     data-testid="conversation-list-section"
                     data-section-id={section.id}
                   >
-                    {conversationListSections.length > 1 ? (
-                      <ConversationListSectionHeader
-                        label={section.label}
-                        sectionId={section.id}
-                      />
-                    ) : null}
-                    {section.rows.map((row) => (
+                    <ConversationListSectionHeader
+                      label={section.label}
+                      sectionId={section.id}
+                    />
+                    {section.rows.map((row) => {
+                      const rowPresenceMs = presenceByConversationId[row.id];
+                      const rowPresence = formatLastSeenLabel(
+                        typeof rowPresenceMs === "number" ? rowPresenceMs : null,
+                        Date.now(),
+                      );
+                      const rowPresenceDetail = formatConversationRowPresenceDetail(rowPresence);
+                      /** Donor densify — offline crumb when unset · ≠ presence sync Pass. */
+                      const rowPresenceTone = rowPresence.tone !== "unknown"
+                        ? rowPresence.tone
+                        : "offline";
+                      return (
                       <ConversationRowSurface
                         key={row.id}
                         {...mapPrivateTrustRowToConversationViewProps({
@@ -2416,20 +4055,26 @@ export function PrivateTrustHome(props: PrivateTrustHomeProps) {
                             row.updatedAtUnixMs,
                             relativeTimestamps ? "relative" : "clock",
                           ),
-                          presenceTone:
-                            row.id === activeConversationId
-                              && peerPresence.tone !== "unknown"
-                              && peerPresence.label
-                              ? peerPresence.tone
-                              : null,
+                          presenceTone: rowPresenceTone,
+                          presenceDetail: rowPresenceDetail || null,
                         })}
                       />
-                    ))}
+                      );
+                    })}
                   </div>
                 ))
               )}
-            </>
-          )}
+          </div>
+          <MessagingListFooterSurface
+            connectedLabel="Connected"
+            detailLabel={
+              configuredRelayCount > 0
+                ? `${configuredRelayCount} configured relays`
+                : null
+            }
+            brandLabel="OBSCUR PREVIEW"
+            online={configuredRelayCount > 0}
+          />
         </aside>
               ) : null}
 
@@ -2438,460 +4083,33 @@ export function PrivateTrustHome(props: PrivateTrustHomeProps) {
                 narrow={narrowPane === "thread"}
               >
           {activeConversation ? (
-                  narrowPane === "thread" ? (
+                    <div
+                      className={
+                        ga1dActive
+                          ? "pt-peer-header pt-peer-header--ga1d pt-peer-header--donor-bar"
+                          : "pt-peer-header pt-peer-header--donor-bar"
+                      }
+                      data-testid="pt-peer-header"
+                      data-obscur-visual={ga1dActive ? GA1D_STAMP : undefined}
+                    >
                     <ThreadHeaderBar
                       title={resolveNarrowThreadTitle({
                         peerLabel: activeConversation.peerLabel,
                         peerId: activeConversation.id,
                         displayNameHint: displayName || null,
                       })}
-                      subtitle={shortPeerLabel(activeConversation.id)}
-                      presenceLabel={peerPresence.label}
-                      presenceTone={peerPresence.tone}
-                      onBack={backToConversationList}
-                      actions={(
-                        <div className="pt-peer-call-actions">
-                          <Button
-                            type="button"
-                            size="sm"
-                            variant="outline"
-                            data-testid="message-thread-copy-scope-id"
-                            disabled={busy}
-                            onClick={onCopyScopeId}
-                          >
-                            Copy id
-                          </Button>
-                          <Button
-                            type="button"
-                            size="sm"
-                            variant="outline"
-                            data-testid="message-thread-refresh"
-                            disabled={busy}
-                            onClick={() => {
-                              void (async () => {
-                                try {
-                                  await refreshThread(activeConversation.id);
-                                  setStatusLine("Thread refreshed · ≠ delivered invent · Soft L3 Fixed not claimed");
-                                } catch (error) {
-                                  setStatusLine(error instanceof Error ? error.message : "Refresh failed");
-                                }
-                              })();
-                            }}
-                          >
-                            Refresh thread
-                          </Button>
-                          <Button
-                            type="button"
-                            size="sm"
-                            variant="outline"
-                            data-testid="message-thread-load-older"
-                            disabled={busy || thread.length === 0}
-                            onClick={() => {
-                              void (async () => {
-                                try {
-                                  await loadOlderThread(activeConversation.id);
-                                  setStatusLine(
-                                    "Loaded older · Soft L3 invent not claimed · ≠ delivered invent",
-                                  );
-                                } catch (error) {
-                                  setStatusLine(error instanceof Error ? error.message : "Load older failed");
-                                }
-                              })();
-                            }}
-                          >
-                            Load older
-                          </Button>
-
-                          <Button
-                            type="button"
-                            size="sm"
-                            variant="outline"
-                            data-testid="chats-pin-conversation"
-                            disabled={busy}
-                            onClick={onTogglePin}
-                          >
-                            {isConversationPinned(settingsProfileId, activeConversation.id)
-                              ? "Unpin"
-                              : "Pin"}
-                          </Button>
-
-<Button
-                            type="button"
-                            size="sm"
-                            variant="outline"
-                            data-testid="chats-mute-toggle"
-                            disabled={busy}
-                            onClick={onToggleMute}
-                          >
-                            {isConversationMuted(settingsProfileId, activeConversation.id)
-                              ? "Unmute"
-                              : "Mute"}
-                          </Button>
-
-<Button
-                            type="button"
-                            size="sm"
-                            variant="outline"
-                            data-testid="chats-archive-toggle"
-                            disabled={busy}
-                            onClick={onToggleArchive}
-                          >
-                            {isConversationArchived(settingsProfileId, activeConversation.id)
-                              ? "Unarchive"
-                              : "Archive"}
-                          </Button>
-
-<Button
-                            type="button"
-                            size="sm"
-                            variant="outline"
-                            data-testid="chats-unread-toggle"
-                            disabled={busy}
-                            onClick={onToggleUnread}
-                          >
-                            {isConversationUnread(settingsProfileId, activeConversation.id)
-                              ? "Mark read"
-                              : "Mark unread"}
-                          </Button>
-
-<Button
-                            type="button"
-                            size="sm"
-                            variant="outline"
-                            data-testid="chats-export-thread"
-                            disabled={busy}
-                            onClick={onExportThread}
-                          >
-                            Export
-                          </Button>
-
-<Button
-                            type="button"
-                            size="sm"
-                            variant="outline"
-                            data-testid="chats-export-starred"
-                            disabled={busy}
-                            onClick={onExportStarred}
-                          >
-                            Export starred
-                          </Button>
-
-<Button
-                            type="button"
-                            size="sm"
-                            variant="outline"
-                            data-testid="chats-clear-stars"
-                            disabled={busy || starredIds.length === 0}
-                            onClick={onClearAllStars}
-                          >
-                            Clear stars ({starredIds.length})
-                          </Button>
-
-<Button
-                            type="button"
-                            size="sm"
-                            variant="outline"
-                            data-testid="chats-relative-time"
-                            data-active={relativeTimestamps ? "true" : "false"}
-                            disabled={busy}
-                            onClick={() => setRelativeTimestamps((value) => !value)}
-                          >
-                            {relativeTimestamps ? "Clock time" : "Relative time"}
-                          </Button>
-
-                          <Button
-                            type="button"
-                            size="sm"
-                            variant="outline"
-                            data-testid="chats-jump-latest"
-                            disabled={busy}
-                            onClick={onJumpToLatest}
-                          >
-                            Latest
-                          </Button>
-
-                          <Button
-                            type="button"
-                            size="sm"
-                            variant="outline"
-                            data-testid="chats-starred-only"
-                            data-active={showStarredOnly ? "true" : "false"}
-                            disabled={busy}
-                            onClick={() => setShowStarredOnly((value) => !value)}
-                          >
-                            {showStarredOnly ? "Show all" : "Starred only"}
-                          </Button>
-
-                          {props.ports.clearLocalHistory ? (
-                            <><Button
-                              type="button"
-                              size="sm"
-                              variant="outline"
-                              data-testid="chats-clear-history"
-                              disabled={busy}
-                              onClick={() => setClearHistoryConfirm(true)}
-                            >
-                              Clear history
-                            </Button>
-                            
-                            </>
-                          ) : null}
-                          {props.voicePorts ? (
-                            <>
-                              <Button
-                                type="button"
-                                size="sm"
-                                variant="outline"
-                                data-testid="voice-call-start"
-                                data-preferred-dial={preferredDial === "voice" ? "true" : "false"}
-                                disabled={callBusy}
-                                onClick={() => {
-                                  void onStartVoice("voice");
-                                }}
-                              >
-                                Call
-                              </Button>
-
-                              <Button
-                                type="button"
-                                size="sm"
-                                variant="outline"
-                                data-testid="voice-video-start"
-                                data-preferred-dial={preferredDial === "video" ? "true" : "false"}
-                                disabled={callBusy}
-                                onClick={() => {
-                                  void onStartVoice("video");
-                                }}
-                              >
-                                Video
-                              </Button>
-
-                            </>
-                          ) : null}
-                        </div>
-                      )}
+                      subtitle={headerPresenceDetail || shortPeerLabel(activeConversation.id)}
+                      presenceLabel={headerPresenceLabel}
+                      presenceTone={headerPresenceTone}
+                      avatarUrl={activeConversation.avatarUrl}
+                      className={ga1dActive ? "thread-header-bar--ga1d" : undefined}
+                      onBack={narrowPane === "thread" ? backToConversationList : undefined}
+                      onOpenProfile={props.trustPorts ? () => {
+                        setThreadProfilePeer(activeConversation.id);
+                      } : undefined}
+                      actions={threadHeaderActions}
                     />
-                  ) : (
-            <header className="pt-peer-header" data-testid="pt-peer-header">
-
-                    <div className="pt-peer-header-main">
-              <strong data-testid="peer-thread-title">{activeConversation.peerLabel}</strong>
-              <PresenceLabelSurface
-                label={peerPresence.label}
-                tone={peerPresence.tone}
-              />
-              <span className="muted" data-testid="peer-thread-sub">{shortPeerLabel(activeConversation.id)}</span>
-              </div>
-                    <div className="pt-peer-call-actions">
-                      <Button
-                        type="button"
-                        size="sm"
-                        variant="outline"
-                        data-testid="message-thread-refresh"
-                        disabled={busy}
-                        onClick={() => {
-                          void (async () => {
-                            try {
-                              await refreshThread(activeConversation.id);
-                              setStatusLine("Thread refreshed · ≠ delivered invent · Soft L3 Fixed not claimed");
-                            } catch (error) {
-                              setStatusLine(error instanceof Error ? error.message : "Refresh failed");
-                            }
-                          })();
-                        }}
-                      >
-                        Refresh thread
-                      </Button>
-                      <Button
-                        type="button"
-                        size="sm"
-                        variant="outline"
-                        data-testid="message-thread-load-older"
-                        disabled={busy || thread.length === 0}
-                        onClick={() => {
-                          void (async () => {
-                            try {
-                              await loadOlderThread(activeConversation.id);
-                              setStatusLine(
-                                "Loaded older · Soft L3 invent not claimed · ≠ delivered invent",
-                              );
-                            } catch (error) {
-                              setStatusLine(error instanceof Error ? error.message : "Load older failed");
-                            }
-                          })();
-                        }}
-                      >
-                        Load older
-                      </Button>
-                      
-                      <Button
-                        type="button"
-                        size="sm"
-                        variant="outline"
-                        data-testid="chats-pin-conversation"
-                        disabled={busy}
-                        onClick={onTogglePin}
-                      >
-                        {isConversationPinned(settingsProfileId, activeConversation.id)
-                          ? "Unpin"
-                          : "Pin"}
-                      </Button>
-                                            
-<Button
-                        type="button"
-                        size="sm"
-                        variant="outline"
-                        data-testid="chats-mute-toggle"
-                        disabled={busy}
-                        onClick={onToggleMute}
-                      >
-                        {isConversationMuted(settingsProfileId, activeConversation.id)
-                          ? "Unmute"
-                          : "Mute"}
-                      </Button>
-                                            
-<Button
-                        type="button"
-                        size="sm"
-                        variant="outline"
-                        data-testid="chats-archive-toggle"
-                        disabled={busy}
-                        onClick={onToggleArchive}
-                      >
-                        {isConversationArchived(settingsProfileId, activeConversation.id)
-                          ? "Unarchive"
-                          : "Archive"}
-                      </Button>
-                                            
-<Button
-                        type="button"
-                        size="sm"
-                        variant="outline"
-                        data-testid="chats-unread-toggle"
-                        disabled={busy}
-                        onClick={onToggleUnread}
-                      >
-                        {isConversationUnread(settingsProfileId, activeConversation.id)
-                          ? "Mark read"
-                          : "Mark unread"}
-                      </Button>
-                                            
-<Button
-                        type="button"
-                        size="sm"
-                        variant="outline"
-                        data-testid="chats-export-thread"
-                        disabled={busy}
-                        onClick={onExportThread}
-                      >
-                        Export
-                      </Button>
-                                            
-<Button
-                        type="button"
-                        size="sm"
-                        variant="outline"
-                        data-testid="chats-export-starred"
-                        disabled={busy}
-                        onClick={onExportStarred}
-                      >
-                        Export starred
-                      </Button>
-                                            
-<Button
-                        type="button"
-                        size="sm"
-                        variant="outline"
-                        data-testid="chats-clear-stars"
-                        disabled={busy || starredIds.length === 0}
-                        onClick={onClearAllStars}
-                      >
-                        Clear stars ({starredIds.length})
-                      </Button>
-                                            
-<Button
-                        type="button"
-                        size="sm"
-                        variant="outline"
-                        data-testid="chats-relative-time"
-                        data-active={relativeTimestamps ? "true" : "false"}
-                        disabled={busy}
-                        onClick={() => setRelativeTimestamps((value) => !value)}
-                      >
-                        {relativeTimestamps ? "Clock time" : "Relative time"}
-                      </Button>
-                      
-                      <Button
-                        type="button"
-                        size="sm"
-                        variant="outline"
-                        data-testid="chats-jump-latest"
-                        disabled={busy}
-                        onClick={onJumpToLatest}
-                      >
-                        Latest
-                      </Button>
-
-                      <Button
-                        type="button"
-                        size="sm"
-                        variant="outline"
-                        data-testid="chats-starred-only"
-                        data-active={showStarredOnly ? "true" : "false"}
-                        disabled={busy}
-                        onClick={() => setShowStarredOnly((value) => !value)}
-                      >
-                        {showStarredOnly ? "Show all" : "Starred only"}
-                      </Button>
-                      
-                      {props.ports.clearLocalHistory ? (
-                        <><Button
-                          type="button"
-                          size="sm"
-                          variant="outline"
-                          data-testid="chats-clear-history"
-                          disabled={busy}
-                          onClick={() => setClearHistoryConfirm(true)}
-                        >
-                          Clear history
-                        </Button>
-                        </>
-                      ) : null}
-                          {props.voicePorts ? (
-                            <>
-                              <Button
-                                type="button"
-                                size="sm"
-                                variant="outline"
-                                data-testid="voice-call-start"
-                                data-preferred-dial={preferredDial === "voice" ? "true" : "false"}
-                                disabled={callBusy}
-                                onClick={() => {
-                                  void onStartVoice("voice");
-                                }}
-                              >
-                                Call
-                              </Button>
-
-                              <Button
-                                type="button"
-                                size="sm"
-                                variant="outline"
-                                data-testid="voice-video-start"
-                                data-preferred-dial={preferredDial === "video" ? "true" : "false"}
-                                disabled={callBusy}
-                                onClick={() => {
-                                  void onStartVoice("video");
-                                }}
-                              >
-                                Video
-                              </Button>
-
-                            </>
-                          ) : null}
                     </div>
-            </header>
-                  )
                 ) : null}
                 {activeConversation ? (
                   <>
@@ -2941,46 +4159,45 @@ export function PrivateTrustHome(props: PrivateTrustHomeProps) {
                     />
                   </>
                 ) : null}
-                {activeConversation && clearHistoryConfirm ? (
-                  <div
-                    className="pt-quarantine-confirm"
-                    role="dialog"
-                    aria-modal="true"
-                    aria-labelledby="chats-clear-history-title"
-                    data-testid="chats-clear-history-confirm"
-                  >
-
-                    <h3 id="chats-clear-history-title" data-testid="chats-clear-history-confirm-title">Clear local history?</h3>
-                    <p className="muted" data-testid="chats-clear-history-confirm-body">
-                      Removes messages for “{activeConversation.peerLabel}” on this device only.
+                <RemasterConfirmDialog
+                  isOpen={Boolean(activeConversation && clearHistoryConfirm)}
+                  onClose={() => setClearHistoryConfirm(false)}
+                  onConfirm={onConfirmClearHistory}
+                  title="Clear local history?"
+                  description={
+                    activeConversation
+                      ? `Removes messages for “${activeConversation.peerLabel}” on this device only.`
+                      : "Removes messages on this device only."
+                  }
+                  confirmLabel="Confirm clear"
+                  cancelLabel="Cancel"
+                  variant="danger"
+                  isLoading={busy}
+                  contentTestId="chats-clear-history-confirm"
+                  titleTestId="chats-clear-history-confirm-title"
+                  descriptionTestId="chats-clear-history-confirm-body"
+                  confirmTestId="chats-clear-history-confirm-yes"
+                  cancelTestId="chats-clear-history-confirm-no"
+                >
+                  {props.demoFace !== true ? (
+                    <p
+                      className="muted"
+                      data-lab-soak-panel="true"
+                      data-testid="chats-clear-history-confirm-honesty"
+                    >
                       Soft L3 invent not claimed · peer remote wipe not claimed.
                     </p>
-                    <div className="pt-quarantine-actions">
-                      <Button
-                        type="button"
-                        size="sm"
-                        data-testid="chats-clear-history-confirm-yes"
-                        disabled={busy}
-                        onClick={onConfirmClearHistory}
-                      >
-                        Confirm clear
-                      </Button>
-
-                      <Button
-                        type="button"
-                        size="sm"
-                        variant="outline"
-                        data-testid="chats-clear-history-confirm-no"
-                        disabled={busy}
-                        onClick={() => setClearHistoryConfirm(false)}
-                      >
-                        Cancel
-                      </Button>
-
-                    </div>
-                  </div>
-                ) : null}
-                {activeConversationId ? (
+                  ) : null}
+                </RemasterConfirmDialog>
+                <MediaDeviceConsentDialog
+                  open={Boolean(activeConversation && mediaConsentCallType)}
+                  callType={mediaConsentCallType ?? "voice"}
+                  peerLabel={activeConversation?.peerLabel ?? "peer"}
+                  onCancel={() => setMediaConsentCallType(null)}
+                  onAllow={onAllowMediaConsent}
+                  busy={busy}
+                />
+                {activeConversationId && props.demoFace !== true ? (
                   <>
                     <p className="muted" data-testid="chats-thread-list-count">
                       Messages: {visibleThread.length}
@@ -2988,6 +4205,8 @@ export function PrivateTrustHome(props: PrivateTrustHomeProps) {
                     </p>
                     </>
           ) : null}
+          {props.demoFace !== true ? (
+            <>
           <ProductStatusStrip
             testId="starred-only-thread"
             label={showStarredOnly ? "Starred only" : "All messages"}
@@ -3036,7 +4255,36 @@ export function PrivateTrustHome(props: PrivateTrustHomeProps) {
                 : undefined
             }
           />
-          <div className="pt-messages-shell">
+            </>
+          ) : null}
+          <div
+            className="pt-messages-shell"
+            data-testid="pt-messages-shell"
+            data-search-reveal={
+              threadSearchScrollReveal
+              || threadHistoryOpen
+              || threadHistoryQuery.trim().length > 0
+                ? "true"
+                : undefined
+            }
+          >
+          {activeConversation ? (
+            <ThreadHistorySearchSurface
+              query={threadHistoryQuery}
+              onQueryChange={setThreadHistoryQuery}
+              hits={threadHistoryHits}
+              busy={threadHistoryBusy}
+              open={threadHistoryOpen || threadHistoryQuery.trim().length > 0}
+              onOpenChange={setThreadHistoryOpen}
+              onOpenHit={(id) => {
+                setHighlightMessageId(id);
+                setThreadHistoryOpen(false);
+                setStatusLine(
+                  "Opened search hit in chat · Soft L3 invent not claimed · ≠ cloud search invent",
+                );
+              }}
+            />
+          ) : null}
           <div
             ref={threadScrollRef}
             className="pt-messages"
@@ -3048,27 +4296,37 @@ export function PrivateTrustHome(props: PrivateTrustHomeProps) {
             {threadEmptyVariant ? (
               <EmptyThreadView
                 variant={threadEmptyVariant}
-                      density={emptyDensity}
-                onOpenTrust={threadEmptyVariant === "no-conversations" ? openTrust : undefined}
-                      onOpenContinuity={
-                        threadEmptyVariant === "no-conversations" && props.continuityPorts
-                          ? openContinuity
-                          : undefined
-                      }
-                      onSelectFirst={
-                        threadEmptyVariant === "no-selection"
-                          && (filteredConversations.length > 0 || conversations.length > 0)
-                          ? selectFirstConversation
-                          : undefined
-                      }
-                      onFocusComposer={
-                        threadEmptyVariant === "empty-thread" ? focusComposer : undefined
-                      }
-                      onOpenFiles={
-                        threadEmptyVariant === "empty-thread" && props.quarantinePorts
-                          ? openFiles
-                          : undefined
-                      }
+                density={emptyDensity}
+                demoFace={props.demoFace}
+                onOpenTrust={
+                  // HFR8 stranger — list owns Trust CTA · thread stays quiet
+                  threadEmptyVariant === "no-conversations" && props.demoFace !== true
+                    ? openTrust
+                    : undefined
+                }
+                onOpenContinuity={
+                  threadEmptyVariant === "no-conversations"
+                    && props.continuityPorts
+                    && props.demoFace !== true
+                    ? openContinuity
+                    : undefined
+                }
+                onSelectFirst={
+                  threadEmptyVariant === "no-selection"
+                    && (filteredConversations.length > 0 || conversations.length > 0)
+                    ? selectFirstConversation
+                    : undefined
+                }
+                onFocusComposer={
+                  threadEmptyVariant === "empty-thread" ? focusComposer : undefined
+                }
+                onOpenFiles={
+                  (threadEmptyVariant === "empty-thread"
+                    || threadEmptyVariant === "no-conversations")
+                    && props.quarantinePorts
+                    ? openFiles
+                    : undefined
+                }
               />
             ) : (
                     <>
@@ -3079,7 +4337,6 @@ export function PrivateTrustHome(props: PrivateTrustHomeProps) {
                               key={item.key}
                               kind="day"
                               label={item.label}
-                              sticky
                             />
                           );
                         }
@@ -3111,12 +4368,60 @@ export function PrivateTrustHome(props: PrivateTrustHomeProps) {
                             ? {
                               fileName: message.attachment.fileName,
                               quarantineItemId: chipId,
+                              mimeType: message.attachment.mimeType,
                               localAvailable: localCasIds.has(chipId),
+                              previewUrl: threadAttachmentPreviews[chipId] ?? null,
                               fetchEnabled: Boolean(props.casBlobTransport),
                               fetchBusy: fetchingCasId === chipId,
                               onFetch: () => {
                                 void onFetchCasBlob(message);
                               },
+                              onSaveToVaultHonesty: () => {
+                                setStatusLine(
+                                  `Save to Vault honesty · already sandboxed when local · Soft L3 invent not claimed · AV Pass not claimed`,
+                                );
+                              },
+                              onPlayerStatus: (playerMessage) => {
+                                setStatusLine(playerMessage);
+                              },
+                              onOpenPreview: localCasIds.has(chipId) && props.quarantinePorts
+                                ? () => {
+                                  const hydrated = threadAttachmentPreviews[chipId];
+                                  if (hydrated) {
+                                    setThreadVaultPreview({
+                                      src: hydrated,
+                                      fileName: message.attachment?.fileName ?? "attachment",
+                                      mimeType: message.attachment?.mimeType,
+                                    });
+                                    setStatusLine(
+                                      `Vault preview · ${message.attachment?.fileName ?? "attachment"} · PiP Pass not claimed · AV Pass not claimed`,
+                                    );
+                                    return;
+                                  }
+                                  void (async () => {
+                                    try {
+                                      const result = await props.quarantinePorts!
+                                        .createPreviewObjectUrl(chipId);
+                                      if (!result.ok) {
+                                        setStatusLine(result.reason ?? "Preview unavailable");
+                                        return;
+                                      }
+                                      setThreadVaultPreview({
+                                        src: result.objectUrl,
+                                        fileName: message.attachment?.fileName ?? "attachment",
+                                        mimeType: message.attachment?.mimeType,
+                                      });
+                                      setStatusLine(
+                                        `Vault preview · ${message.attachment?.fileName ?? "attachment"} · PiP Pass not claimed`,
+                                      );
+                                    } catch (error) {
+                                      setStatusLine(
+                                        error instanceof Error ? error.message : "Preview failed",
+                                      );
+                                    }
+                                  })();
+                                }
+                                : undefined,
                             }
                             : undefined}
                           onReplyCue={() => {
@@ -3190,12 +4495,19 @@ export function PrivateTrustHome(props: PrivateTrustHomeProps) {
           </ThreadJumpChipStack>
           </div>
 
-                {activeConversationId ? (
-                  <div className="auth-field" data-testid="chats-thread-note-panel">
-
-                    <label className="muted" htmlFor="chats-thread-note" data-testid="chats-thread-note-label">
-                      Local note
-                    </label>
+                {activeConversationId && props.demoFace !== true ? (
+                  <details
+                    className="chats-thread-note-disclosure"
+                    data-testid="chats-thread-note-panel"
+                    data-lab-soak-panel="true"
+                  >
+                    <summary data-testid="chats-thread-note-summary">
+                      <span data-testid="chats-thread-note-label">Local note</span>
+                      <span className="muted">
+                        {threadNoteDraft.trim() ? "Saved on this device" : "Optional"}
+                      </span>
+                    </summary>
+                    <div className="chats-thread-note-disclosure-body">
                     <ProductStatusStrip
                       testId="thread-note-saved"
                       label={threadNoteDraft.trim() ? "Note saved locally" : "No local note"}
@@ -3239,13 +4551,65 @@ export function PrivateTrustHome(props: PrivateTrustHomeProps) {
                       >
                         Save note
                       </Button>
-
+                      <Button
+                        type="button"
+                        size="sm"
+                        variant="ghost"
+                        data-testid="chats-thread-note-panel-copy"
+                        disabled={busy || !threadNoteDraft.trim()}
+                        onClick={() => {
+                          void (async () => {
+                            const ok = await copyMessagePlaintext(threadNoteDraft.trim());
+                            setStatusLine(
+                              ok
+                                ? "Copied note · Soft L3 invent not claimed · Continuity invent not claimed · Tor Verified invent not claimed · AV invent not claimed · cross-device clipboard sync invent not claimed"
+                                : "Copy unavailable",
+                            );
+                          })();
+                        }}
+                      >
+                        Copy
+                      </Button>
+                      <Button
+                        type="button"
+                        size="sm"
+                        variant="ghost"
+                        className="sr-only"
+                        data-testid="chats-thread-note-panel-copy-copy"
+                        disabled={busy || !threadNoteDraft.trim()}
+                        onClick={() => {
+                          void (async () => {
+                            const ok = await copyMessagePlaintext(threadNoteDraft.trim());
+                            setStatusLine(
+                              ok
+                                ? "Copied note · Soft L3 invent not claimed · Continuity invent not claimed · Tor Verified invent not claimed · AV invent not claimed · cross-device clipboard sync invent not claimed"
+                                : "Copy unavailable",
+                            );
+                          })();
+                        }}
+                      >
+                        Copy
+                      </Button>
                     </div>
-                  </div>
+                    </div>
+                  </details>
                 ) : null}
           <TypingIndicatorSurface
-            label={formatTypingIndicatorLabel(peerTypingLabel)}
+            label={peerTypingPresented}
+            className={peerTypingPresented ? "typing-indicator-surface--ga1d" : undefined}
           />
+          {peerTypingPresented ? (
+            <p
+              className="sr-only pt-typing-local-honesty"
+              data-testid="typing-local-honesty"
+              data-lab-soak-panel="true"
+              data-obscur-visual={`${GA1D_STAMP} ${TYPING_PRESENCE_DELIVERY_POLISH_WAVE1_STAMP}`}
+            >
+              {t("messenger.typing.localHonesty")}
+            </p>
+          ) : null}
+          {/* HFR8 stranger — composer only with an active chat · ≠ lab always-on dock */}
+          {activeConversationId || props.demoFace !== true ? (
           <ComposerDock safeBottom={narrowPane === "thread"}>
           <ComposerView
             draft={draft}
@@ -3268,11 +4632,19 @@ export function PrivateTrustHome(props: PrivateTrustHomeProps) {
                           return has ? prev.filter((id) => id !== conversationId) : prev;
                         });
                       }).catch(() => undefined);
-                      // B5w — local typing ownership · ≠ peer typing sync Pass.
+                      // B5w / TPS1b — local + peer-bus typing · ≠ typing sync Pass.
+                      const isTyping = value.trim().length > 0;
                       if (props.productSignalsPorts) {
                         void props.productSignalsPorts.setTyping({
                           conversationId,
-                          isTyping: value.trim().length > 0,
+                          isTyping,
+                        }).catch(() => undefined);
+                      }
+                      if (props.peerSignalsWirePorts) {
+                        void props.peerSignalsWirePorts.publishTyping({
+                          conversationId,
+                          isTyping,
+                          fromPeerId: settingsProfileId || "local",
                         }).catch(() => undefined);
                       }
                     }
@@ -3282,7 +4654,7 @@ export function PrivateTrustHome(props: PrivateTrustHomeProps) {
             busy={busy}
             placeholder={editingMessageId
               ? "Edit local message…"
-              : (privateTrustFace ? "Message (T3 sealed)…" : "Message…")}
+              : HUMAN_FIRST_HFR8_COMPOSER_PLACEHOLDER}
             statusLine={statusLine}
                   onStatusLineChange={setStatusLine}
                   density={chatDensity}
@@ -3305,6 +4677,8 @@ export function PrivateTrustHome(props: PrivateTrustHomeProps) {
                   }}
                   onAttachClick={props.quarantinePorts ? onAttachClick : undefined}
                   attachDisabled={!props.quarantinePorts || busy}
+                  onVoiceNoteCapture={props.quarantinePorts ? onVoiceNoteCapture : undefined}
+                  voiceNoteDisabled={!props.quarantinePorts || busy}
                   pendingAttachments={pendingAttachments.map((row) => ({
                     id: row.id,
                     fileName: row.file.name,
@@ -3378,19 +4752,24 @@ export function PrivateTrustHome(props: PrivateTrustHomeProps) {
                   }
                 />
           </ComposerDock>
-                {props.quarantinePorts ? (
+          ) : null}
+                {props.quarantinePorts
+                  && (props.demoFace !== true || Boolean(activeConversationId)) ? (
                   <>
                     <input
                       ref={fileInputRef}
                       type="file"
                       multiple
+                      accept="image/*,video/*,audio/*,.pdf,.txt,.zip,.7z,.rar,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.csv,.json"
                       className="sr-only"
                       data-testid="quarantine-file-input"
                       onChange={(event) => {
                         onStagePendingFiles(event.target.files);
                       }}
                     />
-                    <Suspense fallback={PthSuspenseFallback}>
+                    {/* HFR11 / stranger — Files door owns Transfers; keep attach input only. */}
+                    {props.demoFace === true ? null : (
+                      <Suspense fallback={PthSuspenseFallback}>
                         <QuarantinePanel
                           ports={props.quarantinePorts}
                           items={quarantineItems}
@@ -3407,6 +4786,7 @@ export function PrivateTrustHome(props: PrivateTrustHomeProps) {
                           onEmptyPrimaryAction={openFiles}
                         />
                       </Suspense>
+                    )}
                   </>
                 ) : null}
               </ThreadColumnFrame>
@@ -3414,6 +4794,7 @@ export function PrivateTrustHome(props: PrivateTrustHomeProps) {
             </ResponsiveShellFrame>
           </MessengerShellLayout>
         ) : null}
+        </div>
       </div>
 
       <div className="auth-actions">
@@ -3434,6 +4815,7 @@ export function PrivateTrustHome(props: PrivateTrustHomeProps) {
             status={voiceStatus}
             localStream={props.voicePorts?.getLocalStream() ?? null}
             remoteStream={props.voicePorts?.getRemoteStream() ?? null}
+            demoFace={props.demoFace}
             onAccept={() => {
               void props.voicePorts?.acceptIncoming();
             }}
@@ -3451,6 +4833,182 @@ export function PrivateTrustHome(props: PrivateTrustHomeProps) {
             }}
           />
         </Suspense>
+      ) : null}
+      {props.trustPorts ? (
+        <ConnectionProfilePanel
+          open={threadProfilePeer !== null}
+          peerPubkey={threadProfilePeer}
+          ports={props.trustPorts}
+          resolvedDisplayLabel={
+            threadProfilePeer
+              ? (
+                trustEdges.find(
+                  (row) => normalizePeerPubkey(row.peerPubkey) === normalizePeerPubkey(threadProfilePeer),
+                )?.displayLabel
+                ?? activeConversation?.peerLabel
+                ?? null
+              )
+              : null
+          }
+          resolvedAvatarUrl={
+            threadProfilePeer
+              ? (
+                trustEdges.find(
+                  (row) => normalizePeerPubkey(row.peerPubkey) === normalizePeerPubkey(threadProfilePeer),
+                )?.avatarUrl
+                ?? activeConversation?.avatarUrl
+                ?? null
+              )
+              : null
+          }
+          presenceLabel={
+            threadProfilePeer
+              ? (
+                (() => {
+                  const ms = presenceByConversationId[threadProfilePeer];
+                  if (typeof ms !== "number") {
+                    return peerLastSeenAtMs && activeConversation?.id === threadProfilePeer
+                      ? headerPresenceLabel
+                      : null;
+                  }
+                  return presentLastSeenLabel(formatLastSeenLabel(ms, Date.now()), t) || null;
+                })()
+              )
+              : null
+          }
+          onClose={() => setThreadProfilePeer(null)}
+          onChanged={(message) => {
+            setStatusLine(message);
+            void onEdgesChanged();
+          }}
+          onMessageTrusted={() => {
+            setThreadProfilePeer(null);
+            setStatusLine(
+              "Already in thread · Soft L3 invent not claimed · messages never invent contacts",
+            );
+          }}
+        />
+      ) : null}
+      {threadMediaGalleryOpen && activeConversation ? (
+        <MediaGalleryOverlayView
+          open
+          items={threadMediaGalleryItems}
+          title={`Media · ${activeConversation.peerLabel}`}
+          subtitle="This chat · Files → Browse media still covers vault-wide items · ≠ AV Pass · Soft L3 invent not claimed"
+          onClose={() => setThreadMediaGalleryOpen(false)}
+          onSelect={(attachmentId) => {
+            const id = attachmentId.trim().toLowerCase();
+            const messageId = findThreadMessageIdForAttachment(thread, id);
+            const attachment = thread.find(
+              (message) => message.attachment?.quarantineItemId.trim().toLowerCase() === id,
+            )?.attachment;
+            setThreadMediaGalleryOpen(false);
+            if (messageId) {
+              setHighlightMessageId(messageId);
+            }
+            const mime = String(attachment?.mimeType ?? "").toLowerCase();
+            const canPreview =
+              mime.startsWith("image/") ||
+              mime.startsWith("video/") ||
+              mime.startsWith("audio/");
+            if (!canPreview || !props.quarantinePorts || !attachment) {
+              return;
+            }
+            const hydrated = threadAttachmentPreviews[id];
+            if (hydrated) {
+              setThreadVaultPreview({
+                src: hydrated,
+                fileName: attachment.fileName,
+                mimeType: attachment.mimeType,
+              });
+              setStatusLine(
+                `Vault preview · ${attachment.fileName} · PiP Pass not claimed · AV Pass not claimed`,
+              );
+              return;
+            }
+            void (async () => {
+              try {
+                const preview = await props.quarantinePorts!.createPreviewObjectUrl(id);
+                if (!preview.ok) {
+                  setStatusLine(preview.reason ?? "Preview unavailable");
+                  return;
+                }
+                setThreadVaultPreview({
+                  src: preview.objectUrl,
+                  fileName: attachment.fileName,
+                  mimeType: attachment.mimeType,
+                });
+                setStatusLine(
+                  `Vault preview · ${attachment.fileName} · PiP Pass not claimed · Soft L3 invent not claimed`,
+                );
+              } catch (error) {
+                setStatusLine(
+                  error instanceof Error
+                    ? error.message
+                    : "Preview failed · Soft L3 invent not claimed",
+                );
+              }
+            })();
+          }}
+        />
+      ) : null}
+      {threadVaultPreview ? (
+        <VaultPreviewDoor
+          open
+          src={threadVaultPreview.src}
+          fileName={threadVaultPreview.fileName}
+          mimeType={threadVaultPreview.mimeType}
+          metaLine="Locally Synchronized · Chat source"
+          onClose={() => {
+            const src = threadVaultPreview.src;
+            const hydrated = Object.values(threadAttachmentPreviews).includes(src);
+            setThreadVaultPreview(null);
+            if (!hydrated) {
+              props.quarantinePorts?.revokePreviewObjectUrl(src);
+            }
+          }}
+          onOpenSourceChat={() => {
+            setStatusLine(
+              "Source chat · already on this thread · Soft L3 invent not claimed",
+            );
+          }}
+          onOpenVaultFolder={() => {
+            openFiles();
+            setStatusLine(
+              "Files door · vault folder · Soft L3 invent not claimed · AV Pass not claimed",
+            );
+          }}
+          onCopySource={() => {
+            void (async () => {
+              try {
+                await navigator.clipboard.writeText(threadVaultPreview.fileName);
+                setStatusLine(
+                  "Copied source name · Soft L3 invent not claimed · Continuity invent not claimed",
+                );
+              } catch {
+                setStatusLine("Copy unavailable");
+              }
+            })();
+          }}
+          onFavorite={() => {
+            setStatusLine(
+              "Favorite kept local honesty · Soft L3 invent not claimed · vault favorites Pass not claimed",
+            );
+          }}
+          onSaveToVault={() => {
+            setStatusLine(
+              "Save to Vault honesty · already sandboxed when local · Soft L3 invent not claimed · AV Pass not claimed",
+            );
+          }}
+          onRemove={() => {
+            setStatusLine(
+              "Remove from vault honesty · use Files discard · Soft L3 invent not claimed · AV Pass not claimed",
+            );
+          }}
+          onPlayerStatus={(playerMessage) => {
+            setStatusLine(playerMessage);
+          }}
+        />
       ) : null}
     </section>
   );

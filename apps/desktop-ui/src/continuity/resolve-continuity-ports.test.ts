@@ -64,6 +64,22 @@ const fakeNative: ContinuityPorts = {
   createPeerHistoryGrant: () => ({ ok: false, reasonCode: "lab_stub" }),
   acceptPeerHistoryGrant: () => ({ ok: false, reasonCode: "lab_stub" }),
   listPeerHistoryGrants: () => [],
+  createPairingSession: () => ({
+    ok: true,
+    session: {
+      sessionId: "pair-test",
+      phase: "offering",
+      transferCode: "123456",
+      offerJson: "{}",
+      publicKeyHexHint: "aa".repeat(32),
+      inventoryHashes: [],
+      createdAtUnixMs: 1,
+      expiresAtUnixMs: 2,
+    },
+  }),
+  acceptPairingSession: () => ({ ok: false, reasonCode: "invalid_offer" }),
+  getActivePairingSession: () => null,
+  endPairingSession: () => undefined,
 };
 
 describe("resolveDesktopUiContinuityPorts (Cut 8.3)", () => {
@@ -90,7 +106,7 @@ describe("resolveDesktopUiContinuityPorts (Cut 8.3)", () => {
     expect(resolved.ports).toBe(lab);
   });
 
-  it("uses lab when host absent", () => {
+  it("prefers native when host absent (vite Continuity M1/M5)", () => {
     const lab = createLabContinuityPorts();
     const resolved = resolveDesktopUiContinuityPorts({
       isNativeRuntime: false,
@@ -98,6 +114,19 @@ describe("resolveDesktopUiContinuityPorts (Cut 8.3)", () => {
       labPorts: lab,
       nativePorts: fakeNative,
     });
+    expect(resolved.source).toBe("native");
+    expect(resolved.ports).toBe(fakeNative);
+  });
+
+  it("uses lab when stubs forced even if host absent", () => {
+    const lab = createLabContinuityPorts();
+    const resolved = resolveDesktopUiContinuityPorts({
+      isNativeRuntime: false,
+      forceLabStubs: true,
+      labPorts: lab,
+      nativePorts: fakeNative,
+    });
     expect(resolved.source).toBe("lab");
+    expect(resolved.ports).toBe(lab);
   });
 });

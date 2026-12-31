@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Button } from "@dweb/ui-kit/button";
+import { PRE_BETA8_VISUAL_PORT_STAMP } from "../pre-beta8-visual-port";
 import {
   continuityDualDeviceL2Met,
   continuityPassMarketingClaimable,
@@ -14,7 +15,7 @@ import {
 import type { ContinuityPorts } from "./ports";
 
 /**
- * R6a / R41 / R199 / FP1 — Continuity Pass readiness product face · Copy theater retired.
+ * R6a / R41 / R199 / FP1 / Wave 14 — Continuity Pass readiness · pb8v1 soak densify.
  * ≠ Continuity invent · ≠ Soft L3 invent · ≠ MainShell.
  */
 
@@ -52,10 +53,11 @@ export function ContinuityPassReadinessPanel(props: ContinuityPassReadinessPanel
 
   return (
     <aside
-      className="continuity-pass-readiness"
+      className={`continuity-pass-readiness continuity-pass-readiness--${PRE_BETA8_VISUAL_PORT_STAMP}`}
       data-testid="continuity-pass-readiness"
       data-lab-soak-panel="true"
-      data-obscur-visual="hfr1"
+      data-obscur-visual={`hfr1 ${PRE_BETA8_VISUAL_PORT_STAMP}`}
+      data-pb8v1={PRE_BETA8_VISUAL_PORT_STAMP}
       data-pass-claimable={readiness.passClaimable ? "true" : "false"}
       data-marketing-claimable={marketingClaimable ? "true" : "false"}
       data-dual-device-l2={continuityDualDeviceL2Met(dualDeviceArtifact) ? "met" : "owed"}

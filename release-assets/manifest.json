@@ -1,25 +1,25 @@
 {
   "schema": "obscur.release-assets.manifest@1.0.0",
-  "generatedAt": "2026-12-02T19:31:36.457Z",
-  "gitCommit": "52e9d0ec",
+  "generatedAt": "2026-12-31T11:58:53.000Z",
+  "gitCommit": "pending-cut-beta-14",
   "version": "2.0.0",
-  "releaseTag": "2.0.0-beta.13",
+  "releaseTag": "2.0.0-beta.14",
   "signingPolicy": "unsigned",
   "signingPolicyDoc": "docs/program/obscur-v2-phase3-signing-policy.md",
   "signingPolicySignedAt": "2026-07-04T10:10:00Z",
-  "sourceRun": "local pnpm desktop:package · named ask next cut with HFR · 2026-12-02",
-  "clientBuildStamp": "shell-local-v2.0.0-beta.13-hfr",
+  "sourceRun": "local pnpm desktop:package · named ask cut beta.14 · 2026-12-31",
+  "clientBuildStamp": "shell-local-v2.0.0-beta.14",
   "artifacts": [
     {
       "platform": "windows",
       "kind": "nsis-installer",
-      "buildCommand": "pnpm desktop:package (local · HFR cut)",
+      "buildCommand": "pnpm desktop:package (local · cut beta.14)",
       "path": "release-assets/windows/Obscur_2.0.0_x64-setup.exe",
       "fileName": "Obscur_2.0.0_x64-setup.exe",
-      "sizeBytes": 12843021,
-      "sha256": "5fa93d9aa9aba01225cd05034076d740c9aace046ba1d8606d22e1f4fcb3fd7f",
-      "builtAt": "2026-12-02T19:30:00Z",
-      "notes": "v2.0.0-beta.13 Windows NSIS · human-first-remaster HFR1–HFR5 face · unsigned"
+      "sizeBytes": 13725521,
+      "sha256": "214057fab60ed98e502c201bd103efe71d4ccc791d9f70e63b63f0f66e680abc",
+      "builtAt": "2026-12-31T11:58:53Z",
+      "notes": "v2.0.0-beta.14 Windows NSIS · gaClaimable · connect-sync · Support · unsigned"
     },
     {
       "platform": "macos",

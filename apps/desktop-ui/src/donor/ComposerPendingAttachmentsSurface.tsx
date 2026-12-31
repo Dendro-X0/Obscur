@@ -1,9 +1,11 @@
 /**
- * U9 — presentational pending-attachments strip.
- * Props only · ≠ Soft L3 invent · ≠ media upload Pass · ≠ Tor Verified.
+ * U9 / CPT1 / PB8V1 — presentational pending-attachments strip (beta.7 densify).
+ * Props only · ≠ Soft L3 invent · ≠ media upload Pass · ≠ Search rewrite.
  */
 
 import { Button } from "@dweb/ui-kit/button";
+import { cn } from "@dweb/ui-kit/cn";
+import { PRE_BETA8_VISUAL_PORT_STAMP } from "../pre-beta8-visual-port";
 import { ComposerPendingAttachmentTileSurface } from "./ComposerPendingAttachmentTileSurface";
 
 export type ComposerPendingAttachmentItem = Readonly<{
@@ -20,6 +22,11 @@ export type ComposerPendingAttachmentsSurfaceProps = Readonly<{
   onFlush?: () => void | Promise<void>;
   disabled?: boolean;
   busy?: boolean;
+  /** GA1b — product labels (caller owns i18n). */
+  addMoreLabel?: string;
+  flushBusyLabel?: string;
+  flushOneLabel?: string;
+  flushManyLabel?: string;
 }>;
 
 export function ComposerPendingAttachmentsSurface(
@@ -30,15 +37,39 @@ export function ComposerPendingAttachmentsSurface(
   }
   const disabled = props.disabled === true || props.busy === true;
   const count = props.items.length;
+  const addMoreLabel = props.addMoreLabel?.trim() || "Add more";
+  const flushBusyLabel = props.flushBusyLabel?.trim() || "Attaching…";
+  const flushOneLabel = props.flushOneLabel?.trim() || "Attach 1 file to Files";
+  const flushManyLabel = (props.flushManyLabel?.trim() || "Attach {n} files to Files")
+    .replaceAll("{n}", String(count));
 
   return (
     <div
-      className="pt-composer-pending-strip composer-pending-attachments-surface mb-2"
+      className={cn(
+        "pt-composer-pending-strip composer-pending-attachments-surface composer-pending-attachments-surface--pb8v1",
+        "rounded-2xl border border-border/50 bg-card/60 p-2.5 backdrop-blur-md",
+      )}
       data-testid="composer-pending-attachments-strip"
       data-u9-donor="true"
+      data-obscur-visual={`cpt1 ${PRE_BETA8_VISUAL_PORT_STAMP}`}
+      data-pb8v1={PRE_BETA8_VISUAL_PORT_STAMP}
       data-count={String(count)}
+      data-busy={props.busy === true ? "true" : "false"}
     >
-      <div className="flex gap-3 overflow-x-auto pb-1">
+      <p
+        className="pt-composer-pending-honesty muted mb-2 text-[10px] font-bold uppercase tracking-widest"
+        data-testid="composer-pending-honesty"
+      >
+        Staged on this device
+      </p>
+      <span
+        className="sr-only"
+        data-lab-soak-panel="true"
+        data-testid="composer-pending-honesty-lab"
+      >
+        Staged on this device · media upload Pass not claimed · Soft L3 invent not claimed
+      </span>
+      <div className="pt-composer-pending-row flex flex-wrap items-start gap-2">
         {props.items.map((item) => (
           <ComposerPendingAttachmentTileSurface
             key={item.id}
@@ -48,27 +79,34 @@ export function ComposerPendingAttachmentsSurface(
             previewUrl={item.previewUrl}
             onRemove={props.onRemove}
             disabled={disabled}
+            progressPercent={props.busy === true ? -1 : null}
           />
         ))}
         {props.onAttachMore ? (
           <button
             type="button"
-            className="pt-composer-pending-add-more flex aspect-square w-28 shrink-0 flex-col items-center justify-center rounded-xl border border-dashed border-black/15 text-[10px] font-semibold uppercase tracking-wide text-zinc-500 hover:border-zinc-400 hover:text-zinc-700 dark:border-white/15 dark:text-zinc-400 dark:hover:border-white/30 dark:hover:text-zinc-200"
+            className={cn(
+              "pt-composer-pending-add-more",
+              "flex h-20 w-20 shrink-0 items-center justify-center rounded-2xl border border-dashed border-border/70",
+              "bg-muted/30 text-[10px] font-bold uppercase tracking-wide text-muted-foreground",
+              "hover:border-foreground/30 hover:bg-muted/50 disabled:opacity-50",
+            )}
             data-testid="composer-pending-attach-more"
             disabled={disabled}
             onClick={() => {
               props.onAttachMore?.();
             }}
           >
-            Add more
+            {addMoreLabel}
           </button>
         ) : null}
       </div>
       {props.onFlush ? (
-        <div className="mt-2 flex flex-wrap items-center gap-2">
+        <div className="pt-composer-pending-flush mt-2">
           <Button
             type="button"
             size="sm"
+            className="rounded-full"
             disabled={disabled}
             data-testid="composer-pending-flush"
             onClick={() => {
@@ -76,10 +114,10 @@ export function ComposerPendingAttachmentsSurface(
             }}
           >
             {props.busy
-              ? "Attaching…"
+              ? flushBusyLabel
               : count === 1
-                ? "Attach 1 file to quarantine"
-                : `Attach ${count} files to quarantine`}
+                ? flushOneLabel
+                : flushManyLabel}
           </Button>
         </div>
       ) : null}

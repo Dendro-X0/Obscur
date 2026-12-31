@@ -54,6 +54,10 @@ describe("Remaster R2 E2E path", () => {
 
     writeViteSettingsResidue("default", {
       displayName: "Remaster User",
+      username: "",
+      avatarUrl: "",
+      description: "",
+      friendCode: "",
       relayList: [{ url: "wss://relay.example", enabled: true }],
       privacySettings: { hideReadReceipts: true },
       uiSettings: { compact: true },
@@ -90,7 +94,15 @@ describe("Remaster R2 E2E path", () => {
     expect(readViteSettingsResidue("default").displayName).toBe("Remaster User");
     expect(readViteSettingsResidue("default").relayList[0]?.url).toBe("wss://relay.example");
 
-    const home = createLabPrivateTrustHomePorts({ preferPrivateDc: true });
+    const home = createLabPrivateTrustHomePorts({
+      preferPrivateDc: true,
+      initialConversations: [{
+        id: "lab-peer-1",
+        peerLabel: "Lab peer",
+        preview: "seed",
+        updatedAtUnixMs: 1,
+      }],
+    });
     expect(home.resolveProtocolId()).toBe("private_dc");
     const conversationId = (await home.listConversations())[0]!.id;
     const sent = await home.sendDm({

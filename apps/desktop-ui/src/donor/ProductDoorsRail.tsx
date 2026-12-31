@@ -1,19 +1,21 @@
 /**
- * U7 — presentational product-doors rail buttons (shell/stack donor).
- * Props only · door panels stay parent-owned · ≠ Soft L3 invent · ≠ Continuity invent.
- * Parent owns the tablist wrapper / copy theater.
+ * U7 / HFR9 / PB8V1 — presentational product-doors rail (beta.7 app-shell icon rail).
+ * Props only · door panels stay parent-owned · Search door kept as-is · ≠ Soft L3 invent.
  */
 
 import { Fragment } from "react";
 import { Button } from "@dweb/ui-kit/button";
+import { useRemasterI18n } from "../i18n";
+import { PRE_BETA8_VISUAL_PORT_STAMP } from "../pre-beta8-visual-port";
+import { ShellNavIcon } from "./ShellNavIcon";
 
 export type ProductDoorsRailDoorId =
   | "settings"
   | "home"
-  | "trust"
+  | "network"
+  | "search"
   | "continuity"
-  | "files"
-  | "groups";
+  | "files";
 
 export type ProductDoorsRailDoor = Readonly<{
   id: ProductDoorsRailDoorId;
@@ -29,11 +31,17 @@ export type ProductDoorsRailProps = Readonly<{
 }>;
 
 export function ProductDoorsRail(props: ProductDoorsRailProps) {
+  const { t } = useRemasterI18n();
   const variant = props.variant ?? "shell";
   return (
     <Fragment>
-      <span className="sr-only" data-u7-donor="true" data-testid="product-doors-rail-donor">
-        Product doors rail
+      <span
+        className="sr-only"
+        data-u7-donor="true"
+        data-pb8v1={PRE_BETA8_VISUAL_PORT_STAMP}
+        data-testid="product-doors-rail-donor"
+      >
+        {t("doors.rail.sr")}
       </span>
       {props.doors.map((door) => (
         <Button
@@ -43,15 +51,27 @@ export function ProductDoorsRail(props: ProductDoorsRailProps) {
           role="tab"
           aria-selected={props.activeDoor === door.id}
           aria-controls={`product-door-panel-${door.id}`}
+          aria-label={door.label}
+          title={door.label}
           data-testid={`product-door-tab-${door.id}`}
           data-u7-donor="true"
-          data-obscur-visual="v6"
-          variant={props.activeDoor === door.id ? "primary" : "outline"}
-          size="sm"
-          className={variant === "shell" ? "product-doors-rail-btn" : undefined}
+          data-pb8v1={PRE_BETA8_VISUAL_PORT_STAMP}
+          data-obscur-visual={variant === "shell" ? `hfr9 ${PRE_BETA8_VISUAL_PORT_STAMP}` : "v6"}
+          variant={props.activeDoor === door.id ? "primary" : "ghost"}
+          size={variant === "shell" ? "icon" : "sm"}
+          className={variant === "shell"
+            ? "product-doors-rail-btn shell-nav-rail-btn shell-nav-rail-btn--pb8v1"
+            : undefined}
           onClick={() => props.onSelect(door.id)}
         >
-          {variant === "shell" ? door.short : door.label}
+          {variant === "shell" ? (
+            <>
+              <ShellNavIcon id={door.id} />
+              <span className="sr-only">{door.short}</span>
+            </>
+          ) : (
+            door.label
+          )}
         </Button>
       ))}
     </Fragment>

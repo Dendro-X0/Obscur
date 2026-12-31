@@ -1,6 +1,9 @@
 import { useState, type FormEvent } from "react";
 import { Button } from "@dweb/ui-kit/button";
 import { Input } from "@dweb/ui-kit/input";
+import { useRemasterI18n } from "../i18n";
+import { PRE_BETA8_VISUAL_PORT_STAMP } from "../pre-beta8-visual-port";
+import { STRANGER_FIRST_IMPRESSION_WAVE14_STAMP } from "../stranger-first-impression-wave14-product-i18n";
 import { copyMessagePlaintext } from "./copy-message-plaintext";
 import {
   clearVitePrivateDcSession,
@@ -21,6 +24,7 @@ export type PrivateHomeSessionDoorProps = Readonly<{
 }>;
 
 export function PrivateHomeSessionDoor(props: PrivateHomeSessionDoorProps) {
+  const { t } = useRemasterI18n();
   const existing = readVitePrivateDcSession(props.profileId);
   const [baseUrl, setBaseUrl] = useState(existing?.baseUrl ?? "");
   const [bearerToken, setBearerToken] = useState(existing?.bearerToken ?? "");
@@ -32,8 +36,8 @@ export function PrivateHomeSessionDoor(props: PrivateHomeSessionDoorProps) {
     setBearerToken(next?.bearerToken ?? "");
     setStatus(
       next?.baseUrl
-        ? `Reloaded home residue · ${next.baseUrl} · ≠ Continuity Pass · ≠ P4i live`
-        : "No home session residue · ≠ Continuity Pass · ≠ P4i live",
+        ? t("home.status.reloaded").replace("{url}", next.baseUrl)
+        : t("home.status.none"),
     );
   };
 
@@ -46,9 +50,9 @@ export function PrivateHomeSessionDoor(props: PrivateHomeSessionDoorProps) {
       });
       setBaseUrl(saved.baseUrl);
       setBearerToken(saved.bearerToken ?? "");
-      setStatus(`Home saved · ${saved.baseUrl}`);
+      setStatus(t("home.status.saved").replace("{url}", saved.baseUrl));
     } catch (error) {
-      setStatus(error instanceof Error ? error.message : "Save failed");
+      setStatus(error instanceof Error ? error.message : t("home.status.saveFailed"));
     }
   };
 
@@ -56,27 +60,39 @@ export function PrivateHomeSessionDoor(props: PrivateHomeSessionDoorProps) {
     clearVitePrivateDcSession(props.profileId);
     setBaseUrl("");
     setBearerToken("");
-    setStatus("Home session cleared");
+    setStatus(t("home.status.cleared"));
   };
 
   return (
     <section
-      className="home-session-door product-door-surface"
+      className={`home-session-door home-session-door--sfi14 home-session-door--pb8v1${props.embedded ? "" : " product-door-surface"} settings-section-card`}
       data-testid="private-home-session-door"
-      data-obscur-visual="rf2"
+      data-obscur-visual={`hfr31 ${PRE_BETA8_VISUAL_PORT_STAMP}`}
+      data-pb8v1={PRE_BETA8_VISUAL_PORT_STAMP}
+      data-sfi14={STRANGER_FIRST_IMPRESSION_WAVE14_STAMP}
+      data-embedded={props.embedded === true ? "true" : "false"}
     >
       {props.embedded ? null : (
-        <header>
-          <h2 data-testid="private-home-title">Private home</h2>
+        <header className="home-session-header">
+          <h2 data-testid="private-home-title">{t("home.title")}</h2>
           <p className="lede" data-testid="private-home-lede">
-            Configure your private home for sealed send and Continuity publish — transport
-            only · ≠ Continuity Pass.
+            {t("home.lede")}
           </p>
         </header>
       )}
+      <p className="home-session-purpose" data-testid="private-home-purpose">
+        {t("home.purpose")}
+      </p>
+      <p
+        className="muted"
+        data-testid="private-home-invent-honesty"
+        data-lab-soak-panel="true"
+      >
+        {t("home.honestyLab")}
+      </p>
       <form className="auth-form flex flex-col gap-3" onSubmit={onSave}>
         <label className="auth-label" data-testid="home-session-base-url-label">
-          Base URL
+          {t("home.baseUrl")}
           <Input
             type="url"
             data-testid="home-session-base-url"
@@ -90,7 +106,7 @@ export function PrivateHomeSessionDoor(props: PrivateHomeSessionDoorProps) {
           </span>
         </label>
         <label className="auth-label" data-testid="home-session-bearer-label">
-          Bearer token (optional)
+          {t("home.bearer")}
           <Input
             type="password"
             data-testid="home-session-bearer"
@@ -99,10 +115,7 @@ export function PrivateHomeSessionDoor(props: PrivateHomeSessionDoorProps) {
             autoComplete="off"
           />
         </label>
-        <div className="continuity-actions flex flex-wrap gap-2">
-          <Button type="submit" size="sm" data-testid="home-session-save">
-            Save home session
-          </Button>
+        <div className="settings-action-dock settings-action-dock--inline">
           <Button
             type="button"
             size="sm"
@@ -112,11 +125,11 @@ export function PrivateHomeSessionDoor(props: PrivateHomeSessionDoorProps) {
             onClick={() => {
               void (async () => {
                 const ok = await copyMessagePlaintext(baseUrl);
-                setStatus(ok ? "Copied home base URL" : "Copy unavailable");
+                setStatus(ok ? t("home.status.copyOk") : t("home.status.copyFail"));
               })();
             }}
           >
-            Copy base URL
+            {t("home.copyUrl")}
           </Button>
           <Button
             type="button"
@@ -125,7 +138,7 @@ export function PrivateHomeSessionDoor(props: PrivateHomeSessionDoorProps) {
             data-testid="home-session-reload"
             onClick={reloadFromResidue}
           >
-            Reload from residue
+            {t("home.reload")}
           </Button>
           <Button
             type="button"
@@ -134,7 +147,10 @@ export function PrivateHomeSessionDoor(props: PrivateHomeSessionDoorProps) {
             data-testid="home-session-clear"
             onClick={onClear}
           >
-            Clear
+            {t("home.clear")}
+          </Button>
+          <Button type="submit" size="sm" data-testid="home-session-save">
+            {t("home.save")}
           </Button>
         </div>
       </form>

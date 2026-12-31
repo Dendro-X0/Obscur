@@ -4,6 +4,9 @@
  * Product faces import product-shell or specific modules — ≠ Soft L3 invent.
  */
 
+export { TriageInboxView } from "./TriageInboxView";
+export type { TriageInboxViewProps, TriageInboxVariant } from "./TriageInboxView";
+
 export {
   buildThreadChromeItems,
   ComposerView,
@@ -33,3 +36,4 @@ export {
 
 export { scrollGroupThreadMessageIntoView } from "./scroll-message-into-view";
 export { ConversationListSectionHeaderView } from "./ConversationListSectionHeaderView";
+

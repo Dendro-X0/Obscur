@@ -21,6 +21,8 @@ import type { FriendCodeUniqueness } from "./friend-code-uniqueness";
 import { LOCAL_AVATAR_ACCEPT } from "./local-avatar-file";
 import { ProfileCompletenessStrip } from "./ProfileCompletenessStrip";
 import { PRE_BETA8_VISUAL_PORT_STAMP } from "../pre-beta8-visual-port";
+import { SETTINGS_IDENTITY_DENSIFY_SID1_STAMP } from "./settings-identity-densify-sid1";
+import { SETTINGS_IDENTITY_MICRO_SIM1_STAMP } from "./settings-identity-micro-sim1";
 import { SETTINGS_IDENTITY_POLISH_WAVE1_STAMP } from "./settings-identity-polish-wave1";
 import { SETTINGS_IDENTITY_REFINE_SIR1_STAMP } from "./settings-identity-refine-sir1";
 import { SETTINGS_PROFILE_DONOR_EXTRACT_SPDE1_STAMP } from "./settings-profile-donor-extract-spde1";
@@ -105,11 +107,12 @@ export function SettingsIdentityCard(props: SettingsIdentityCardProps) {
       ? props.username.trim()
       : "Unnamed profile";
 
+  /* SID1 — chip order follows the form (donor density · not completion-time shuffle). */
   const completenessItems = [
     { id: "avatar", label: "Avatar", complete: hasAvatar },
+    { id: "display-name", label: "Display name", complete: hasName },
     { id: "username", label: "Username", complete: hasUsername },
     { id: "description", label: "Description", complete: hasDescription },
-    { id: "display-name", label: "Display name", complete: hasName },
     { id: "friend-code", label: "Friend code", complete: hasFriendCode && !friendCodeDuplicate },
     { id: "profiles", label: "Profiles", complete: hasProfiles },
   ] as const;
@@ -142,13 +145,15 @@ export function SettingsIdentityCard(props: SettingsIdentityCardProps) {
     <SettingsSectionCard
       testId="settings-identity-card"
       surface="flush"
-      className={`settings-identity-card settings-identity-card--${HUMAN_FIRST_HFR30_STAMP} settings-identity-card--${SETTINGS_IDENTITY_REFINE_SIR1_STAMP} settings-identity-card--${SETTINGS_PROFILE_DONOR_EXTRACT_SPDE1_STAMP} settings-identity-card--${SETTINGS_IDENTITY_POLISH_WAVE1_STAMP} settings-identity-card--${PRE_BETA8_VISUAL_PORT_STAMP}`}
+      className={`settings-identity-card settings-identity-card--${HUMAN_FIRST_HFR30_STAMP} settings-identity-card--${SETTINGS_IDENTITY_REFINE_SIR1_STAMP} settings-identity-card--${SETTINGS_PROFILE_DONOR_EXTRACT_SPDE1_STAMP} settings-identity-card--${SETTINGS_IDENTITY_POLISH_WAVE1_STAMP} settings-identity-card--${SETTINGS_IDENTITY_DENSIFY_SID1_STAMP} settings-identity-card--${SETTINGS_IDENTITY_MICRO_SIM1_STAMP} settings-identity-card--${PRE_BETA8_VISUAL_PORT_STAMP}`}
     >
       <div
-        className="settings-identity-sip1-root"
+        className={`settings-identity-sip1-root settings-identity-sip1-root--${SETTINGS_IDENTITY_DENSIFY_SID1_STAMP} settings-identity-sip1-root--${SETTINGS_IDENTITY_MICRO_SIM1_STAMP}`}
         data-testid="settings-identity-sip1"
         data-sip1={SETTINGS_IDENTITY_POLISH_WAVE1_STAMP}
-        data-obscur-visual={`${SETTINGS_IDENTITY_POLISH_WAVE1_STAMP} ${PRE_BETA8_VISUAL_PORT_STAMP}`}
+        data-sid1={SETTINGS_IDENTITY_DENSIFY_SID1_STAMP}
+        data-sim1={SETTINGS_IDENTITY_MICRO_SIM1_STAMP}
+        data-obscur-visual={`${SETTINGS_IDENTITY_POLISH_WAVE1_STAMP} ${SETTINGS_IDENTITY_DENSIFY_SID1_STAMP} ${SETTINGS_IDENTITY_MICRO_SIM1_STAMP} ${PRE_BETA8_VISUAL_PORT_STAMP}`}
         data-pb8v1={PRE_BETA8_VISUAL_PORT_STAMP}
       >
       <ProfileCompletenessStrip items={completenessItems} />
@@ -193,12 +198,6 @@ export function SettingsIdentityCard(props: SettingsIdentityCardProps) {
               @{props.username.trim()}
             </p>
           ) : null}
-          <span
-            className="profiles-manage-active-pill settings-window-mark settings-window-mark--quiet"
-            data-testid="settings-identity-current-chip"
-          >
-            This window
-          </span>
         </div>
         <div className="settings-identity-avatar-actions" data-testid="settings-avatar-label">
           <Button
@@ -223,6 +222,13 @@ export function SettingsIdentityCard(props: SettingsIdentityCardProps) {
         </div>
         <p className="sr-only" data-testid="settings-avatar-helper">
           Picture from this device.
+        </p>
+        {/* SIM1 — one muted local line on face · NIP-96 invent stays lab soak */}
+        <p
+          className="settings-identity-helper settings-identity-helper--compact"
+          data-testid="settings-avatar-local-lede"
+        >
+          Stored on this device only.
         </p>
         <p className="sr-only" data-lab-soak-panel="true">
           Stored locally · not uploaded to relays from here · NIP-96 upload Pass not claimed.
@@ -418,12 +424,13 @@ export function SettingsIdentityCard(props: SettingsIdentityCardProps) {
         </SettingsActionDock>
       </form>
 
-      {/* Donor Profile keeps backup off the hero — quiet row under Save */}
+      {/* SIM1 — secondary toolbar under Save · ≠ competing primary CTA */}
       <div
-        className="settings-identity-storage settings-identity-storage--sip1 settings-identity-storage--footer"
+        className={`settings-identity-storage settings-identity-storage--sip1 settings-identity-storage--footer settings-identity-storage--${SETTINGS_IDENTITY_MICRO_SIM1_STAMP}`}
         data-testid="settings-identity-storage"
+        data-sim1={SETTINGS_IDENTITY_MICRO_SIM1_STAMP}
       >
-        <p className="settings-identity-storage-title">Backup on this device</p>
+        <p className="settings-identity-storage-title">Local backup</p>
         <p
           className="sr-only"
           data-testid="settings-identity-storage-honesty"
@@ -436,7 +443,7 @@ export function SettingsIdentityCard(props: SettingsIdentityCardProps) {
           <Button
             type="button"
             size="sm"
-            variant="outline"
+            variant="ghost"
             data-testid="settings-identity-export"
             disabled={!props.onExportLocalFace}
             onClick={() => props.onExportLocalFace?.()}

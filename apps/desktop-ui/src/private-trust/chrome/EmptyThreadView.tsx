@@ -1,10 +1,12 @@
-import { Button } from "@dweb/ui-kit/button";
-import { EmptyThreadSurface } from "../../donor";
-
 /**
- * OB3 / PT2 / R8 / R15 / U81 / U4 / V3 / HFR2 — empty thread / empty list chrome (presentational).
- * HFR2: human empty copy · DM ≠ contact honesty retained · cue-mine retired.
+ * U4 / HFR8 / GA1a — empty / thread-empty product face.
+ * ≠ MainShell dump · ≠ invent Pass · Continuity demoted on demoFace.
  */
+
+import { Button } from "@dweb/ui-kit/button";
+import { EmptyThreadSurface } from "../../donor/EmptyThreadSurface";
+import { GA1A_STAMP } from "../../ga1a-empty-thread-product";
+import { useRemasterI18n } from "../../i18n";
 
 export type EmptyThreadVariant =
   | "no-conversations"
@@ -20,61 +22,62 @@ export type EmptyThreadViewProps = Readonly<{
   onSelectFirst?: () => void;
   onClearFilter?: () => void;
   onFocusComposer?: () => void;
-  /** PD4 — open Files door from empty thread. */
+  /** PD4 / GA1a — open Files door from empty surfaces. */
   onOpenFiles?: () => void;
+  /** HFR8 — stranger face: demote Continuity co-equal CTA. */
+  demoFace?: boolean;
 }>;
 
-const COPY: Record<EmptyThreadVariant, Readonly<{ title: string; description: string }>> = {
-  "no-conversations": {
-    title: "No conversations yet",
-    description:
-      "Add someone in Trust first. Messages never invent contacts. Restoring another device lives under Continuity.",
-  },
-  "no-selection": {
-    title: "Select a conversation",
-    description: "Choose a chat from the list — or press ↑ / ↓ when the list is focused.",
-  },
-  "empty-thread": {
-    title: "No messages yet",
-    description: "Say hello below. Delivery status appears after the message is accepted.",
-  },
-  "filter-empty": {
-    title: "No matches",
-    description: "Nothing matches this filter. Clear it to see everyone again.",
-  },
-};
-
 export function EmptyThreadView(props: EmptyThreadViewProps) {
-  const copy = COPY[props.variant];
+  const { t } = useRemasterI18n();
   const density = props.density ?? "default";
   const compact = density === "compact";
+  const title = t(`messenger.empty.${props.variant}.title`);
+  const description = t(`messenger.empty.${props.variant}.description`);
 
   return (
     <EmptyThreadSurface
-      title={copy.title}
-      description={copy.description}
+      title={title}
+      description={description}
       variantTestId={`empty-thread-${props.variant}`}
       compact={compact}
+      className="empty-thread-surface--ga1a"
       actions={(
-        <>
+        <div
+          className="empty-thread-actions-ga1a"
+          data-obscur-visual={GA1A_STAMP}
+          data-testid="empty-thread-actions-ga1a"
+        >
           {props.variant === "no-conversations" && props.onOpenTrust ? (
             <Button type="button" data-testid="empty-open-trust" onClick={props.onOpenTrust}>
-              Open Trust
+              {t("messenger.empty.cta.openTrust")}
             </Button>
           ) : null}
-          {props.variant === "no-conversations" && props.onOpenContinuity ? (
+          {props.variant === "no-conversations" && props.onOpenFiles ? (
+            <Button
+              type="button"
+              variant="outline"
+              data-testid="empty-open-files"
+              onClick={props.onOpenFiles}
+            >
+              {t("messenger.empty.cta.openFiles")}
+            </Button>
+          ) : null}
+          {props.variant === "no-conversations"
+            && props.onOpenContinuity
+            && props.demoFace !== true ? (
             <Button
               type="button"
               variant="outline"
               data-testid="empty-open-continuity"
               onClick={props.onOpenContinuity}
             >
-              Open Continuity
+              {t("messenger.empty.cta.openContinuity")}
             </Button>
           ) : null}
           {props.variant === "no-selection" && props.onSelectFirst ? (
             <Button type="button" data-testid="empty-select-first" onClick={props.onSelectFirst}>
-              Select first chat
+              {t("messenger.empty.cta.selectFirst")}
             </Button>
           ) : null}
           {props.variant === "filter-empty" && props.onClearFilter ? (
@@ -84,30 +87,30 @@ export function EmptyThreadView(props: EmptyThreadViewProps) {
               data-testid="empty-clear-filter"
               onClick={props.onClearFilter}
             >
-              Clear filter
+              {t("messenger.empty.cta.clearFilter")}
             </Button>
           ) : null}
           {props.variant === "empty-thread" && props.onFocusComposer ? (
             <Button
               type="button"
-              variant="outline"
               data-testid="empty-focus-composer"
               onClick={props.onFocusComposer}
             >
-              Write a message
+              {t("messenger.empty.cta.writeMessage")}
             </Button>
           ) : null}
+          {/* P1 densify — empty-thread primary is Write; Files CTA optional via parent */}
           {props.variant === "empty-thread" && props.onOpenFiles ? (
             <Button
               type="button"
-              variant="outline"
+              variant="ghost"
               data-testid="empty-open-files"
               onClick={props.onOpenFiles}
             >
-              Open Files
+              {t("messenger.empty.cta.openFiles")}
             </Button>
           ) : null}
-        </>
+        </div>
       )}
     />
   );

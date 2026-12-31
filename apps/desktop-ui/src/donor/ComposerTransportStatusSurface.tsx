@@ -1,9 +1,10 @@
 /**
- * C1 — presentational composer transport / relay status.
- * Props only · ≠ Soft L3 invent · ≠ live mesh Pass · ≠ Tor Verified.
+ * C1 / PB8V1 — presentational composer transport / relay status.
+ * Props only · ≠ Soft L3 invent · ≠ live mesh Pass · ≠ Search rewrite.
  */
 
 import { cn } from "@dweb/ui-kit/cn";
+import { PRE_BETA8_VISUAL_PORT_STAMP } from "../pre-beta8-visual-port";
 import type { ComposerTransportStatusTone } from "../private-trust/chrome/format-composer-relay-status-label";
 
 export type ComposerTransportStatusSurfaceProps = Readonly<{
@@ -24,9 +25,13 @@ export function ComposerTransportStatusSurface(
 
   return (
     <span
-      className="pt-composer-transport-status composer-transport-status-surface inline-flex items-center gap-1.5 text-[10px] font-medium uppercase tracking-wide text-zinc-500 dark:text-zinc-400"
+      className={cn(
+        "pt-composer-transport-status composer-transport-status-surface composer-transport-status-surface--pb8v1",
+        "inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-widest text-zinc-500 dark:text-zinc-400",
+      )}
       data-testid="composer-transport-status"
       data-c1-donor="true"
+      data-pb8v1={PRE_BETA8_VISUAL_PORT_STAMP}
       data-tone={tone}
       title={detail}
     >

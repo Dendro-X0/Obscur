@@ -1,62 +1,70 @@
-import { useState, type ReactNode } from "react";
+import { useMemo, useState, type ReactNode } from "react";
 import { cn } from "@dweb/ui-kit/cn";
 import { ProductDoorsRail } from "../donor";
+import { useRemasterI18n } from "../i18n";
+import { PRE_BETA8_VISUAL_PORT_STAMP } from "../pre-beta8-visual-port";
 
 /**
- * OB4 / PT1 / R1 / R2 / R13 / V5 / V6 — product doors: Trust · Groups · Files · Private home · Settings · Continuity.
- * R1 shell/rail mode: destinations beside chats · not a lab collage under the thread.
- * V5: door panel enter motion · cue-mine chrome retired.
- * V6: leftover-door polish · tab/panel a11y wiring.
- * Methods available ≠ Continuity Pass · Soft L3 paused · Trust = CRM not Nostr · Groups = honesty.
+ * OB4 / PT1 / R1 / R2 / R13 / V5 / V6 / NVD1 / PFW1 — product doors rail.
+ * Network · Discovery · Files · Settings.
+ * Private home + Continuity host in Settings (rail doors retired).
  */
 
 export type ProductDoorId =
   | "settings"
-  | "home"
-  | "trust"
-  | "continuity"
+  | "network"
+  | "search"
   | "files"
-  | "groups";
+  /** @deprecated Open Settings → Private home instead. */
+  | "home"
+  /** @deprecated Open Settings → Continuity instead. */
+  | "continuity";
 
 export type ProductDoorsProps = Readonly<{
   settings: ReactNode;
-  home: ReactNode;
-  trust: ReactNode;
-  continuity: ReactNode | null;
-  /** R2 — Files / quarantine repository. */
+  network: ReactNode;
+  /** PFW1 — Discovery / global search. */
+  search?: ReactNode | null;
   files?: ReactNode | null;
-  /** R13 — Groups honesty (≠ Soft L3 Fixed · ≠ PWA dump). */
-  groups?: ReactNode | null;
-  /** Controlled door (e.g. empty-state CTA → Trust). `null` = chats mode · no door selected. */
+  /** @deprecated Ignored — Continuity lives in Settings. */
+  home?: ReactNode;
+  /** @deprecated Ignored — Continuity lives in Settings. */
+  continuity?: ReactNode | null;
   activeDoor?: ProductDoorId | null;
   onActiveDoorChange?: (door: ProductDoorId) => void;
-  /**
-   * R1 — `shell` = rail + panel (no “Product doors” lab header).
-   * Default `stack` keeps legacy collage for contracts that still expect header copy.
-   */
   variant?: "stack" | "shell";
-  /** When false, only render the active panel (rail owned by parent). */
   showTabs?: boolean;
-  /** When false, omit panel (parent shows chats instead). */
   showPanel?: boolean;
 }>;
 
-const DOORS: ReadonlyArray<Readonly<{ id: ProductDoorId; label: string; short: string }>> = [
-  { id: "trust", label: "Trust", short: "Trust" },
-  { id: "groups", label: "Groups", short: "Groups" },
-  { id: "files", label: "Files", short: "Files" },
-  { id: "home", label: "Private home", short: "Home" },
-  { id: "settings", label: "Settings", short: "Settings" },
-  { id: "continuity", label: "Continuity", short: "Continuity" },
+const DOOR_IDS: ReadonlyArray<Exclude<ProductDoorId, "home" | "continuity">> = [
+  "network",
+  "search",
+  "files",
+  "settings",
 ];
 
 export function ProductDoors(props: ProductDoorsProps) {
+  const { t } = useRemasterI18n();
   const [uncontrolled, setUncontrolled] = useState<ProductDoorId>("settings");
   const controlled = props.activeDoor !== undefined;
-  const active = controlled ? props.activeDoor : uncontrolled;
+  const rawActive = controlled ? props.activeDoor : uncontrolled;
+  /** Former Home/Continuity doors remapped into Settings panel. */
+  const active: ProductDoorId | null =
+    rawActive === "home" || rawActive === "continuity" ? "settings" : (rawActive ?? null);
   const variant = props.variant ?? "stack";
   const showTabs = props.showTabs !== false;
   const showPanel = props.showPanel !== false && active !== null;
+
+  const doors = useMemo(
+    () => DOOR_IDS.map((id) => {
+      if (id === "search") {
+        return { id, label: t("doors.search"), short: t("doors.search") };
+      }
+      return { id, label: t(`doors.${id}`), short: t(`doors.${id}`) };
+    }),
+    [t],
+  );
 
   const setActive = (door: ProductDoorId) => {
     if (!controlled) {
@@ -65,15 +73,15 @@ export function ProductDoors(props: ProductDoorsProps) {
     props.onActiveDoorChange?.(door);
   };
 
-  const available = DOORS.filter((door) => {
-    if (door.id === "continuity") {
-      return props.continuity !== null;
-    }
+  const available = doors.filter((door) => {
     if (door.id === "files") {
       return props.files != null;
     }
-    if (door.id === "groups") {
-      return props.groups != null;
+    if (door.id === "network") {
+      return props.network != null;
+    }
+    if (door.id === "search") {
+      return props.search != null;
     }
     return true;
   });
@@ -84,11 +92,11 @@ export function ProductDoors(props: ProductDoorsProps) {
         variant === "shell" ? "product-doors-rail" : "product-doors-tabs",
       )}
       role="tablist"
-      aria-label="Product doors"
+      aria-label={t("doors.rail.aria")}
       data-testid="product-doors-tablist"
     >
       <span className="sr-only" data-testid="product-doors-tablist-aria-label">
-        Product doors
+        {t("doors.rail.aria")}
       </span>
       <ProductDoorsRail
         doors={available}
@@ -108,16 +116,19 @@ export function ProductDoors(props: ProductDoorsProps) {
       id={panelId}
       role="tabpanel"
       aria-labelledby={tabId}
-      className={cn("product-doors-panel", "obscur-door-enter")}
+      className={cn(
+        "product-doors-panel",
+        `product-doors-panel--${PRE_BETA8_VISUAL_PORT_STAMP}`,
+        "obscur-door-enter",
+      )}
       data-testid={`product-door-panel-${active}`}
-      data-obscur-visual="v6"
+      data-pb8v1={PRE_BETA8_VISUAL_PORT_STAMP}
+      data-obscur-visual={`v6 ${PRE_BETA8_VISUAL_PORT_STAMP}`}
     >
       {active === "settings" ? props.settings : null}
-      {active === "home" ? props.home : null}
-      {active === "trust" ? props.trust : null}
-      {active === "groups" ? props.groups : null}
+      {active === "network" ? props.network : null}
+      {active === "search" ? props.search : null}
       {active === "files" ? props.files : null}
-      {active === "continuity" ? props.continuity : null}
     </div>
   ) : null;
 
@@ -125,17 +136,20 @@ export function ProductDoors(props: ProductDoorsProps) {
     <section
       className={cn(
         "product-doors",
+        `product-doors--${PRE_BETA8_VISUAL_PORT_STAMP}`,
         variant === "shell" && "product-doors-shell",
       )}
       data-testid="product-doors"
-      data-obscur-visual="v6"
+      data-pb8v1={PRE_BETA8_VISUAL_PORT_STAMP}
+      data-obscur-visual={`v6 ${PRE_BETA8_VISUAL_PORT_STAMP}`}
       data-variant={variant}
+      data-settings-hosts="home-continuity"
     >
       {variant === "stack" ? (
         <header className="product-doors-header">
-          <h2 data-testid="product-doors-title">Product doors</h2>
+          <h2 data-testid="product-doors-title">{t("doors.stack.title")}</h2>
           <p className="lede" data-testid="product-doors-lede">
-            Trust, Groups, Files, Home, Settings, and Continuity — everyday doors for this device.
+            {t("doors.stack.lede")}
           </p>
         </header>
       ) : null}

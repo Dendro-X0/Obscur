@@ -21,4 +21,9 @@ export type SessionStorePorts = Readonly<{
   init: (nsec: string) => Promise<SessionStoreInitResult>;
   clear: () => Promise<void>;
   forceRestore: (expectedPubkeyHex?: string) => Promise<SessionStoreStatus>;
+  /**
+   * Remaster unlock — bind K40 kernel lease after passphrase proves pubkey.
+   * Unblocks engine send (≠ Soft L3 invent · ≠ Tor Verified).
+   */
+  bindLease: (publicKeyHex: string, profileId?: string) => Promise<SessionStoreStatus>;
 }>;

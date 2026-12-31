@@ -129,6 +129,31 @@ export const lockAuthDoorSession = (session: AuthDoorSession): AuthDoorSession =
   })
 );
 
+/**
+ * Resume shell-ready / bind_pending from a stay-signed-in lease (sessionStorage).
+ * Never invents unlock without a publicKeyHex · ≠ passphrase restore.
+ */
+export const resumeAuthDoorSessionFromLease = (params: Readonly<{
+  profileId: string;
+  expectedPublicKeyHex: PublicKeyHex;
+  publicKeyHex: PublicKeyHex;
+  devicePasswordBindPending?: boolean;
+}>): AuthDoorSession => {
+  const locked = createLockedAuthDoorSession({
+    profileId: params.profileId,
+    expectedPublicKeyHex: params.expectedPublicKeyHex || params.publicKeyHex,
+  });
+  const expected = params.expectedPublicKeyHex.trim();
+  const resumed = params.publicKeyHex.trim();
+  if (expected && resumed && expected !== resumed) {
+    return locked;
+  }
+  return applyAuthDoorUnlockSuccess(locked, {
+    publicKeyHex: params.publicKeyHex,
+    devicePasswordBindPending: params.devicePasswordBindPending === true,
+  });
+};
+
 /** Unlock via injected DeviceUnlockPort — never invents a parallel PDK opener. */
 export const unlockAuthDoorWithPassphrase = async (params: Readonly<{
   session: AuthDoorSession;
@@ -144,10 +169,11 @@ export const unlockAuthDoorWithPassphrase = async (params: Readonly<{
     context: "unlock",
   });
   if (result.status !== "ok" || !result.value) {
-    return applyAuthDoorUnlockFailure(
-      params.session,
-      result.message ?? result.reasonCode ?? "Unlock failed",
-    );
+    const raw = (result.message ?? result.reasonCode ?? "Unlock failed").trim();
+    const display = !raw || raw === "session_inactive" || raw === "invalid_input"
+      ? "Incorrect password"
+      : raw;
+    return applyAuthDoorUnlockFailure(params.session, display);
   }
   return applyAuthDoorUnlockSuccess(params.session, {
     publicKeyHex: result.value.publicKeyHex,

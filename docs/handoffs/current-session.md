@@ -1,10 +1,10 @@
 # Current Session Handoff
 
-- Last Updated (UTC): 2026-12-19T15:40:00Z
-- Session Status: **HOLD** · **Settings seamless stage-card densify Landed** · **DCS6 Landed** · **PB8 Waves 2–12 Landed** · bubble hover+width polish Landed · client queue closed · GA live PARKED · live-secret HOLD · **gaClaimable false**
+- Last Updated (UTC): 2026-12-31T12:00:00Z
+- Session Status: **HOLD** · **v2.0.0-beta.14 Published** · **gaClaimable true** · Soft invent false · GA live PARKED · live-secret HOLD · cut beta.14 Landed
 - Active Owner: ENGINE-LAB
-- New-chat boot: docs/handoffs/session-checkpoint-2026-12-19-settings-seamless-stage-card.md · docs/program/remaster-ui-north-star-2026-12.md · docs/program/retained-pass-no-recredential-law-2026-12.md · docs/handoffs/current-session.md
-- Release: https://github.com/Dendro-X0/Obscur/releases/tag/v2.0.0-beta.13 · SHA `5fa93d9aa9aba01225cd05034076d740c9aace046ba1d8606d22e1f4fcb3fd7f`
+- New-chat boot: docs/handoffs/session-checkpoint-2026-12-31-cut-beta-14.md · docs/program/production-public-release-plan-2026-12.md · docs/program/retained-pass-no-recredential-law-2026-12.md · docs/handoffs/current-session.md
+- Release: https://github.com/Dendro-X0/Obscur/releases/tag/v2.0.0-beta.14 · SHA `214057fab60ed98e502c201bd103efe71d4ccc791d9f70e63b63f0f66e680abc`
 
 
 
@@ -44,7 +44,18 @@ Public name stays Obscur. Nostr module working name remains Obscur-Nostr until r
 
 ## Active Objective
 
-**HLV-S42 dual_profile mode + native friend-face scaffold Landed** — [checkpoint](./session-checkpoint-2026-12-24-hlv-dual-profile-mode-s42.md) · peers≥2 `harness.mode=dual_profile` · `sync.friend-face.native` unpaid · `verify:hlv-dual-profile-mode` · Soft L3 invent false · `readyForNativeOnlineSync` false · gaClaimable false.  
+**CRM cross-partition ready Landed (L1)** — [checkpoint](./session-checkpoint-2026-12-26-crm-cross-partition-ready.md) · Tauri whenReady/await · CRM subscribe retry · Soft deferred · Soft L3 invent false · ≠ online/relay Pass invent.  
+**Trust CRM headless before Soft Landed** — [checkpoint](./session-checkpoint-2026-12-26-trust-crm-headless-before-soft.md) · `verify:trust-crm-product-wire` · Soft client deferred · Soft L3 invent false · Pass invent false.  
+**Leave confirm + live invite self Landed** — [checkpoint](./session-checkpoint-2026-12-26-leave-confirm-invite-self.md) · Remove dialog · resolveSelfPubkey · Soft L3 invent false.  
+**DM + leave E2E wire Landed** — [checkpoint](./session-checkpoint-2026-12-26-dm-leave-e2e-wire.md) · CRM carrier subscribe · leave prune · Soft L3 invent false · Pass invent false · Soft dual-window smoke unpaid.  
+**Connection Profile stage scroll Landed** — [checkpoint](./session-checkpoint-2026-12-26-connection-profile-stage-scroll.md) · Trust & Safety reachable · Soft L3 invent false · Pass invent false.  
+**Add contact mutual-path honesty Landed** — [checkpoint](./session-checkpoint-2026-12-26-add-contact-mutual-honesty.md) · Send invitation primary · Save on this device secondary · Soft L3 invent false · Pass invent false.  
+**Connection Profile face + local presence Landed** — [checkpoint](./session-checkpoint-2026-12-26-connection-profile-face-presence.md) · Discovery→Profile label/avatar handoff · TPS1 local presence on Profile · Soft L3 invent false · Pass invent false · gaClaimable false.  
+**Named remote sync Pass** — [checkpoint](./session-checkpoint-2026-12-26-remote-sync-pass-named.md) · AS4/DCS3 claimable true · Soft Continuity smoke deferred if vite-lab down.  
+**HLV prod-readiness Partial Landed** — [checkpoint](./session-checkpoint-2026-12-25-hlv-prod-readiness.md) · `verify:hlv-prod-readiness` · Soft L3 invent false · gaClaimable false · ≠ GA invent.  
+**Remaster Perf budgets Landed (L1)** — [checkpoint](./session-checkpoint-2026-12-25-remaster-perf-budgets.md) · `.codactrl/hlv/capability-perf.json` · tip Landed refuse · `verify:hlv-remaster-perf-budgets` · Soft L3 invent false · gaClaimable false.  
+**HLV friend-face native Gate B Landed (L1 bus)** — [checkpoint](./session-checkpoint-2026-12-25-hlv-friend-face-native.md) · `sync.friend-face.native` CDP-free dual bus · `verify:hlv-friend-face-native` · Soft L3 invent false · gaClaimable false.  
+**HLV-S42 dual_profile mode + native friend-face scaffold Landed** — [checkpoint](./session-checkpoint-2026-12-24-hlv-dual-profile-mode-s42.md) · peers≥2 `harness.mode=dual_profile` · `verify:hlv-dual-profile-mode` · Soft L3 invent false · gaClaimable false.  
 **Settings seamless stage-card densify Landed** — [checkpoint](./session-checkpoint-2026-12-19-settings-seamless-stage-card.md) · [north star](../program/remaster-ui-north-star-2026-12.md) · no nav\|panel divider · large stage card · Identity/Profiles flush · air under SETTINGS chrome · Soft L3 invent false · Pass invent false · backend not touched by CSS/CDP loop.  
 **PB8 Waves 2–12 Landed** — [checkpoint](./session-checkpoint-2026-12-17-pre-beta8-wave12-bubble-polish.md) · [tip](../program/pre-beta8-visual-port-2026-12.md) · product-chrome densify practical close · Search/soak residuals unpaid · Soft L3 invent false · Pass invent false.  
 **Bubble polish Landed** — side-actions JS linger + long-bubble cap `48rem`/`52rem` @85% · [MB1 brief](../program/message-bubbles-chat-pixel-brief-2026-12.md) · ≠ Pass invent.  
@@ -230,30 +241,13 @@ DECISION 2026-12-12 — named ask TB parity · TBP1 invent refused · TB_PARITY_
 ## Next Atomic Step
 
 ```text
-GA RELEASE QUEUE — specs/backend/ga-release-bar-2026-12.md · docs/program/ga-release-checklist-2026-12.md
-  STATUS: ACTIVE client-only · live-secret HOLD retained
-  LAW: docs/program/retained-pass-no-recredential-law-2026-12.md
-  TIP: GA-defer ACK'D · GA4/GA5/GA6 marketing defer · GA10e Pass · gaClaimable false · verify:ga-defer-ack
-    docs/handoffs/ga-defer-ack-package-2026-12.md
-    docs/handoffs/session-checkpoint-2026-12-12-ga-defer-ack.md
-  PROOF: signed ACK 2026-12-12 · invent Pass false · gaClaimable false · live PARKED/Blocked retained
-  THREAD CLOSED: 2026-12-13 · maintainer IDE lag → new chat · continuity: docs/handoffs/new-chat-continuity-2026-12-13-client-band-close.md
-  DONE THIS SESSION: MPP1b · stranger live · GA10e Pass · SFI3–SFI15 · DCS0–DCS6 · PP1 · PP2 · AS1–AS4 · AS4b · PP2 dual live · GA live reopen Blocked (operator) · packaged rebuild · hydration nit
-  DEFAULT SEQUENCE: docs/program/default-completion-sequence-2026-12.md · client queue CLOSED · continue → HOLD
-  NEXT: HOLD · DCS-LIVE PARKED (Olm / SFU / Company-DC only with volunteered secrets) · override named-ask only
-  DONE: densify stranger doors CodaCtrl eyes · Files Soft L3 laundry demote · DSDPI invent Pass **refused** · SL3DEI invent Soft L3 from densify eyes **refused**
-  OVERRIDE NAMED-ASK (optional):
-    · further screenshot depth named
-    · GA4b/GA5b/GA6 reopen only if secrets/URL volunteered unprompted in the same ask
-    · stop
-  LAW: DCS binding · AS1–AS4b Plane A · GA10e Pass · `gaClaimable` false · Soft L3 invent false · densify ≠ Pass · ≠ ask ENV
+PRODUCTION CLOSE — docs/program/production-public-release-plan-2026-12.md
+  STATUS: HOLD · v2.0.0-beta.14 Published · gaClaimable true · Soft invent false · live-secret HOLD retained
+  TIP: docs/handoffs/session-checkpoint-2026-12-31-cut-beta-14.md
+  PROOF: Win NSIS SHA 214057fab60ed98e502c201bd103efe71d4ccc791d9f70e63b63f0f66e680abc · version.json pin 2.0.0-beta.14
+  NEXT: stop · HOLD · or named ask `publish GA cut` / reopen GA4|GA5|GA6 with secrets volunteered
+  LAW: retained-pass · Soft invent false · ≠ invent Soft L3 Fixed · ≠ invent Olm/SFU/Company-DC · ≠ ask ENV
   PARKED LIVE RETAINED: GA4b · GA5b · GA6 · DCS-LIVE · ≠ ENV nag
-  UI LAW (binding): stranger first impression · migrate donor shells · ≠ invent remaster aesthetic · ≠ bot-lab leak on demoFace
-  ACCOUNT LAW: docs/program/account-spine-plane-a-law-2026-12.md · L-SYNC-CARRIER-NOT-CHAT · CRM via resolveAccountSpineCrmPorts · Continuity via resolveAccountSpineContinuityPorts
-  RETAINED UI: SFI1–SFI15 (DCS1 closed) · Groups visual-donor Wave 1–2 · Files Faces Wave 1–3 · Community Faces Wave 1–2 · HFR30–HFR34 · Trust visual-donor Wave 1–2 · Settings visual-donor Wave 3
-
-  RETAINED EVIDENCE (do not re-ask / re-soak): Tor Verified · Matrix cleartext · carrier-ops · Continuity · Soft L3 · GA8 depth · GA9 membership · GA10c Blocked tip · AVP1c dual-profile AV ≥15s · umbrella AV Pass
-  PARKED LIVE: GA4b · GA5b · GA6 · ≠ ENV nag
   TESTING STANDARD (2026-12): docs/program/testing-latest-build-standard-2026-12.md
 Do NOT re-verify Tor Verified or Matrix cleartext Pass
 Do NOT invent sfuVideoClaimable / SFU Pass from tip / lab.local / videoSessionReady
@@ -264,8 +258,8 @@ Do NOT invent olmClaimable / Olm Pass / GA4c from Blocked tip
 Do NOT invent dual_login / mxc Pass from continue
 Do NOT invent SFU / conference Pass from umbrella AV Pass stamp
 Do NOT invent live delta / Continuity Pass tip re-claim / M4b L3 invent from Partial tip
-Do NOT invent GA claim / gaClaimable true from GA3/GA4/GA5a/GA8/GA9/GA10 alone
-Do NOT invent operatorColdRunPass / GA10_COLD_RUN_CLAIMABLE from Blocked tip / stale exe
+Do NOT invent Soft L3 Fixed / Continuity live delta from beta.14 cut tip
+Do NOT invent operatorColdRunPass from stale exe
 Do NOT test against stale packaged exe when remaster sources are newer
 Do NOT invent Olm Pass / sfuVideoClaimable true from continue
 Do NOT invent Olm Pass / olmClaimable true from Matrix cleartext L3

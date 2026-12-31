@@ -18,6 +18,7 @@ const readText = (relativePath: string): string => (
 describe("Remaster R4 honesty", () => {
   it("exports remaster honesty strings without Pass claims", () => {
     expect(REMASTER_SHELL_HONESTY).toContain("Private-trust remaster");
+    expect(REMASTER_SHELL_HONESTY).toContain("Trust is CRM");
     expect(REMASTER_SHELL_HONESTY).toContain("Continuity methods available");
     expect(REMASTER_SHELL_HONESTY).toContain("product door");
     expect(REMASTER_SHELL_HONESTY).toContain("Continuity Pass not claimed");

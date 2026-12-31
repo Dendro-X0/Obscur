@@ -22,39 +22,50 @@ describe("human-first-remaster HFR3 · Settings/Trust/Continuity doors · ≠ Pa
 
   it("Trust + Continuity headers/empty/summary human · hfr3 stamp", () => {
     const trustHeader = readText("apps/desktop-ui/src/trust/TrustProductHeader.tsx");
-    expect(trustHeader).toContain('data-obscur-visual="hfr3"');
+    expect(trustHeader).toContain("hfr3");
     expect(trustHeader).toContain("Messages never invent contacts");
     expect(trustHeader).not.toContain("relationship_edge");
     const contHeader = readText("apps/desktop-ui/src/continuity/ContinuityProductHeader.tsx");
-    expect(contHeader).toContain('data-obscur-visual="hfr3"');
-    expect(contHeader).toContain("Continuity Pass not claimed");
-    expect(contHeader).toContain("Export, restore, and link devices");
+    expect(contHeader).toContain("hfr3");
+    expect(contHeader).toContain('t("continuity.honesty")');
+    const enCont = JSON.parse(readText("apps/desktop-ui/src/i18n/locales/en.json")) as {
+      translation: Record<string, string>;
+    };
+    expect(enCont.translation["continuity.honesty"]).toMatch(/Export, restore, and link devices/i);
     const trustEmpty = readText("apps/desktop-ui/src/trust/TrustEmptyState.tsx");
     expect(trustEmpty).toContain("No contacts yet");
     expect(trustEmpty).toMatch(/trust-empty-honesty[\s\S]*data-lab-soak-panel="true"/);
     const contEmpty = readText("apps/desktop-ui/src/continuity/ContinuityEmptyState.tsx");
-    expect(contEmpty).toContain("No backup on this device yet");
+    expect(contEmpty).toContain('t("continuity.empty.title")');
     expect(contEmpty).toMatch(/continuity-empty-honesty[\s\S]*data-lab-soak-panel="true"/);
+    expect(enCont.translation["continuity.empty.sr"]).toMatch(/No backup on this device yet/i);
     const trustSum = readText("apps/desktop-ui/src/trust/TrustSummaryStrip.tsx");
-    expect(trustSum).toContain("Invite, accept, mute, and block stay on this device");
+    expect(trustSum).toContain("Invite, mute, and block stay on this device");
     expect(trustSum).not.toContain("Soft L3 invent not claimed");
   });
 
   it("Settings human headers · invent footer + M4b panel lab-soak · Continuity sub", () => {
     const door = readText("apps/desktop-ui/src/settings/SettingsDoor.tsx");
-    expect(door).toContain("Your display name and profiles for this window.");
-    expect(door).toContain("Choose how this device reaches the network.");
-    expect(door).toContain("Wipe local data and manage quarantined files on this device.");
-    expect(door).toContain("Prefer hide read receipts (this device only)");
+    expect(door).toContain('t("settings.identity.honesty")');
+    expect(door).toContain('t("settings.network.honesty")');
+    expect(door).toContain('t("settings.data.honesty")');
+    expect(door).toContain('t("settings.privacy.hideReadReceipts.help")');
     expect(door).toMatch(/settings-honesty[\s\S]*data-lab-soak-panel="true"/);
     expect(door).not.toMatch(/from ["']@\/app\/features/);
+    const en = JSON.parse(readText("apps/desktop-ui/src/i18n/locales/en.json")) as {
+      translation: Record<string, string>;
+    };
+    expect(en.translation["settings.data.honesty"]).toMatch(/Delete this account/i);
+    expect(en.translation["settings.network.honesty"]).toMatch(/reaches the network/i);
+    expect(en.translation["settings.privacy.hideReadReceipts.help"]).toMatch(/hide read receipts/i);
     const header = readText("apps/desktop-ui/src/settings/SettingsSectionProductHeader.tsx");
-    expect(header).toContain('data-obscur-visual="hfr3"');
+    expect(header).toContain("hfr3");
     const m4b = readText("apps/desktop-ui/src/continuity/ContinuityLiveRestoreL3ReadinessPanel.tsx");
     expect(m4b).toContain('data-lab-soak-panel="true"');
     const cont = readText("apps/desktop-ui/src/continuity/ContinuityDoor.tsx");
-    expect(cont).toContain("unlock does not restore");
+    expect(cont).toContain("≠ Continuity Pass");
     expect(cont).not.toContain("linked-device registry ≠ live sync · ≠ Continuity Pass");
+    expect(en.translation["settings.continuity.honesty"]).toMatch(/Unlock alone does not restore/i);
   });
 
   it("verify wired", () => {

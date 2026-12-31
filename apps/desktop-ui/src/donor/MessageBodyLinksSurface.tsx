@@ -1,9 +1,10 @@
 /**
- * U11 — presentational message body with http(s) links.
- * Props only · ≠ Soft L3 invent · ≠ link-preview invent · ≠ Tor Verified.
+ * U11 / PB8V1 — presentational message body with http(s) links.
+ * Props only · ≠ Soft L3 invent · ≠ link-preview invent · ≠ Search rewrite.
  */
 
 import { cn } from "@dweb/ui-kit/cn";
+import { PRE_BETA8_VISUAL_PORT_STAMP } from "../pre-beta8-visual-port";
 import { splitMessageBodyLinks } from "../private-trust/chrome/split-message-body-links";
 
 export type MessageBodyLinksSurfaceProps = Readonly<{
@@ -20,11 +21,13 @@ export function MessageBodyLinksSurface(props: MessageBodyLinksSurfaceProps) {
   return (
     <p
       className={cn(
-        "message-body-links-surface m-0 whitespace-pre-wrap break-words",
+        /* MB1 — break-word only; never break-all on plain body (links keep break-all). */
+        "message-body-links-surface m-0 whitespace-pre-wrap break-normal [overflow-wrap:break-word]",
         props.className,
       )}
       data-testid={props.testId ?? "message-bubble-body"}
       data-u11-donor="true"
+      data-pb8v1={PRE_BETA8_VISUAL_PORT_STAMP}
     >
       {segments.map((segment, index) => {
         if (segment.kind === "text") {

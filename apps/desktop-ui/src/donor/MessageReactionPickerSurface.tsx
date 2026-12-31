@@ -1,8 +1,11 @@
 /**
- * U8 — presentational fixed emoji reaction picker.
- * Props only · ≠ Soft L3 invent · ≠ reaction sync Pass · ≠ Tor Verified.
+ * U8 / MOP1 / T10 / PB8V1 — presentational fixed emoji reaction picker.
+ * Props only · ≠ Soft L3 invent · ≠ reaction sync Pass · ≠ Search rewrite.
  */
 
+import { cn } from "@dweb/ui-kit/cn";
+import { MESSAGE_OVERFLOW_POLISH_WAVE1_STAMP } from "../message-overflow-polish-wave1";
+import { PRE_BETA8_VISUAL_PORT_STAMP } from "../pre-beta8-visual-port";
 import {
   MESSAGE_REACTION_EMOJI,
   type MessageReactionEmoji,
@@ -22,9 +25,15 @@ export function MessageReactionPickerSurface(props: MessageReactionPickerSurface
 
   return (
     <div
-      className="pt-message-reaction-picker message-reaction-picker-surface flex flex-wrap gap-1 rounded-xl border border-black/10 bg-white p-1.5 dark:border-white/10 dark:bg-zinc-950"
+      className={cn(
+        "pt-message-reaction-picker message-reaction-picker-surface message-reaction-picker-surface--mop1 message-reaction-picker-surface--pb8v1",
+        "flex flex-wrap gap-1 rounded-2xl border border-border/60 bg-card/95 p-1.5 shadow-lg backdrop-blur-xl",
+      )}
       data-testid="message-reaction-picker"
       data-u8-donor="true"
+      data-mop1={MESSAGE_OVERFLOW_POLISH_WAVE1_STAMP}
+      data-pb8v1={PRE_BETA8_VISUAL_PORT_STAMP}
+      data-obscur-visual={`${MESSAGE_OVERFLOW_POLISH_WAVE1_STAMP} ${PRE_BETA8_VISUAL_PORT_STAMP}`}
       role="group"
       aria-label="Add reaction"
     >
@@ -32,7 +41,7 @@ export function MessageReactionPickerSurface(props: MessageReactionPickerSurface
         <button
           key={emoji}
           type="button"
-          className="rounded-lg px-1.5 py-0.5 text-lg leading-none hover:bg-black/5 disabled:opacity-50 dark:hover:bg-white/5"
+          className="rounded-full px-1.5 py-0.5 text-lg leading-none text-foreground hover:bg-accent hover:text-accent-foreground disabled:opacity-50"
           data-testid="message-reaction-picker-emoji"
           data-emoji={emoji}
           disabled={disabled}

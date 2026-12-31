@@ -1,0 +1,31 @@
+import { readFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+import { describe, expect, it } from "vitest";
+
+const HERE = dirname(fileURLToPath(import.meta.url));
+const REPO_ROOT = join(HERE, "../../..");
+const readText = (relativePath: string): string => (
+  readFileSync(join(REPO_ROOT, relativePath), "utf8")
+);
+
+describe("R552 remaster Soft L3 exclusive stop copy", () => {
+  it("pins design · Soft L3 invent not claimed", () => {
+    const design = readText(
+      "specs/backend/r552-remaster-soft-l3-exclusive-stop-copy-design-2026-11.md",
+    );
+    const spec = readText("docs/frontend-spec-r552-remaster-soft-l3-exclusive-stop-copy.md");
+    expect(design).toContain("soft-l3-exclusive-stop-copy");
+    expect(design).toContain("not claimed");
+    expect(design).not.toMatch(/Soft L3 invent\s*\*\*Pass\*\*/);
+    expect(design).not.toMatch(/Continuity invent\s*\*\*Pass\*\*/);
+    expect(spec).toContain("soft-l3-exclusive-stop-copy");
+  });
+
+  it("wires soft-l3-exclusive-stop-copy without MainShell dump", () => {
+    const door = readText("apps/desktop-ui/src/trust/SoftL3ExclusivePanel.tsx");
+    expect(door).toContain("soft-l3-exclusive-stop-copy");
+    expect(door).toContain("copyMessagePlaintext");
+    expect(door).not.toContain("@/app/features");
+  });
+});

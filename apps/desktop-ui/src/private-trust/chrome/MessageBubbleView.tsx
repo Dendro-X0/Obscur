@@ -199,7 +199,7 @@ export function MessageBubbleView(props: MessageBubbleViewProps) {
       data-expanded={collapsible && expanded ? "true" : "false"}
       data-highlighted={props.highlighted === true ? "true" : "false"}
       className={cn(
-        "flex max-w-[85%] flex-col",
+        "flex max-w-[min(36rem,72%)] flex-col",
         compact ? "gap-0" : "gap-0.5",
         outgoing ? "self-end items-end" : "self-start items-start",
         props.highlighted === true ? "pt-message-bubble-highlighted" : null,

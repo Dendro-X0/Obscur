@@ -1,8 +1,17 @@
+import type {
+  ContinuityDeviceDeltaOffer,
+  ContinuityDeviceDeltaRecord,
+} from "./continuity-device-delta";
 import type { ContinuityLinkedDevice } from "./continuity-linked-devices";
 import type {
   ContinuityM6BackfillReport,
   ContinuityM6HomeBackfillResult,
 } from "./continuity-m6-backfill";
+import type {
+  ContinuityPairingAcceptResult,
+  ContinuityPairingCreateResult,
+  ContinuityPairingSession,
+} from "./continuity-pairing";
 import type {
   ContinuityPeerHistoryGrantOffer,
   ContinuityPeerHistoryGrantRecord,
@@ -11,9 +20,9 @@ import type { ContinuityRestoreHonesty } from "./continuity-tiers";
 import type { SealedSnapshotInventory } from "./sealed-snapshot-inventory";
 
 /**
- * Cut 7.4 / 8–15 — Continuity M1–M6 + peer history grant ports.
+ * Cut 7.4 / 8–15 + R6b + F2a Cut16 — Continuity M1–M6 + peer grants + pairing + device deltas.
  * Implementations must not invent CRM from chat-state (Cut 7.3).
- * ≠ Continuity Pass · M5 ≠ live sync · M6 ≠ invent CRM · grants ≠ invent CRM.
+ * ≠ Continuity Pass · M5 ≠ live sync · Cut16 ≠ live delta sync Pass · M6 ≠ invent CRM.
  */
 
 export type ContinuityM6BackfillResult = ContinuityM6HomeBackfillResult;
@@ -62,6 +71,11 @@ export type ContinuityExportRequest = Readonly<{
 
 export type ContinuityImportRequest = Readonly<{
   continuityPassphrase: string;
+  /**
+   * Optional device unlock passphrase (AS4b account-state restore may forward it).
+   * Sealed Continuity import unwraps identity with Continuity passphrase; unused when omitted.
+   */
+  devicePassphrase?: string;
 }>;
 
 export type ContinuityExportResult = Readonly<{
@@ -112,6 +126,46 @@ export type ContinuityDeviceTransferAcceptRequest = ContinuityImportRequest & Re
   transferCode: string;
 }>;
 
+export type ContinuityPairingCreateRequest = Readonly<{
+  publicKeyHexHint?: string;
+  inventoryHashes?: ReadonlyArray<string>;
+}>;
+
+export type ContinuityPairingAcceptRequest = Readonly<{
+  offerJson: string;
+  transferCode: string;
+  localPublicKeyHexHint?: string;
+}>;
+
+/** F2a / Cut 16 — linked-device delta residue · liveDeltaSyncClaimable always false. */
+export type ContinuityDeviceDeltaCreateRequest = Readonly<{
+  targetDeviceId: string;
+  inventoryHashes?: ReadonlyArray<string>;
+}>;
+
+export type ContinuityDeviceDeltaCreateResult = Readonly<{
+  ok: boolean;
+  deltaOfferJson?: string;
+  transferCode?: string;
+  offer?: ContinuityDeviceDeltaOffer;
+  error?: string;
+  reasonCode?: "missing_target" | "delta_create_failed" | "lab_stub";
+  liveDeltaSyncClaimable: false;
+}>;
+
+export type ContinuityDeviceDeltaAcceptRequest = Readonly<{
+  offerJson: string;
+  transferCode: string;
+}>;
+
+export type ContinuityDeviceDeltaAcceptResult = Readonly<{
+  ok: boolean;
+  record?: ContinuityDeviceDeltaRecord;
+  error?: string;
+  reasonCode?: "invalid_offer" | "expired" | "wrong_code" | "lab_stub";
+  liveDeltaSyncClaimable: false;
+}>;
+
 export type ContinuityPorts = Readonly<{
   /** Current Continuity honesty for this device (Plane 3 — not unlock). */
   getHonesty: () => ContinuityRestoreHonesty;
@@ -150,4 +204,21 @@ export type ContinuityPorts = Readonly<{
     request: ContinuityPeerGrantAcceptRequest,
   ) => ContinuityPeerGrantAcceptResult;
   listPeerHistoryGrants: () => ReadonlyArray<ContinuityPeerHistoryGrantRecord>;
+  /** R6b — Ingredient 4 online pairing session (hashes only · ≠ live sync · ≠ Continuity Pass). */
+  createPairingSession: (request?: ContinuityPairingCreateRequest) => ContinuityPairingCreateResult;
+  acceptPairingSession: (request: ContinuityPairingAcceptRequest) => ContinuityPairingAcceptResult;
+  getActivePairingSession: () => ContinuityPairingSession | null;
+  endPairingSession: () => void;
+  /**
+   * F2a / Cut 16 — device delta residue · optional on older adapters.
+   * liveDeltaSyncClaimable always false · ≠ Continuity Pass.
+   */
+  createDeviceDeltaOffer?: (
+    request: ContinuityDeviceDeltaCreateRequest,
+  ) => ContinuityDeviceDeltaCreateResult;
+  acceptDeviceDeltaOffer?: (
+    request: ContinuityDeviceDeltaAcceptRequest,
+  ) => ContinuityDeviceDeltaAcceptResult;
+  listDeviceDeltaRecords?: () => ReadonlyArray<ContinuityDeviceDeltaRecord>;
+  getLiveDeltaSyncClaimable?: () => false;
 }>;

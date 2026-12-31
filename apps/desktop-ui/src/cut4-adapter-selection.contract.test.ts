@@ -22,6 +22,10 @@ describe("Cut 4.3 App adapter selection wire", () => {
     expect(app).toContain("createViteHomeEnvelopeDeliver");
     expect(app).toContain("createVitePassphraseDeviceUnlockHandlers");
     expect(app).toContain("createViteTauriEngineHost");
+    // K5e / K6b — native H-dc deliver prefers kernel host carrier path.
+    expect(app).toContain("nativeEngineHost");
+    expect(app).toContain("nativeHomeDeliver");
+    expect(app).toMatch(/createViteHomeEnvelopeDeliver\(\{[\s\S]*host:\s*nativeEngineHost/);
     expect(app).not.toMatch(/from\s+["'][^"']*apps\/pwa\//);
     expect(app).not.toMatch(/from\s+["']@\/app\/features\//);
     expect(app).not.toMatch(/@obscur\/engine-host/);

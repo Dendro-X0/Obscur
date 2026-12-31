@@ -1002,9 +1002,13 @@ code {
   background: transparent;
 }
 
-/* Visible door chrome (SETTINGS / Network / …) · air before stage composition · chats skip (no .pt-shell-header) */
-.pt-shell-stage:has(> .pt-shell-header) > .pt-shell-stage-body {
+/* SETTINGS-only air before stage card · Network/other doors stay flush under title (no desert gap) */
+.pt-shell-stage:has(> .pt-shell-header) > .pt-shell-stage-body:has(.settings-door) {
   padding-top: 0.85rem;
+}
+
+.pt-shell-stage:has(> .pt-shell-header) > .pt-shell-stage-body:has(.network-door) {
+  padding-top: 0;
 }
 
 .pt-shell-stage-body > .pt-shell-main,
@@ -2937,6 +2941,48 @@ code {
   box-shadow: 0 0.3rem 0.9rem color-mix(in oklch, black 5%, transparent);
 }
 
+.support-surface-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.settings-support-dl {
+  display: grid;
+  gap: 8px;
+  margin: 8px 0 0;
+}
+
+.settings-support-dl > div {
+  display: grid;
+  grid-template-columns: minmax(7rem, 10rem) 1fr;
+  gap: 8px;
+  align-items: baseline;
+}
+
+.settings-support-dl dt {
+  color: var(--muted-foreground);
+  font-size: 0.8125rem;
+}
+
+.settings-support-dl dd {
+  margin: 0;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--foreground);
+}
+
+.support-surface-panel ul {
+  margin: 8px 0 0;
+  padding-left: 1.15rem;
+  color: var(--muted-foreground);
+  font-size: 0.875rem;
+}
+
+.support-surface-panel li + li {
+  margin-top: 4px;
+}
+
 .settings-rail-row {
   display: flex;
   align-items: center;
@@ -3087,7 +3133,7 @@ code {
 
 .settings-preference-row {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   justify-content: space-between;
   gap: 0.85rem;
   margin: 0;
@@ -3108,12 +3154,131 @@ code {
   font-size: 0.78rem;
 }
 
-.settings-preference-row input[type="checkbox"] {
-  margin-top: 0.2rem;
-  accent-color: var(--primary);
-  width: 1.05rem;
-  height: 1.05rem;
+/* Donor SettingsToggle cue · remaster semantic primary · dual theme */
+.settings-preference-toggle {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-start;
   flex: 0 0 auto;
+  width: 3.35rem;
+  height: 1.85rem;
+  margin: 0;
+  padding: 3px;
+  border-radius: 999px;
+  border: 1px solid color-mix(in oklch, var(--border) 70%, transparent);
+  background: color-mix(in oklch, var(--muted, #a1a1aa) 22%, var(--card));
+  color: color-mix(in oklch, var(--muted-foreground) 88%, var(--foreground));
+  box-shadow: inset 0 1px 0 color-mix(in oklch, var(--foreground) 6%, transparent);
+  cursor: pointer;
+  transition:
+    background 180ms ease,
+    border-color 180ms ease,
+    box-shadow 180ms ease,
+    color 180ms ease;
+}
+
+.settings-preference-toggle:hover:not(:disabled) {
+  border-color: color-mix(in oklch, var(--primary) 35%, var(--border));
+}
+
+.settings-preference-toggle:focus-visible {
+  outline: 2px solid color-mix(in oklch, var(--primary) 75%, white);
+  outline-offset: 2px;
+}
+
+.settings-preference-toggle:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.settings-preference-toggle[data-state="on"] {
+  border-color: color-mix(in oklch, var(--primary) 70%, oklch(0.4 0.18 285));
+  background: linear-gradient(
+    135deg,
+    oklch(0.58 0.24 292),
+    oklch(0.48 0.22 275)
+  );
+  color: oklch(0.99 0.01 270);
+  box-shadow: 0 10px 22px -14px color-mix(in oklch, oklch(0.55 0.24 285) 75%, transparent);
+}
+
+.settings-preference-toggle-track {
+  pointer-events: none;
+  position: absolute;
+  inset: 3px;
+  border-radius: 999px;
+  background: radial-gradient(
+    circle at 35% 50%,
+    color-mix(in oklch, var(--foreground) 12%, transparent),
+    transparent 58%
+  );
+  opacity: 0.55;
+}
+
+.settings-preference-toggle[data-state="on"] .settings-preference-toggle-track {
+  background: radial-gradient(
+    circle at 35% 50%,
+    color-mix(in oklch, white 22%, transparent),
+    transparent 58%
+  );
+  opacity: 1;
+}
+
+.settings-preference-toggle-thumb {
+  pointer-events: none;
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.4rem;
+  height: 1.4rem;
+  border-radius: 999px;
+  border: 1px solid color-mix(in oklch, var(--border) 55%, transparent);
+  background: color-mix(in oklch, var(--card) 92%, white);
+  color: color-mix(in oklch, var(--muted-foreground) 80%, var(--foreground));
+  box-shadow: 0 6px 14px -10px color-mix(in oklch, var(--foreground) 55%, transparent);
+  transform: translateX(0);
+  transition: transform 180ms ease, background 180ms ease, color 180ms ease, border-color 180ms ease;
+}
+
+.settings-preference-toggle[data-state="on"] .settings-preference-toggle-thumb {
+  transform: translateX(1.4rem);
+  border-color: color-mix(in oklch, white 40%, transparent);
+  background: #fff;
+  /* Dark violet check on white thumb — readable in light + dark */
+  color: oklch(0.42 0.22 285);
+  box-shadow: 0 8px 16px -12px color-mix(in oklch, black 45%, transparent);
+}
+
+.settings-preference-toggle-dot {
+  width: 0.4rem;
+  height: 0.4rem;
+  border-radius: 999px;
+  background: color-mix(in oklch, var(--muted-foreground) 75%, transparent);
+}
+
+.dark .settings-preference-toggle {
+  background: color-mix(in oklch, var(--muted) 38%, var(--card));
+  border-color: color-mix(in oklch, var(--foreground) 22%, var(--border));
+}
+
+/* Must beat `.dark .settings-preference-toggle` background — keep ON track vivid */
+.dark .settings-preference-toggle[data-state="on"] {
+  border-color: color-mix(in oklch, oklch(0.72 0.18 292) 55%, transparent);
+  background: linear-gradient(
+    135deg,
+    oklch(0.62 0.24 292),
+    oklch(0.52 0.22 275)
+  );
+  color: oklch(0.99 0.01 270);
+  box-shadow: 0 12px 26px -14px color-mix(in oklch, oklch(0.58 0.24 285) 85%, transparent);
+}
+
+.dark .settings-preference-toggle[data-state="on"] .settings-preference-toggle-thumb {
+  background: #fff;
+  color: oklch(0.38 0.24 285);
 }
 
 .settings-privacy-form {
@@ -9734,6 +9899,179 @@ code {
   }
 }
 
+/* SID1 — Identity densify continue · form-order chips · tight 12–16 rhythm · hairline hero seam
+ * Keeps centered donor avatar · ≠ invent horizontal hero · ≠ Pass invent · ≠ Soft L3 invent */
+.settings-identity-sip1-root--sid1 {
+  display: grid;
+  gap: 0.75rem;
+  min-width: 0;
+}
+
+.settings-identity-sip1-root--sid1 .profile-completeness-strip,
+.settings-identity-sip1-root--sid1 .profile-completeness-strip--pb8v1 {
+  gap: 0.4rem;
+  padding: 0.55rem 0.7rem;
+  border-radius: 0.85rem;
+}
+
+.settings-identity-sip1-root--sid1 .profile-completeness-strip-chips,
+.settings-identity-sip1-root--sid1 .settings-door .profile-completeness-strip-chips {
+  gap: 0.28rem;
+}
+
+.settings-identity-sip1-root--sid1 .profile-completeness-strip-chip {
+  gap: 0.28rem;
+  padding: 0.22rem 0.45rem;
+  font-size: 0.64rem;
+  letter-spacing: 0.04em;
+}
+
+.settings-identity-sip1-root--sid1 .settings-identity-card-hero--centered,
+.settings-identity-sip1-root--sid1 .settings-identity-card-hero--spde1 {
+  gap: 0.45rem;
+  margin-bottom: 0;
+  padding-bottom: 0.7rem;
+  border-bottom: 1px solid color-mix(in oklch, var(--border) 38%, transparent);
+}
+
+.settings-identity-sip1-root--sid1 .settings-identity-avatar {
+  height: 5.5rem;
+  width: 5.5rem;
+}
+
+.settings-identity-sip1-root--sid1 .settings-identity-card-meta {
+  gap: 0.1rem;
+}
+
+.settings-identity-sip1-root--sid1 .settings-identity-card-name {
+  font-size: 1.05rem;
+  line-height: 1.25;
+}
+
+.settings-identity-sip1-root--sid1 .settings-identity-avatar-actions {
+  gap: 0.2rem 0.4rem;
+  margin-top: 0;
+}
+
+.settings-identity-sip1-root--sid1 .settings-identity-avatar-actions > button {
+  min-height: 1.75rem;
+  padding: 0.28rem 0.65rem;
+  font-size: 0.78rem;
+}
+
+.settings-identity-sip1-root--sid1 .settings-identity-form {
+  gap: 0.65rem;
+}
+
+.settings-identity-sip1-root--sid1 .settings-identity-field {
+  gap: 0.28rem;
+  padding-bottom: 0.5rem;
+}
+
+.settings-identity-sip1-root--sid1 .settings-identity-helper {
+  font-size: 0.75rem;
+  line-height: 1.35;
+}
+
+.settings-identity-sip1-root--sid1 .settings-identity-friend-code-row {
+  min-height: 2.65rem;
+  padding: 0.28rem 0.4rem 0.28rem 0.15rem;
+  gap: 0.35rem;
+}
+
+.settings-identity-sip1-root--sid1 .settings-identity-action-dock {
+  padding-top: 0.2rem;
+}
+
+.settings-identity-sip1-root--sid1 .settings-identity-storage--footer {
+  margin-top: 0.15rem;
+}
+
+.dark .settings-identity-sip1-root--sid1 .settings-identity-card-hero--centered,
+.dark .settings-identity-sip1-root--sid1 .settings-identity-card-hero--spde1 {
+  border-bottom-color: color-mix(in oklch, var(--border) 55%, transparent);
+}
+
+/*
+ * SIM1 — Identity micro-tighten (SID1 follow-on)
+ * Pref-row field rhythm · local one-liner · Export/Import ghost toolbar · ≠ invent Pass
+ */
+.settings-identity-sip1-root--sim1 .settings-identity-helper--compact,
+.settings-identity-sip1-root--sim1 [data-testid="settings-avatar-local-lede"] {
+  margin: 0.1rem 0 0;
+  font-size: 0.72rem;
+  line-height: 1.3;
+  color: color-mix(in oklch, var(--muted-foreground) 92%, transparent);
+  text-align: center;
+}
+
+.settings-identity-sip1-root--sim1 .settings-identity-form {
+  gap: 0;
+}
+
+.settings-identity-sip1-root--sim1 .settings-identity-field {
+  gap: 0.22rem;
+  padding: 0.55rem 0;
+  border-bottom: 1px solid color-mix(in oklch, var(--border) 32%, transparent);
+}
+
+.settings-identity-sip1-root--sim1 .settings-identity-field:last-of-type {
+  border-bottom: 0;
+  padding-bottom: 0.35rem;
+}
+
+.settings-identity-sip1-root--sim1 .settings-identity-helper {
+  font-size: 0.72rem;
+  line-height: 1.3;
+  color: color-mix(in oklch, var(--muted-foreground) 92%, transparent);
+}
+
+.settings-identity-sip1-root--sim1 .settings-identity-action-dock {
+  padding-top: 0.55rem;
+}
+
+.settings-identity-storage--sim1 {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.35rem 0.75rem;
+  margin-top: 0.35rem;
+  padding-top: 0.55rem;
+  border-top: 1px solid color-mix(in oklch, var(--border) 36%, transparent);
+  background: transparent;
+  box-shadow: none;
+}
+
+.settings-identity-storage--sim1 .settings-identity-storage-title {
+  margin: 0;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: color-mix(in oklch, var(--muted-foreground) 95%, transparent);
+}
+
+.settings-identity-storage--sim1 .settings-identity-storage-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.15rem;
+}
+
+.settings-identity-storage--sim1 .settings-identity-storage-actions > button {
+  min-height: 1.65rem;
+  padding: 0.2rem 0.55rem;
+  font-size: 0.75rem;
+  color: color-mix(in oklch, var(--muted-foreground) 95%, var(--foreground));
+}
+
+.dark .settings-identity-sip1-root--sim1 .settings-identity-field {
+  border-bottom-color: color-mix(in oklch, var(--border) 48%, transparent);
+}
+
+.dark .settings-identity-storage--sim1 {
+  border-top-color: color-mix(in oklch, var(--border) 55%, transparent);
+}
+
 /* HFR15 — skeleton shimmer (style extract from approved wait states) */
 @keyframes obscur-skeleton-shimmer {
   0% {
@@ -9823,6 +10161,195 @@ code {
 .product-door-suspense.remaster-door-panel-skeleton,
 .pth-panel-suspense.remaster-panel-suspense-skeleton {
   min-height: 14rem;
+}
+
+/* SSK1 — Settings Identity-shaped panel skeleton (nav + stage) · shimmer · ≠ invent Pass */
+.remaster-settings-panel-skeleton {
+  display: grid;
+  grid-template-columns: minmax(12.5rem, 15.5rem) minmax(0, 1fr);
+  column-gap: 1.5rem;
+  row-gap: 0.85rem;
+  width: 100%;
+  max-width: min(100%, 72rem);
+  margin-inline: auto;
+  min-height: min(68vh, 42rem);
+  padding: 0.35rem 0.5rem 1rem;
+  align-items: start;
+}
+
+.remaster-settings-panel-skeleton-nav {
+  display: grid;
+  gap: 0.55rem;
+  padding: 0.65rem 0.2rem 0.85rem 0.35rem;
+  min-width: 0;
+}
+
+.remaster-settings-panel-skeleton-search {
+  height: 2.35rem;
+  width: 100%;
+  border-radius: 999px;
+}
+
+.remaster-settings-panel-skeleton-nav-group {
+  display: grid;
+  gap: 0.28rem;
+  margin-top: 0.35rem;
+}
+
+.remaster-settings-panel-skeleton-nav-label {
+  height: 0.55rem;
+  width: 4.25rem;
+  margin-inline-start: 0.55rem;
+  margin-bottom: 0.15rem;
+  border-radius: 999px;
+}
+
+.remaster-settings-panel-skeleton-nav-row {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  min-height: 2.45rem;
+  padding: 0.4rem 0.55rem;
+  border-radius: 0.85rem;
+}
+
+.remaster-settings-panel-skeleton-nav-row--active {
+  background: color-mix(in oklch, var(--primary) 18%, transparent);
+}
+
+.remaster-settings-panel-skeleton-nav-icon {
+  height: 1.85rem;
+  width: 1.85rem;
+  flex: 0 0 auto;
+  border-radius: 0.55rem;
+}
+
+.remaster-settings-panel-skeleton-nav-text {
+  height: 0.7rem;
+  width: 58%;
+  border-radius: 999px;
+}
+
+/* Stage matches screenshot reference: title/lede · pref rows+pills · two large blocks */
+.remaster-settings-panel-skeleton-stage {
+  display: grid;
+  gap: 1rem;
+  min-width: 0;
+  padding: 0.35rem 0.25rem 0.85rem;
+  border-radius: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.remaster-settings-panel-skeleton-header {
+  display: grid;
+  gap: 0.55rem;
+  padding-inline: 0.15rem;
+}
+
+.remaster-settings-panel-skeleton-title {
+  height: 1.15rem;
+  width: 5.75rem;
+  border-radius: 999px;
+}
+
+.remaster-settings-panel-skeleton-lede {
+  height: 0.7rem;
+  width: min(100%, 22rem);
+  border-radius: 999px;
+}
+
+.remaster-settings-panel-skeleton-pref-card {
+  display: grid;
+  gap: 0;
+  padding: 0.35rem 0.85rem;
+  border-radius: 1rem;
+  border: 1px solid color-mix(in oklch, var(--border) 55%, transparent);
+  background: color-mix(in oklch, var(--card, var(--background)) 58%, transparent);
+}
+
+.remaster-settings-panel-skeleton-pref-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  min-height: 3.35rem;
+  padding: 0.7rem 0.1rem;
+  border-bottom: 1px solid color-mix(in oklch, var(--border) 38%, transparent);
+}
+
+.remaster-settings-panel-skeleton-pref-row:last-child {
+  border-bottom: 0;
+}
+
+.remaster-settings-panel-skeleton-pref-copy {
+  display: grid;
+  gap: 0.4rem;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.remaster-settings-panel-skeleton-pref-label {
+  height: 0.8rem;
+  width: 7.5rem;
+  max-width: 55%;
+  border-radius: 999px;
+}
+
+.remaster-settings-panel-skeleton-pref-helper {
+  height: 0.55rem;
+  width: min(100%, 16rem);
+  border-radius: 999px;
+}
+
+.remaster-settings-panel-skeleton-toggle {
+  height: 1.35rem !important;
+  width: 2.55rem !important;
+  min-width: 2.55rem;
+  max-width: 2.55rem;
+  flex: 0 0 2.55rem;
+  border-radius: 999px;
+}
+
+.remaster-settings-panel-skeleton-blocks {
+  display: grid;
+  gap: 0.85rem;
+}
+
+.remaster-settings-panel-skeleton-block {
+  display: block;
+  height: 7.5rem !important;
+  min-height: 7.5rem;
+  width: 100%;
+  border-radius: 1.05rem;
+  border: 1px solid color-mix(in oklch, var(--border) 42%, transparent);
+  background: color-mix(in oklch, var(--muted, #27272a) 42%, transparent);
+}
+
+.dark .remaster-settings-panel-skeleton-pref-card {
+  background: color-mix(in oklch, var(--card) 82%, transparent);
+  border-color: color-mix(in oklch, var(--border) 68%, transparent);
+}
+
+.dark .remaster-settings-panel-skeleton-block {
+  background: color-mix(in oklch, var(--muted, #27272a) 55%, transparent);
+  border-color: color-mix(in oklch, var(--border) 58%, transparent);
+}
+
+.product-door-suspense.remaster-settings-panel-skeleton {
+  min-height: min(68vh, 42rem);
+}
+
+@media (max-width: 720px) {
+  .remaster-settings-panel-skeleton {
+    grid-template-columns: 1fr;
+    min-height: 0;
+  }
+
+  .remaster-settings-panel-skeleton-nav {
+    display: none;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -10679,7 +11206,8 @@ code {
   border-radius: 0;
   overflow: hidden;
   border: none;
-  border-top: 1px solid color-mix(in oklch, var(--border) 28%, transparent);
+  /* No top border — .pt-shell-header already owns the hairline under NETWORK */
+  border-top: none;
   background:
     linear-gradient(
       180deg,
@@ -10688,13 +11216,13 @@ code {
     );
 }
 
-/* Donor top toolbar · search + CTAs above directory | stage */
+/* Donor top toolbar · search + CTAs above directory | stage · tight under NETWORK */
 .network-directory-toolbar {
   display: flex;
   flex-direction: column;
   gap: 0.55rem;
   flex-shrink: 0;
-  padding: 0.75rem 1rem 0.65rem;
+  padding: 0.4rem 1rem 0.55rem;
   border-bottom: 1px solid color-mix(in oklch, var(--border) 28%, transparent);
   background:
     linear-gradient(
@@ -10709,7 +11237,7 @@ code {
   align-items: center;
   gap: 0.65rem;
   width: 100%;
-  max-width: 36rem;
+  max-width: 42rem;
 }
 
 .network-directory-search {
@@ -10802,8 +11330,9 @@ code {
 /* PB8V1 densify — keep directory flush + shared chrome ink (beats legacy card wash) */
 .network-directory-chrome.network-directory-chrome--pb8v1 {
   border-radius: 0;
-  border: none;
-  border-top: 1px solid color-mix(in oklch, var(--border) 28%, transparent);
+  border: none !important;
+  /* Flush under NETWORK shell header · no double hairline / desert band */
+  border-top: 0 !important;
   background:
     linear-gradient(
       180deg,
@@ -11289,17 +11818,24 @@ code {
 
 .network-door[data-contact-focus="true"] .network-product-stage.connection-profile-stage,
 .network-door[data-contact-focus="true"] .connection-profile-stage {
-  padding: 0.65rem 0.75rem 0.9rem;
-  place-items: stretch center;
-  align-content: stretch;
+  padding: 0.65rem 0.75rem 1.15rem;
+  place-items: start center;
+  align-content: start;
   justify-items: center;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  min-height: 0;
+  -webkit-overflow-scrolling: touch;
 }
 
 .network-door[data-contact-focus="true"] .connection-profile-panel--donor.connection-profile-panel--stage {
-  width: min(56rem, 100%);
+  width: min(52rem, 100%);
   margin-inline: auto;
-  align-self: stretch;
-  min-height: min(100%, 32rem);
+  align-self: start;
+  min-height: 0;
+  height: auto;
+  max-height: none;
 }
 
 @media (max-width: 767px) {
@@ -12522,19 +13058,14 @@ code {
   display: flex;
   flex-direction: column;
   width: 100%;
-  min-height: 13.25rem;
+  min-height: 12.5rem;
   border-radius: 1.15rem;
-  border: 1px solid color-mix(in oklch, var(--border) 88%, transparent);
-  background:
-    linear-gradient(
-      165deg,
-      color-mix(in oklch, white 72%, transparent) 0%,
-      color-mix(in oklch, var(--background) 55%, transparent) 100%
-    );
-  padding: 0.4rem 0.4rem 0.85rem;
+  border: 1px solid color-mix(in oklch, var(--border) 78%, transparent);
+  background: transparent;
+  box-shadow: none;
+  padding: 0.35rem 0.35rem 0.75rem;
   transition:
     border-color 160ms ease,
-    box-shadow 160ms ease,
     transform 160ms ease,
     background 160ms ease;
 }
@@ -12545,22 +13076,14 @@ code {
 }
 
 .profiles-picker-card:hover {
-  border-color: color-mix(in oklch, var(--foreground) 18%, var(--border));
-  box-shadow: 0 10px 28px -18px color-mix(in oklch, black 42%, transparent);
+  border-color: color-mix(in oklch, var(--foreground) 20%, var(--border));
+  background: color-mix(in oklch, var(--foreground) 3%, transparent);
   transform: translateY(-1px);
 }
 
 .profiles-picker-card--active {
   border-color: color-mix(in oklch, var(--primary) 48%, transparent);
-  background:
-    linear-gradient(
-      165deg,
-      color-mix(in oklch, var(--primary) 10%, white) 0%,
-      color-mix(in oklch, var(--background) 70%, transparent) 100%
-    );
-  box-shadow:
-    0 0 0 1px color-mix(in oklch, var(--primary) 22%, transparent),
-    0 12px 30px -18px color-mix(in oklch, var(--primary) 45%, transparent);
+  background: color-mix(in oklch, var(--primary) 6%, transparent);
 }
 
 .profiles-picker-card--active:hover {
@@ -12569,16 +13092,16 @@ code {
 
 .profiles-picker-card--add {
   border-style: dashed;
-  border-color: color-mix(in oklch, var(--border) 95%, transparent);
-  background: color-mix(in oklch, var(--background) 35%, transparent);
+  border-color: color-mix(in oklch, var(--border) 88%, transparent);
+  background: transparent;
   color: inherit;
   cursor: pointer;
-  padding-bottom: 0.4rem;
+  padding-bottom: 0.35rem;
 }
 
 .profiles-picker-card--add:hover {
   border-style: dashed;
-  border-color: color-mix(in oklch, var(--primary) 35%, var(--border));
+  border-color: color-mix(in oklch, var(--primary) 40%, var(--border));
   background: color-mix(in oklch, var(--primary) 5%, transparent);
 }
 
@@ -12661,14 +13184,21 @@ code {
 }
 
 .profiles-picker-avatar {
-  width: 3.65rem;
-  height: 3.65rem;
+  width: 4.5rem;
+  height: 4.5rem;
   border: 1px solid color-mix(in oklch, var(--border) 70%, transparent);
   box-shadow: 0 6px 16px -10px color-mix(in oklch, black 40%, transparent);
 }
 
 .profiles-picker-card--active .profiles-picker-avatar {
-  border-color: color-mix(in oklch, var(--primary) 32%, transparent);
+  border-color: color-mix(in oklch, var(--primary) 48%, transparent);
+  box-shadow:
+    0 0 0 2px color-mix(in oklch, var(--primary) 28%, transparent),
+    0 8px 18px -12px color-mix(in oklch, var(--primary) 40%, transparent);
+}
+
+.profiles-picker-card:hover .profiles-picker-avatar {
+  border-color: color-mix(in oklch, var(--foreground) 22%, var(--border));
 }
 
 .profiles-picker-add-label {
@@ -12687,12 +13217,12 @@ code {
 .profiles-picker-add-plus {
   display: grid;
   place-items: center;
-  width: 3.65rem;
-  height: 3.65rem;
+  width: 4.5rem;
+  height: 4.5rem;
   border-radius: 999px;
   border: 1px solid color-mix(in oklch, var(--border) 80%, transparent);
   background: color-mix(in oklch, var(--background) 60%, transparent);
-  font-size: 1.55rem;
+  font-size: 1.75rem;
   font-weight: 450;
   line-height: 1;
   color: color-mix(in oklch, var(--muted-foreground) 88%, var(--foreground));
@@ -12773,8 +13303,8 @@ code {
   justify-items: center;
   width: 100%;
   margin-top: 1.15rem;
-  padding-top: 1rem;
-  border-top: 1px solid color-mix(in oklch, var(--border) 55%, transparent);
+  padding-top: 0.35rem;
+  border-top: 0;
 }
 
 .profiles-picker-dismiss {
@@ -12811,26 +13341,26 @@ code {
 }
 
 .dark .profiles-picker-card {
-  background:
-    linear-gradient(
-      165deg,
-      color-mix(in oklch, white 8%, transparent) 0%,
-      color-mix(in oklch, var(--background) 70%, transparent) 100%
-    );
-  border-color: color-mix(in oklch, white 14%, transparent);
+  border-color: color-mix(in oklch, white 16%, transparent);
+  background: transparent;
 }
 
 .dark .profiles-picker-card--active {
-  background:
-    linear-gradient(
-      165deg,
-      color-mix(in oklch, var(--primary) 22%, transparent) 0%,
-      color-mix(in oklch, var(--background) 75%, transparent) 100%
-    );
+  border-color: color-mix(in oklch, var(--primary) 52%, transparent);
+  background: color-mix(in oklch, var(--primary) 10%, transparent);
 }
 
 .dark .profiles-picker-card--add {
-  background: color-mix(in oklch, white 3%, transparent);
+  border-style: dashed;
+  border-color: color-mix(in oklch, white 18%, transparent);
+  background: transparent;
+}
+
+.dark .profiles-picker-card--active .profiles-picker-avatar {
+  border-color: color-mix(in oklch, var(--primary) 55%, transparent);
+  box-shadow:
+    0 0 0 2px color-mix(in oklch, var(--primary) 32%, transparent),
+    0 10px 22px -12px color-mix(in oklch, var(--primary) 50%, transparent);
 }
 
 .dark .profiles-picker-advanced,
@@ -12879,6 +13409,11 @@ code {
   /* Contain cards inside the panel — prevent section paint over sibling hero. */
   position: relative;
   z-index: 0;
+  /* Overlay / tall CRM must scroll — never clip Trust & Safety. */
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  min-height: 0;
 }
 
 .dark .connection-profile-panel--donor {
@@ -12887,12 +13422,15 @@ code {
 }
 
 .connection-profile-panel--donor.connection-profile-panel--stage {
-  width: min(56rem, 100%);
+  width: min(52rem, 100%);
   margin-inline: auto;
   background: transparent;
   border: 0;
   box-shadow: none;
-  padding: 0.35rem 0 1.25rem;
+  padding: 0.35rem 0 1.5rem;
+  /* Stage well scrolls the full sheet — do not height-lock + clip. */
+  max-height: none;
+  overflow: visible;
 }
 
 .connection-profile-header-btn {
@@ -13172,9 +13710,25 @@ code {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  gap: 0.65rem;
+  gap: 0.5rem;
   width: 100%;
   margin-top: 0.35rem;
+}
+
+/* Stage scroll: keep Close / title reachable while Trust & Safety is below the fold. */
+.network-door[data-contact-focus="true"] .connection-profile-panel--stage .connection-profile-header {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  margin: 0 0 0.15rem;
+  padding: 0.25rem 0 0.55rem;
+  background: color-mix(in oklch, var(--background) 92%, transparent);
+  border-bottom: 1px solid color-mix(in oklch, var(--border) 45%, transparent);
+  backdrop-filter: blur(10px);
+}
+
+.dark .network-door[data-contact-focus="true"] .connection-profile-panel--stage .connection-profile-header {
+  background: color-mix(in oklch, oklch(0.12 0.02 275) 88%, var(--background));
 }
 
 .connection-profile-cta {
@@ -13778,13 +14332,109 @@ code {
 }
 
 .community-home-cta--enter {
-  background: color-mix(in oklch, white 92%, var(--primary));
-  color: oklch(0.18 0.02 275);
+  background: color-mix(in oklch, oklch(0.62 0.17 145) 88%, var(--primary));
+  color: oklch(0.98 0.01 145);
   border-color: transparent;
+  font-weight: 750;
 }
 
 .community-home-cta--enter:hover {
-  background: white;
+  background: oklch(0.68 0.17 145);
+}
+
+.community-home-cta--enter:disabled,
+.community-home-cta--enter[aria-disabled="true"] {
+  opacity: 0.55;
+  cursor: not-allowed;
+  background: color-mix(in oklch, var(--muted) 70%, transparent);
+  color: var(--muted-foreground);
+}
+
+.community-home-enter-hint {
+  margin: 0.15rem 0 0;
+  font-size: 0.75rem;
+  color: var(--muted-foreground);
+}
+
+.community-home-enter-hint--blocked {
+  color: color-mix(in oklch, var(--foreground) 72%, transparent);
+  font-weight: 600;
+}
+
+.community-home-members {
+  margin: 0.15rem 0 0;
+  font-size: 0.8rem;
+  font-weight: 650;
+  color: color-mix(in oklch, var(--muted-foreground) 88%, transparent);
+}
+
+.community-home-flow {
+  display: grid;
+  gap: 0;
+  border: 1px solid color-mix(in oklch, var(--border) 70%, transparent);
+  border-radius: 1.1rem;
+  overflow: hidden;
+  background: color-mix(in oklch, var(--card) 88%, transparent);
+}
+
+.community-home-section {
+  display: grid;
+  gap: 0.65rem;
+  padding: 1rem 1.1rem;
+  border-bottom: 1px solid color-mix(in oklch, var(--border) 55%, transparent);
+}
+
+.community-home-section:last-of-type {
+  border-bottom: 0;
+}
+
+.community-home-section-header {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.65rem;
+}
+
+.community-home-section-copy {
+  display: grid;
+  gap: 0.25rem;
+  min-width: 0;
+}
+
+.community-home-section-copy h3 {
+  margin: 0;
+  font-size: 0.95rem;
+  font-weight: 750;
+}
+
+.community-home-advanced {
+  padding: 0;
+  border-bottom: 0;
+}
+
+.community-home-advanced-summary {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  padding: 0.95rem 1.1rem;
+  cursor: pointer;
+  list-style: none;
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: var(--muted-foreground);
+}
+
+.community-home-advanced-summary::-webkit-details-marker {
+  display: none;
+}
+
+.community-home-advanced-body {
+  display: grid;
+  gap: 0.55rem;
+  padding: 0 1.1rem 1rem;
+}
+
+.community-home--seamless .community-home-cards {
+  display: none;
 }
 
 .community-home-icon-svg {
@@ -14646,26 +15296,76 @@ code {
   color: white;
 }
 
+/* Donor layout switcher — pill · icon segmented (list | grid) */
+.layout-view-toggle,
 .vault-chrome-view-toggle {
   display: inline-flex;
-  border: 1px solid color-mix(in oklch, var(--border) 70%, transparent);
-  border-radius: 0.55rem;
-  overflow: hidden;
+  align-items: center;
+  gap: 0.15rem;
+  flex-shrink: 0;
+  padding: 0.2rem;
+  border: 1px solid color-mix(in oklch, var(--border) 72%, transparent);
+  border-radius: 999px;
+  background: color-mix(in oklch, var(--card) 78%, black);
 }
 
-.vault-chrome-view-btn {
+.layout-view-toggle-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
   border: 0;
+  border-radius: 0.7rem;
   background: transparent;
-  color: inherit;
-  padding: 0.35rem 0.7rem;
-  font-size: 0.75rem;
-  font-weight: 650;
+  color: color-mix(in oklch, var(--muted-foreground) 92%, transparent);
   cursor: pointer;
+  transition:
+    background 140ms var(--ease-out, ease),
+    color 140ms var(--ease-out, ease);
 }
 
-.vault-chrome-view-btn[data-active="true"] {
-  background: color-mix(in oklch, var(--primary) 28%, transparent);
+.layout-view-toggle-btn[data-active="true"] {
+  background: color-mix(in oklch, var(--background) 88%, black);
+  color: var(--foreground);
+  box-shadow:
+    0 0 0 1px color-mix(in oklch, var(--border) 55%, transparent),
+    0 1px 2px color-mix(in oklch, black 28%, transparent);
+}
+
+.dark .layout-view-toggle,
+.dark .vault-chrome-view-toggle {
+  background: color-mix(in oklch, oklch(0.16 0.02 275) 80%, var(--card));
+}
+
+.dark .layout-view-toggle-btn[data-active="true"] {
+  background: color-mix(in oklch, oklch(0.22 0.02 275) 85%, black);
   color: white;
+}
+
+/* Slightly inset Vault stage toward center (L-STRANGER-FIRST densify) */
+.storage-door.vault-browser--ffw3,
+.vault-files-door.vault-browser--ffw3 {
+  width: 100%;
+  max-width: min(68rem, 100%);
+  margin-inline: auto;
+  padding-inline: clamp(1.15rem, 3.8vw, 2.65rem);
+  box-sizing: border-box;
+}
+
+.network-directory-view-toggle {
+  margin-left: 0.15rem;
+}
+
+.trust-roster--grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(11.5rem, 1fr));
+  gap: 0.85rem;
+  padding: 0.35rem 0.15rem 0.65rem;
+}
+
+.trust-roster-stack--grid .trust-section-heading {
+  padding-inline: 0.35rem;
 }
 
 .vault-chrome-kind-count {
@@ -16636,7 +17336,8 @@ code {
   border: 1px solid color-mix(in oklch, var(--border) 65%, transparent);
   background: color-mix(in oklch, var(--card) 70%, transparent);
   backdrop-filter: blur(16px);
-  overflow: hidden;
+  /* visible — overflow:hidden clipped Trust & Safety when stage height-stretched */
+  overflow: visible;
 }
 
 .connection-profile-panel--pb8v1 .connection-profile-card {
@@ -16864,6 +17565,94 @@ code {
   backdrop-filter: blur(10px);
 }
 
+/* Group invite consent inbox (Network · Invitations) · ≠ multiparty invent */
+.group-invite-pending-inbox {
+  margin: 0 0 0.75rem;
+  padding: 0.75rem 0.85rem;
+  border: 1px solid color-mix(in oklab, var(--border) 85%, transparent);
+  border-radius: 0.85rem;
+  background: color-mix(in oklab, var(--card) 92%, transparent);
+}
+.group-invite-pending-inbox-header h3 {
+  margin: 0;
+  font-size: 0.95rem;
+  font-weight: 700;
+}
+.group-invite-pending-inbox-header .muted {
+  margin: 0.2rem 0 0;
+  font-size: 0.8rem;
+}
+.group-invite-pending-list {
+  list-style: none;
+  margin: 0.65rem 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+.group-invite-pending-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.55rem 0.65rem;
+  border-radius: 0.7rem;
+  border: 1px solid color-mix(in oklab, var(--border) 70%, transparent);
+}
+.group-invite-pending-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  min-width: 0;
+}
+.group-invite-pending-actions {
+  display: flex;
+  gap: 0.4rem;
+  flex-shrink: 0;
+}
+
+.group-invite-pending-inbox {
+  margin: 0 0 0.75rem;
+  padding: 0.85rem 1rem;
+  border: 1px solid color-mix(in oklab, var(--border) 80%, transparent);
+  border-radius: 0.85rem;
+  background: color-mix(in oklab, var(--card) 92%, transparent);
+}
+
+.group-invite-pending-inbox-header h3 {
+  margin: 0;
+  font-size: 0.95rem;
+}
+
+.group-invite-pending-list {
+  list-style: none;
+  margin: 0.65rem 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+
+.group-invite-pending-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.group-invite-pending-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  min-width: 0;
+}
+
+.group-invite-pending-actions {
+  display: flex;
+  gap: 0.4rem;
+  flex-shrink: 0;
+}
+
 .community-invite-panel--pb8v1 {
   border-radius: 1.5rem;
 }
@@ -16982,8 +17771,53 @@ code {
   backdrop-filter: blur(10px);
 }
 
+/* Seamless stage — no floating modal card (L-STRANGER-FIRST densify) */
 .profiles-picker-overlay-panel--pb8v1 {
-  border-radius: 1.5rem;
+  border-radius: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  padding: 0.15rem 0.15rem 0.5rem;
+}
+
+/* Advanced Profile Management — dedicated stage (Profile menu · ≠ Settings nest) */
+.profiles-manage-overlay-panel {
+  width: min(40rem, 100%);
+  display: grid;
+  gap: 1rem;
+  align-content: start;
+}
+
+.profiles-manage-door-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.profiles-manage-door-heading {
+  display: grid;
+  gap: 0.35rem;
+  min-width: 0;
+}
+
+.profiles-manage-door-heading h2 {
+  margin: 0;
+  font-size: 1.35rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: var(--foreground);
+}
+
+.profiles-manage-door-lede {
+  margin: 0;
+  max-width: 36rem;
+  font-size: 0.875rem;
+  line-height: 1.45;
+}
+
+.profiles-manage-overlay .profiles-manage {
+  width: 100%;
 }
 
 .profiles-manage--pb8v1,
@@ -17001,10 +17835,15 @@ code {
 
 .dark .vault-preview-panel--pb8v1:not(.vault-preview-panel--focused),
 .dark .vault-preview-pane--pb8v1,
-.dark .profiles-picker-overlay-panel--pb8v1,
 .dark .profiles-manage--pb8v1 .profiles-manage-row {
   background: color-mix(in oklch, var(--card) 92%, transparent);
   border-color: color-mix(in oklch, var(--border) 78%, transparent);
+}
+
+.dark .profiles-picker-overlay-panel--pb8v1 {
+  background: transparent;
+  border: 0;
+  box-shadow: none;
 }
 
 .dark .vault-preview-panel.vault-preview-panel--focused.vault-preview-panel--pb8v1 {
@@ -17089,7 +17928,13 @@ code {
 
 .remaster-skeleton-surface--pb8v1,
 .remaster-door-panel-skeleton--pb8v1,
-.remaster-panel-suspense-skeleton--pb8v1 {
+.remaster-panel-suspense-skeleton--pb8v1,
+.remaster-settings-panel-skeleton--pb8v1 {
+  border-radius: 1.15rem;
+}
+
+.remaster-settings-panel-skeleton--pb8v1 .remaster-settings-panel-skeleton-pref-card,
+.remaster-settings-panel-skeleton--pb8v1 .remaster-settings-panel-skeleton-block {
   border-radius: 1.15rem;
 }
 
@@ -17106,4 +17951,723 @@ code {
 .dark .remaster-door-panel-skeleton--pb8v1 .remaster-door-panel-skeleton-row {
   background: color-mix(in oklch, var(--card) 92%, transparent);
   border-color: color-mix(in oklch, var(--border) 78%, transparent);
+}
+
+/* Wave 13 — Search content densify · DiscoverySearch* / MessageSearch* · ≠ Soft L3 · ≠ cloud search Pass · ≠ soak */
+.discovery-search--pb8v1,
+.discovery-search-surface--pb8v1 {
+  gap: 0.85rem;
+}
+
+.discovery-search-surface--pb8v1 .discovery-ntp-hero {
+  gap: 0.75rem;
+}
+
+.discovery-search-surface--pb8v1 .discovery-ntp-pill {
+  border-radius: 1.15rem;
+  border-color: color-mix(in oklch, var(--border) 70%, transparent);
+  background: color-mix(in oklch, var(--card) 88%, transparent);
+  box-shadow: 0 1px 0 color-mix(in oklch, var(--foreground) 4%, transparent);
+}
+
+.discovery-search-surface--pb8v1 .discovery-ntp-mode {
+  border-radius: 999px;
+  padding-inline: 0.85rem;
+}
+
+.discovery-search-surface--pb8v1 .discovery-ntp-mode--active {
+  background: color-mix(in oklch, var(--primary) 16%, var(--card));
+  border-color: color-mix(in oklch, var(--primary) 35%, var(--border));
+}
+
+.discovery-search-surface--pb8v1 .discovery-ntp-sources {
+  border-radius: 1.05rem;
+  border: 1px solid color-mix(in oklch, var(--border) 65%, transparent);
+  background: color-mix(in oklch, var(--card) 55%, transparent);
+  padding: 0.55rem 0.75rem;
+}
+
+.discovery-search-surface--pb8v1 .discovery-results-region {
+  gap: 0.75rem;
+  border-radius: 1.15rem;
+}
+
+.discovery-search-history--pb8v1 {
+  border-radius: 1.15rem;
+  border-color: color-mix(in oklch, var(--border) 72%, transparent);
+  padding: 0.4rem 0.35rem 0.45rem;
+}
+
+.discovery-search-history--pb8v1 .discovery-search-history-row {
+  border-radius: 0.75rem;
+}
+
+.message-search--pb8v1,
+.message-search-panel--pb8v1 {
+  gap: 0.75rem;
+  border-radius: 1.15rem;
+}
+
+.message-search-panel--pb8v1 .message-search-panel-form {
+  gap: 0.65rem;
+}
+
+.message-search-hits-list--pb8v1 {
+  border-radius: 1.15rem;
+  border-color: color-mix(in oklch, var(--border) 72%, transparent);
+  background: color-mix(in oklch, var(--card) 92%, transparent);
+}
+
+.message-search-hits-row--pb8v1 {
+  padding: 0.7rem 0.85rem;
+  gap: 0.85rem;
+}
+
+.message-search-hits-row--pb8v1:hover {
+  background: color-mix(in oklch, var(--muted) 38%, transparent);
+}
+
+.message-search-hits-empty--pb8v1 {
+  border-radius: 1.15rem;
+  border: 1px solid color-mix(in oklch, var(--border) 70%, transparent);
+  background: color-mix(in oklch, var(--card) 70%, transparent);
+}
+
+.dark .discovery-search-surface--pb8v1 .discovery-ntp-pill,
+.dark .discovery-search-surface--pb8v1 .discovery-ntp-sources,
+.dark .discovery-search-history--pb8v1,
+.dark .message-search-hits-list--pb8v1,
+.dark .message-search-hits-empty--pb8v1,
+.dark .message-search-panel--pb8v1 {
+  background: color-mix(in oklch, var(--card) 92%, transparent);
+  border-color: color-mix(in oklch, var(--border) 78%, transparent);
+}
+
+/* Wave 14 — Soak / readiness densify (named ask) · ConferenceRoom + Soft L3 / Continuity readiness · ≠ invent Pass */
+.conference-room-panel--pb8v1,
+.soft-l3-fixed-readiness--pb8v1,
+.soft-l3-contact-readiness--pb8v1,
+.continuity-pass-readiness--pb8v1,
+.continuity-live-restore-l3-readiness--pb8v1 {
+  display: grid;
+  gap: 0.75rem;
+  border-radius: 1.15rem;
+  border: 1px solid color-mix(in oklch, var(--border) 70%, transparent);
+  background: color-mix(in oklch, var(--card) 88%, transparent);
+  padding: 0.95rem 1rem;
+}
+
+.conference-room-panel--pb8v1 h3,
+.soft-l3-fixed-readiness--pb8v1 h3,
+.soft-l3-contact-readiness--pb8v1 h3,
+.continuity-pass-readiness--pb8v1 h3,
+.continuity-live-restore-l3-readiness--pb8v1 h3 {
+  margin: 0;
+  font-size: 0.95rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.conference-room-panel--pb8v1 .auth-actions,
+.soft-l3-fixed-readiness--pb8v1 .auth-actions,
+.soft-l3-contact-readiness--pb8v1 .auth-actions,
+.continuity-pass-readiness--pb8v1 .auth-actions,
+.continuity-live-restore-l3-readiness--pb8v1 .auth-actions {
+  gap: 0.55rem;
+}
+
+.soft-l3-fixed-readiness--pb8v1 .soft-l3-fixed-criteria,
+.soft-l3-contact-readiness--pb8v1 .soft-l3-contact-criteria,
+.continuity-pass-readiness--pb8v1 .continuity-pass-criteria,
+.continuity-live-restore-l3-readiness--pb8v1 .continuity-live-restore-l3-criteria {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 0.35rem;
+  border-radius: 0.95rem;
+  border: 1px solid color-mix(in oklch, var(--border) 65%, transparent);
+  overflow: hidden;
+  background: color-mix(in oklch, var(--card) 70%, transparent);
+}
+
+.soft-l3-fixed-readiness--pb8v1 .soft-l3-fixed-criteria > li,
+.soft-l3-contact-readiness--pb8v1 .soft-l3-contact-criteria > li,
+.continuity-pass-readiness--pb8v1 .continuity-pass-criteria > li,
+.continuity-live-restore-l3-readiness--pb8v1 .continuity-live-restore-l3-criteria > li {
+  display: grid;
+  gap: 0.15rem;
+  padding: 0.65rem 0.75rem;
+  border-bottom: 1px solid color-mix(in oklch, var(--border) 55%, transparent);
+}
+
+.soft-l3-fixed-readiness--pb8v1 .soft-l3-fixed-criteria > li:last-child,
+.soft-l3-contact-readiness--pb8v1 .soft-l3-contact-criteria > li:last-child,
+.continuity-pass-readiness--pb8v1 .continuity-pass-criteria > li:last-child,
+.continuity-live-restore-l3-readiness--pb8v1 .continuity-live-restore-l3-criteria > li:last-child {
+  border-bottom: none;
+}
+
+.dark .conference-room-panel--pb8v1,
+.dark .soft-l3-fixed-readiness--pb8v1,
+.dark .soft-l3-contact-readiness--pb8v1,
+.dark .continuity-pass-readiness--pb8v1,
+.dark .continuity-live-restore-l3-readiness--pb8v1,
+.dark .soft-l3-fixed-readiness--pb8v1 .soft-l3-fixed-criteria,
+.dark .soft-l3-contact-readiness--pb8v1 .soft-l3-contact-criteria,
+.dark .continuity-pass-readiness--pb8v1 .continuity-pass-criteria,
+.dark .continuity-live-restore-l3-readiness--pb8v1 .continuity-live-restore-l3-criteria {
+  background: color-mix(in oklch, var(--card) 92%, transparent);
+  border-color: color-mix(in oklch, var(--border) 78%, transparent);
+}
+
+/*
+ * SNF1 — Protocols Network flush densify
+ * One Relay frame · status strip · hairline panes · ≠ nested card desert
+ * Soft L3 invent false · Pass invent false · Tor Verified invent false
+ */
+.settings-section--snf1 {
+  gap: 0.65rem;
+}
+
+.settings-section--snf1 > [data-testid="settings-network-product-header"] {
+  margin-bottom: 0.15rem;
+  gap: 0.2rem;
+}
+
+.settings-section--snf1 > [data-testid="settings-network-lab-soak"] {
+  display: none;
+}
+
+.settings-network-relay-frame--snf1 {
+  display: grid;
+  gap: 0;
+  width: 100%;
+  min-width: 0;
+  overflow: hidden;
+  border-radius: 0.85rem;
+  border: 1px solid color-mix(in oklch, var(--border) 48%, transparent);
+  background: color-mix(in oklch, var(--card) 42%, transparent);
+  box-shadow: none;
+}
+
+.network-section-summary--snf1 {
+  display: grid;
+  gap: 0.15rem;
+  margin: 0;
+  padding: 0.7rem 0.95rem;
+  border: 0;
+  border-radius: 0;
+  border-bottom: 1px solid color-mix(in oklch, var(--border) 42%, transparent);
+  background: transparent;
+  box-shadow: none;
+}
+
+.network-section-summary--snf1 [data-testid="network-section-summary-line"] {
+  margin: 0;
+  font-size: 0.82rem;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+  color: var(--foreground);
+}
+
+.network-section-summary--snf1 [data-testid="network-section-summary-lede"] {
+  margin: 0;
+  font-size: 0.78rem;
+  line-height: 1.35;
+}
+
+.settings-stage-grid--snf1.settings-stage-grid--network {
+  gap: 0;
+  align-items: stretch;
+  border-bottom: 1px solid color-mix(in oklch, var(--border) 42%, transparent);
+}
+
+.settings-section--snf1 .settings-stage-grid--snf1 .settings-stage-grid-primary,
+.settings-section--snf1 .settings-stage-grid--snf1 .settings-stage-grid-secondary {
+  gap: 0;
+  min-width: 0;
+  align-content: start;
+}
+
+.settings-network-mode-pane--snf1,
+.settings-network-side-pane--snf1 {
+  display: grid;
+  gap: 0.45rem;
+  margin: 0;
+  padding: 0.75rem 0.95rem;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.settings-network-mode-pane--snf1 .settings-section-card-title,
+.settings-network-side-pane--snf1 .settings-section-card-title,
+.settings-network-local-pane--snf1 .settings-section-card-title {
+  margin: 0;
+  font-size: 0.88rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.settings-network-local-pane--snf1 {
+  display: grid;
+  gap: 0.45rem;
+  margin: 0;
+  padding: 0.75rem 0.95rem 0.9rem;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+@media (min-width: 960px) {
+  .settings-stage-grid--snf1.settings-stage-grid--network {
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  }
+
+  .settings-section--snf1 .settings-stage-grid--snf1 .settings-stage-grid-secondary {
+    border-inline-start: 1px solid color-mix(in oklch, var(--border) 42%, transparent);
+  }
+}
+
+@media (max-width: 959px) {
+  .settings-stage-grid--snf1.settings-stage-grid--network {
+    grid-template-columns: 1fr;
+  }
+
+  .settings-section--snf1 .settings-stage-grid--snf1 .settings-stage-grid-secondary {
+    border-inline-start: 0;
+    border-top: 1px solid color-mix(in oklch, var(--border) 42%, transparent);
+  }
+}
+
+/* Beat HFR29/SVD3 card wash on SNF1 panes · keep one outer frame only */
+.settings-door-layout--hfr29 .settings-section--snf1 .network-section-summary--snf1,
+.settings-door-layout--hfr29 .settings-section--snf1 .settings-network-mode-pane--snf1,
+.settings-door-layout--hfr29 .settings-section--snf1 .settings-network-side-pane--snf1,
+.settings-door-layout--hfr29 .settings-section--snf1 .settings-network-local-pane--snf1,
+.settings-door-layout--svd3 .settings-section--snf1 .network-section-summary--snf1,
+.settings-door-layout--svd3 .settings-section--snf1 .settings-network-mode-pane--snf1,
+.settings-door-layout--svd3 .settings-section--snf1 .settings-network-side-pane--snf1,
+.settings-door-layout--svd3 .settings-section--snf1 .settings-network-local-pane--snf1 {
+  gap: 0.45rem;
+  padding: 0.75rem 0.95rem;
+  border-radius: 0;
+  box-shadow: none;
+  border: 0;
+  background: transparent;
+}
+
+.settings-door-layout--hfr29 .settings-section--snf1 .network-section-summary--snf1,
+.settings-door-layout--svd3 .settings-section--snf1 .network-section-summary--snf1 {
+  border-bottom: 1px solid color-mix(in oklch, var(--border) 42%, transparent);
+}
+
+.settings-door-layout--svd3 .settings-section--snf1 .settings-network-relay-frame--snf1 {
+  background: color-mix(in oklch, var(--background) 22%, transparent);
+  border-color: color-mix(in oklch, var(--border) 42%, transparent);
+}
+
+.dark .settings-network-relay-frame--snf1 {
+  background: color-mix(in oklch, var(--card) 55%, transparent);
+  border-color: color-mix(in oklch, var(--border) 62%, transparent);
+}
+
+/*
+ * SSD1 — Settings sections densify (Private home · Calls · Search · Data)
+ * Appearance/Privacy rhythm · one composition · lab soak off face · ≠ invent Pass
+ */
+.settings-section--ssd1 {
+  gap: 0.7rem;
+}
+
+.settings-section--ssd1 > [data-testid="settings-private-home-product-header"],
+.settings-section--ssd1 > [data-testid="settings-search-product-header"],
+.settings-section--ssd1 > [data-testid="settings-data-product-header"],
+.settings-section--ssd1 > [data-testid="settings-calls-product-header"] {
+  margin-bottom: 0.15rem;
+  gap: 0.2rem;
+}
+
+.settings-section--ssd1 > [data-testid="settings-calls-lab-soak"] {
+  display: none;
+}
+
+.settings-home-composition--ssd1 {
+  display: grid;
+  gap: 0;
+  width: 100%;
+  min-width: 0;
+  overflow: hidden;
+  border-radius: 0.85rem;
+  border: 1px solid color-mix(in oklch, var(--border) 48%, transparent);
+  background: color-mix(in oklch, var(--card) 42%, transparent);
+  box-shadow: none;
+}
+
+.settings-home-composition--ssd1 > .home-session-door {
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  background: transparent;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  padding: 0.75rem 0.95rem;
+  gap: 0.45rem;
+}
+
+.settings-home-composition--ssd1 .settings-section-card-title {
+  margin: 0;
+  font-size: 0.88rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.settings-home-advanced--ssd1 {
+  display: grid;
+  gap: 0.45rem;
+}
+
+.settings-home-advanced--ssd1 > summary {
+  cursor: pointer;
+  list-style: none;
+  font-size: 0.82rem;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+  color: color-mix(in oklch, var(--muted-foreground) 92%, var(--foreground));
+  padding: 0.15rem 0;
+}
+
+.settings-home-advanced--ssd1 > summary::-webkit-details-marker {
+  display: none;
+}
+
+.settings-home-advanced--ssd1[open] > summary {
+  margin-bottom: 0.25rem;
+  color: var(--foreground);
+}
+
+.settings-home-advanced--ssd1 .push-notifications-panel {
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  background: transparent;
+  padding: 0;
+  gap: 0.45rem;
+}
+
+.settings-section--ssd1 .settings-calls-preference-card {
+  gap: 0.65rem;
+  padding: 0.75rem 0.95rem;
+  border-radius: 0.85rem;
+  box-shadow: none;
+  border-color: color-mix(in oklch, var(--border) 48%, transparent);
+  background: color-mix(in oklch, var(--card) 42%, transparent);
+  backdrop-filter: none;
+}
+
+.settings-section--ssd1 .settings-message-search.settings-section-card,
+.settings-section--ssd1 .settings-open-files.settings-section-card,
+.settings-section--ssd1 .settings-profile-wipe.settings-section-card {
+  gap: 0.55rem;
+  padding: 0.75rem 0.95rem;
+  border-radius: 0.85rem;
+  box-shadow: none;
+  border-color: color-mix(in oklch, var(--border) 48%, transparent);
+  background: color-mix(in oklch, var(--card) 42%, transparent);
+}
+
+.settings-section--ssd1 .settings-message-search .settings-section-card-title {
+  /* Product header already names Search — quieter nested title */
+  font-size: 0.88rem;
+}
+
+.settings-section--ssd1 .settings-rail-row {
+  gap: 0.75rem;
+  align-items: center;
+}
+
+.settings-door-layout--hfr29 .settings-section--ssd1 .home-session-door,
+.settings-door-layout--svd3 .settings-section--ssd1 .home-session-door {
+  box-shadow: none;
+  border-radius: 0;
+  background: transparent;
+}
+
+.dark .settings-home-composition--ssd1 {
+  background: color-mix(in oklch, var(--card) 55%, transparent);
+  border-color: color-mix(in oklch, var(--border) 62%, transparent);
+}
+
+.dark .settings-section--ssd1 .settings-calls-preference-card,
+.dark .settings-section--ssd1 .settings-message-search.settings-section-card,
+.dark .settings-section--ssd1 .settings-open-files.settings-section-card,
+.dark .settings-section--ssd1 .settings-profile-wipe.settings-section-card {
+  background: color-mix(in oklch, var(--card) 55%, transparent);
+  border-color: color-mix(in oklch, var(--border) 62%, transparent);
+}
+
+/*
+ * SCD1 — Settings Continuity densify
+ * Status strip once · Backup + Account sync one frame · Devices/Pair flush · ≠ invent Pass
+ */
+.settings-section--scd1 {
+  gap: 0.7rem;
+}
+
+.settings-section--scd1 > [data-testid="settings-continuity-product-header"] {
+  margin-bottom: 0.15rem;
+  gap: 0.2rem;
+}
+
+.continuity-door--scd1.continuity-door--embedded {
+  display: grid;
+  gap: 0.65rem;
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.continuity-door--scd1 .continuity-summary-strip {
+  margin: 0;
+  padding: 0.65rem 0.9rem;
+  border-radius: 0.85rem;
+  border: 1px solid color-mix(in oklch, var(--border) 48%, transparent);
+  background: color-mix(in oklch, var(--card) 42%, transparent);
+  box-shadow: none;
+  backdrop-filter: none;
+}
+
+.continuity-door--scd1 .continuity-scope-nav {
+  margin: 0;
+  padding: 0.2rem;
+  gap: 0.2rem;
+  width: fit-content;
+  max-width: 100%;
+  border: 1px solid color-mix(in oklch, var(--border) 48%, transparent);
+  border-radius: 999px;
+  border-bottom: 1px solid color-mix(in oklch, var(--border) 48%, transparent);
+  background: color-mix(in oklch, var(--muted, #a1a1aa) 12%, transparent);
+}
+
+.continuity-door--scd1 .continuity-scope-chip {
+  border-radius: 999px;
+  padding: 0.35rem 0.85rem;
+  font-size: 0.8rem;
+}
+
+.continuity-door--scd1 .continuity-scope-chip-active {
+  background: var(--primary);
+  color: var(--primary-foreground);
+}
+
+.continuity-backup-composition--scd1 {
+  display: grid;
+  gap: 0;
+  width: 100%;
+  min-width: 0;
+  overflow: hidden;
+  border-radius: 0.85rem;
+  border: 1px solid color-mix(in oklch, var(--border) 48%, transparent);
+  background: color-mix(in oklch, var(--card) 42%, transparent);
+  box-shadow: none;
+}
+
+.continuity-backup-composition--scd1 > .continuity-backup-card,
+.continuity-backup-composition--scd1 > .continuity-account-sync-card,
+.continuity-backup-composition--scd1 > [data-testid="continuity-empty-state"],
+.continuity-backup-composition--scd1 > .continuity-empty-state {
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  background: transparent;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  padding: 0.75rem 0.95rem;
+  gap: 0.5rem;
+  animation: none;
+}
+
+.continuity-backup-composition--scd1 > .continuity-backup-card {
+  border-bottom: 1px solid color-mix(in oklch, var(--border) 42%, transparent);
+}
+
+.continuity-backup-composition--scd1 .continuity-backup-card-header h3,
+.continuity-backup-composition--scd1 .continuity-account-sync-header h3 {
+  margin: 0;
+  font-size: 0.88rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.continuity-door--scd1 .continuity-devices-panel,
+.continuity-door--scd1 .continuity-pair-panel,
+.continuity-door--scd1 [data-testid="continuity-m5-registry"],
+.continuity-door--scd1 [data-testid="continuity-pair-panel"] {
+  display: grid;
+  gap: 0.55rem;
+  margin: 0;
+  padding: 0.75rem 0.95rem;
+  border-radius: 0.85rem;
+  border: 1px solid color-mix(in oklch, var(--border) 48%, transparent);
+  background: color-mix(in oklch, var(--card) 42%, transparent);
+  box-shadow: none;
+}
+
+.continuity-door--scd1 .continuity-devices-panel h3,
+.continuity-door--scd1 .continuity-pair-panel h3 {
+  margin: 0;
+  font-size: 0.88rem;
+  font-weight: 700;
+}
+
+.dark .continuity-door--scd1 .continuity-summary-strip,
+.dark .continuity-backup-composition--scd1,
+.dark .continuity-door--scd1 .continuity-devices-panel,
+.dark .continuity-door--scd1 .continuity-pair-panel,
+.dark .continuity-door--scd1 [data-testid="continuity-m5-registry"] {
+  background: color-mix(in oklch, var(--card) 55%, transparent);
+  border-color: color-mix(in oklch, var(--border) 62%, transparent);
+}
+
+/*
+ * SAN1 — Settings Account migrate (Notifications + Security)
+ * Donor cues · remaster IA · flush composition · ≠ invent Pass / push delivery / Tor Verified
+ */
+.settings-section--san1 {
+  gap: 0.7rem;
+}
+
+.settings-section--san1 > [data-testid="settings-notifications-product-header"],
+.settings-section--san1 > [data-testid="settings-security-product-header"] {
+  margin-bottom: 0.15rem;
+  gap: 0.2rem;
+}
+
+.settings-notifications-composition--san1 {
+  display: grid;
+  gap: 0;
+  width: 100%;
+  min-width: 0;
+  overflow: hidden;
+  border-radius: 0.85rem;
+  border: 1px solid color-mix(in oklch, var(--border) 48%, transparent);
+  background: color-mix(in oklch, var(--card) 42%, transparent);
+  box-shadow: none;
+}
+
+.settings-notifications-composition--san1 > .notification-preferences-panel,
+.settings-notifications-composition--san1 > .settings-notifications-advanced {
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  background: transparent;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  padding: 0.75rem 0.95rem;
+  gap: 0.45rem;
+}
+
+.settings-notifications-composition--san1 > .notification-preferences-panel {
+  border-bottom: 1px solid color-mix(in oklch, var(--border) 42%, transparent);
+}
+
+.settings-notifications-composition--san1 > .notification-preferences-panel:last-child {
+  border-bottom: 0;
+}
+
+.settings-notifications-advanced--san1 {
+  display: grid;
+  gap: 0.45rem;
+}
+
+.settings-notifications-advanced--san1 > summary {
+  cursor: pointer;
+  list-style: none;
+  font-size: 0.82rem;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+  color: color-mix(in oklch, var(--muted-foreground) 92%, var(--foreground));
+  padding: 0.15rem 0;
+}
+
+.settings-notifications-advanced--san1 > summary::-webkit-details-marker {
+  display: none;
+}
+
+.settings-notifications-advanced--san1[open] > summary {
+  margin-bottom: 0.25rem;
+  color: var(--foreground);
+}
+
+.settings-notifications-advanced--san1 .push-notifications-panel {
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  background: transparent;
+  padding: 0;
+  gap: 0.45rem;
+}
+
+.settings-security-panel--san1 {
+  display: grid;
+  gap: 0.65rem;
+  width: 100%;
+  min-width: 0;
+}
+
+.settings-security-panel--san1 .settings-section-card {
+  gap: 0.55rem;
+  padding: 0.75rem 0.95rem;
+  border-radius: 0.85rem;
+  box-shadow: none;
+  border-color: color-mix(in oklch, var(--border) 48%, transparent);
+  background: color-mix(in oklch, var(--card) 42%, transparent);
+  backdrop-filter: none;
+}
+
+.settings-security-fingerprint-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.settings-security-fingerprint-copy {
+  display: grid;
+  gap: 0.2rem;
+  min-width: 0;
+}
+
+.settings-security-fingerprint-copy code {
+  font-size: 0.82rem;
+  word-break: break-all;
+  color: var(--foreground);
+}
+
+.settings-security-verified,
+.settings-security-lock-status {
+  margin: 0;
+  font-size: 0.84rem;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+  color: var(--foreground);
+}
+
+.dark .settings-notifications-composition--san1,
+.dark .settings-security-panel--san1 .settings-section-card {
+  background: color-mix(in oklch, var(--card) 55%, transparent);
+  border-color: color-mix(in oklch, var(--border) 62%, transparent);
 }

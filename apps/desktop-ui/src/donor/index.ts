@@ -5,6 +5,7 @@
 
 export {
   SidebarListChromeView,
+  type SidebarChatListMode,
   type SidebarListChromeTab,
   type SidebarListChromeViewProps,
 } from "./SidebarListChromeView";
@@ -19,7 +20,33 @@ export {
 export {
   SettingsDoorLayout,
   type SettingsDoorLayoutProps,
+  type SettingsDoorNarrowPane,
 } from "./SettingsDoorLayout";
+export {
+  SettingsSectionGlyph,
+  type SettingsSectionGlyphProps,
+} from "./SettingsSectionGlyph";
+export {
+  SettingsSectionNavSurface,
+  type SettingsSectionNavGroup,
+  type SettingsSectionNavSurfaceProps,
+} from "./SettingsSectionNavSurface";
+export {
+  SettingsSectionPanelSurface,
+  type SettingsSectionPanelSurfaceProps,
+} from "./SettingsSectionPanelSurface";
+export {
+  SettingsCallsPreferenceCard,
+  type SettingsCallsPreferenceCardProps,
+} from "./SettingsCallsPreferenceCard";
+export {
+  SettingsCallsHistorySurface,
+  type SettingsCallsHistorySurfaceProps,
+} from "./SettingsCallsHistorySurface";
+export {
+  SettingsCallsRecordRow,
+  type SettingsCallsRecordRowProps,
+} from "./SettingsCallsRecordRow";
 export {
   MediaGalleryOverlayView,
   mediaGalleryKindFromMime,
@@ -42,6 +69,10 @@ export {
   type HydrateMediaGalleryPreviewsResult,
 } from "./hydrate-media-gallery-previews";
 export {
+  hydrateThreadAttachmentPreviews,
+  type HydrateThreadAttachmentPreviewsResult,
+} from "./hydrate-thread-attachment-previews";
+export {
   ThreadJumpChipStack,
   type ThreadJumpChipStackProps,
 } from "./ThreadJumpChipStack";
@@ -59,6 +90,55 @@ export {
   type ConversationRowSurfaceDensity,
   type ConversationRowSurfaceProps,
 } from "./ConversationRowSurface";
+export { formatConversationRowPresenceDetail } from "./format-conversation-row-presence-detail";
+export {
+  MessagingListFooterSurface,
+  type MessagingListFooterSurfaceProps,
+} from "./MessagingListFooterSurface";
+export {
+  TrustContactRowSurface,
+  type TrustContactRowSurfaceProps,
+} from "./TrustContactRowSurface";
+export {
+  GroupRoomRowSurface,
+  type GroupRoomRowSurfaceProps,
+} from "./GroupRoomRowSurface";
+export {
+  GroupsDirectoryChromeSurface,
+  type GroupsDirectoryChromeSurfaceProps,
+} from "./GroupsDirectoryChromeSurface";
+export {
+  TrustDirectoryChromeSurface,
+  type TrustDirectoryChromeSurfaceProps,
+  type TrustDirectoryScope,
+} from "./TrustDirectoryChromeSurface";
+export {
+  NetworkDirectoryChromeSurface,
+  type NetworkDirectoryChromeSurfaceProps,
+  type NetworkDirectoryScope,
+} from "./NetworkDirectoryChromeSurface";
+export {
+  LayoutViewToggle,
+  type LayoutViewMode,
+  type LayoutViewToggleProps,
+} from "./LayoutViewToggle";
+export {
+  DiscoverySearchSurface,
+  type DiscoverySearchSurfaceProps,
+} from "./DiscoverySearchSurface";
+export {
+  DiscoverySearchHistorySurface,
+  type DiscoverySearchHistorySurfaceProps,
+} from "./DiscoverySearchHistorySurface";
+export {
+  InvitationComposerSurface,
+  type InvitationComposerSurfaceProps,
+} from "./InvitationComposerSurface";
+export {
+  ProfilesPickerSurface,
+  type ProfilesPickerCard,
+  type ProfilesPickerSurfaceProps,
+} from "./ProfilesPickerSurface";
 export {
   ThreadHeaderBar,
   type ThreadHeaderBarProps,
@@ -84,11 +164,26 @@ export {
   type MessageSearchHitsListProps,
 } from "./MessageSearchHitsList";
 export {
+  ThreadHistorySearchSurface,
+  type ThreadHistorySearchHit,
+  type ThreadHistorySearchSurfaceProps,
+} from "./ThreadHistorySearchSurface";
+export {
+  matchThreadHistorySearch,
+  type ThreadHistorySearchMatch,
+  type ThreadHistorySearchableMessage,
+} from "./thread-history-search-match";
+export {
   ProductDoorsRail,
   type ProductDoorsRailDoor,
   type ProductDoorsRailDoorId,
   type ProductDoorsRailProps,
 } from "./ProductDoorsRail";
+export {
+  ShellNavIcon,
+  type ShellNavIconId,
+  type ShellNavIconProps,
+} from "./ShellNavIcon";
 export {
   PresenceLabelSurface,
   type PresenceLabelSurfaceProps,
@@ -114,6 +209,18 @@ export {
   ComposerQuickEmojiSurface,
   type ComposerQuickEmojiSurfaceProps,
 } from "./ComposerQuickEmojiSurface";
+export {
+  ComposerAnchoredFloat,
+  type ComposerAnchoredFloatProps,
+} from "./ComposerAnchoredFloat";
+export {
+  ComposerOfflineEmojiPicker,
+  type ComposerOfflineEmojiPickerProps,
+} from "./ComposerOfflineEmojiPicker";
+export {
+  ComposerVoiceNoteSurface,
+  type ComposerVoiceNoteSurfaceProps,
+} from "./ComposerVoiceNoteSurface";
 export {
   ComposerPendingAttachmentsSurface,
   type ComposerPendingAttachmentItem,

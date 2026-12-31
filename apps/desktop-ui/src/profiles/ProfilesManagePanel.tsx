@@ -122,7 +122,8 @@ export function ProfilesManagePanel(props: ProfilesManagePanelProps) {
         data-testid="profiles-manage-sip1"
         data-sip1={SETTINGS_IDENTITY_POLISH_WAVE1_STAMP}
         data-pb8v1={PRE_BETA8_VISUAL_PORT_STAMP}
-        data-obscur-visual={`${SETTINGS_IDENTITY_POLISH_WAVE1_STAMP} ${PRE_BETA8_VISUAL_PORT_STAMP}`}
+        data-obscur-visual={S4_VISUAL_STAMP}
+        data-sip1-visual={`${SETTINGS_IDENTITY_POLISH_WAVE1_STAMP} ${PRE_BETA8_VISUAL_PORT_STAMP}`}
       >
       <div className="profiles-manage-toolbar" data-testid="profiles-manage-toolbar">
         <p className="muted profiles-manage-honesty" data-testid="profiles-manage-honesty">
@@ -171,9 +172,15 @@ export function ProfilesManagePanel(props: ProfilesManagePanelProps) {
               return;
             }
             void run(async () => {
-              await props.ports.createProfile(createLabel);
+              const { openFreshProfileWindowForAccount } = await import(
+                "../account-window-isolation-ai1"
+              );
+              await openFreshProfileWindowForAccount({
+                label: createLabel,
+                profilesStorePorts: props.ports,
+              });
               setCreateLabel("");
-            }, "Profile created");
+            }, "New profile window opened");
           }}
         />
         <Button
@@ -183,12 +190,18 @@ export function ProfilesManagePanel(props: ProfilesManagePanelProps) {
           data-testid="profiles-manage-create-submit"
           onClick={() => {
             void run(async () => {
-              await props.ports.createProfile(createLabel);
+              const { openFreshProfileWindowForAccount } = await import(
+                "../account-window-isolation-ai1"
+              );
+              await openFreshProfileWindowForAccount({
+                label: createLabel,
+                profilesStorePorts: props.ports,
+              });
               setCreateLabel("");
-            }, "Profile created");
+            }, "New profile window opened");
           }}
         >
-          Create
+          Create & open
         </Button>
       </div>
 

@@ -38,7 +38,8 @@ describe("human-first-remaster HFR1 · stranger lab-chrome demotion · ≠ Pass 
     expect(css).toContain('[data-demo-face="true"] [data-lab-soak-panel="true"]');
     expect(css).toMatch(/HFR1/);
     const settings = readText("apps/desktop-ui/src/settings/SettingsDoor.tsx");
-    expect(settings).toContain("Lab and operator tools stay hidden");
+    // HFR9 owns Settings door lede · human product copy retained
+    expect(settings).toContain("HUMAN_FIRST_HFR9_SETTINGS_LEDE");
     expect(settings).not.toMatch(/Soft L3 paused · Continuity Pass not claimed/);
     const trust = readText("apps/desktop-ui/src/trust/TrustDoor.tsx");
     expect(trust).toContain("People you trust live here");

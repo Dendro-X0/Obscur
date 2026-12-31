@@ -1,8 +1,15 @@
+import type { HostEnginePort } from "@obscur/engine-contracts";
 import {
+  createHostPrivateDcEnvelopeDeliver,
   sendPrivateDcHomeEnvelope,
   type DeliverHomeEnvelope,
   type PrivateDcHomeSession,
+  type PrivateDcPublishRelayFn,
 } from "@obscur/private-trust-engine";
+import {
+  createNativeTransportStorePorts,
+  type TransportStorePorts,
+} from "../transport";
 import { createFailClosedHomeEnvelopeDeliver } from "./fail-closed-home-deliver";
 
 /**
@@ -95,9 +102,18 @@ export const clearVitePrivateDcSession = (profileId: string): void => {
   window.localStorage.removeItem(getVitePrivateDcSessionStorageKey(profileId));
 };
 
+/**
+ * Cut 4.4 / K5e / K67 — H-dc deliver.
+ * When TransportStore or host is present (native), publish via TransportStorePorts.
+ * Browser/lab without host keeps fetch `sendPrivateDcHomeEnvelope`.
+ */
 export const createViteHomeEnvelopeDeliver = (params: Readonly<{
   profileId: string;
   fetchImpl?: typeof fetch;
+  host?: HostEnginePort | null;
+  windowLabel?: string;
+  /** K67 — optional injected TransportStore publish (tests / composition). */
+  transportStore?: Pick<TransportStorePorts, "publishRelayEvent">;
 }>): DeliverHomeEnvelope => {
   const session = readVitePrivateDcSession(params.profileId);
   if (!session) {
@@ -105,6 +121,32 @@ export const createViteHomeEnvelopeDeliver = (params: Readonly<{
       "Vite H-dc session missing — set OBSCUR_PRIVATE_DC_BASE_URL or localStorage session",
     );
   }
+
+  const publishFromStore = (
+    store: Pick<TransportStorePorts, "publishRelayEvent">,
+  ): PrivateDcPublishRelayFn => async (publishParams) => store.publishRelayEvent(publishParams);
+
+  if (params.transportStore) {
+    return createHostPrivateDcEnvelopeDeliver({
+      publish: publishFromStore(params.transportStore),
+      homeBaseUrls: [session.baseUrl],
+      bearerToken: session.bearerToken,
+    });
+  }
+
+  if (params.host) {
+    const store = createNativeTransportStorePorts({
+      host: params.host,
+      profileId: params.profileId,
+      windowLabel: params.windowLabel,
+    });
+    return createHostPrivateDcEnvelopeDeliver({
+      publish: publishFromStore(store),
+      homeBaseUrls: [session.baseUrl],
+      bearerToken: session.bearerToken,
+    });
+  }
+
   const fetchImpl = params.fetchImpl ?? fetch;
   return async (deliverParams) => {
     const ack = await sendPrivateDcHomeEnvelope(session, deliverParams, fetchImpl);

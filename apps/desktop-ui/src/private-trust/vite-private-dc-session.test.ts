@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
+import type { EngineInvokeRequest, HostEnginePort } from "@obscur/engine-contracts";
 import { sendPrivateDcHomeEnvelope } from "@obscur/private-trust-engine";
 import {
   clearVitePrivateDcSession,
@@ -79,4 +80,110 @@ describe("Cut 4.4 vite private-dc session", () => {
     expect(ack.id).toBe("home-ack");
     expect(ack.status).toBe("accepted");
   });
+
+  it("K5e/K67 prefers TransportStore publish when host is provided", async () => {
+    const profileId = `host-${Date.now()}`;
+    const store = new Map<string, string>();
+    vi.stubGlobal("window", {
+      localStorage: {
+        getItem: (key: string) => store.get(key) ?? null,
+        setItem: (key: string, value: string) => {
+          store.set(key, value);
+        },
+        removeItem: (key: string) => {
+          store.delete(key);
+        },
+      },
+    });
+    writeVitePrivateDcSession(profileId, {
+      baseUrl: "http://127.0.0.1:8791",
+      bearerToken: "tok",
+    });
+    const invoke = vi.fn(async (request: EngineInvokeRequest) => {
+      expect(request.method).toBe("publishRelayEvent");
+      const payload = request.payload as Record<string, unknown>;
+      expect(payload.carrier).toBe("private_dc");
+      expect(payload.bearerToken).toBe("tok");
+      expect(payload.relayUrls).toEqual(["http://127.0.0.1:8791"]);
+      return {
+        ok: true,
+        data: {
+          success: true,
+          successCount: 1,
+          totalRelays: 1,
+          quorumRequired: 1,
+          metQuorum: true,
+          results: [{ relayUrl: "http://127.0.0.1:8791", success: true }],
+          failures: [],
+          correlationId: "home-host-1",
+          carrier: "private_dc",
+        },
+      };
+    });
+    const host: HostEnginePort = {
+      invoke: async (request) => invoke(request),
+      getSnapshot: async (engine, scope) => ({
+        engine,
+        scope,
+        phase: "ready",
+        revision: 1,
+      }),
+      subscribe: () => () => undefined,
+    };
+    const deliver = createViteHomeEnvelopeDeliver({ profileId, host });
+    const ack = await deliver({
+      conversationId: "peer",
+      envelope: "sealed",
+      clientMessageId: "c1",
+    });
+    expect(ack.id).toBe("home-host-1");
+    expect(invoke).toHaveBeenCalledOnce();
+  });
+
+  it("K67 accepts injected TransportStore publish without host builders", async () => {
+    const profileId = `store-${Date.now()}`;
+    const mem = new Map<string, string>();
+    vi.stubGlobal("window", {
+      localStorage: {
+        getItem: (key: string) => mem.get(key) ?? null,
+        setItem: (key: string, value: string) => {
+          mem.set(key, value);
+        },
+        removeItem: (key: string) => {
+          mem.delete(key);
+        },
+      },
+    });
+    writeVitePrivateDcSession(profileId, {
+      baseUrl: "http://127.0.0.1:8791",
+      bearerToken: "tok",
+    });
+    const publishRelayEvent = vi.fn(async (params) => {
+      expect(params.carrier).toBe("private_dc");
+      expect(params.bearerToken).toBe("tok");
+      return {
+        success: true,
+        successCount: 1,
+        totalRelays: 1,
+        quorumRequired: 1,
+        metQuorum: true,
+        results: [],
+        failures: [],
+        correlationId: "home-store-1",
+        carrier: "private_dc" as const,
+      };
+    });
+    const deliver = createViteHomeEnvelopeDeliver({
+      profileId,
+      transportStore: { publishRelayEvent },
+    });
+    const ack = await deliver({
+      conversationId: "peer",
+      envelope: "sealed",
+      clientMessageId: "c1",
+    });
+    expect(ack.id).toBe("home-store-1");
+    expect(publishRelayEvent).toHaveBeenCalledOnce();
+  });
 });
+

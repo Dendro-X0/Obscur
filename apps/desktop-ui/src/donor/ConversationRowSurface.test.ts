@@ -23,5 +23,25 @@ describe("ConversationRowSurface", () => {
     expect(html).toContain("Pinned · Alice");
     expect(html).toContain("hello");
     expect(html).toContain(">3<");
+    expect(html).toContain("rounded-xl border");
+    expect(html).not.toContain("border-primary");
+  });
+
+  it("renders presence status + viewed activity crumb", () => {
+    const html = renderToStaticMarkup(
+      createElement(ConversationRowSurface, {
+        id: "c2",
+        label: "Bob",
+        preview: "hi",
+        selected: false,
+        onSelect: vi.fn(),
+        presenceTone: "away",
+        presenceDetail: "Viewed 1h ago",
+      }),
+    );
+    expect(html).toContain("data-testid=\"conversation-row-presence-status\"");
+    expect(html).toContain("AWAY");
+    expect(html).toContain("data-testid=\"conversation-row-presence-detail\"");
+    expect(html).toContain("Viewed 1h ago");
   });
 });

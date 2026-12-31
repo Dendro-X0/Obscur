@@ -1,14 +1,37 @@
 import { Fragment, useCallback, useEffect, useRef, useState, type ChangeEvent } from "react";
 import { Button } from "@dweb/ui-kit/button";
+import { toast } from "@dweb/ui-kit/toast";
 import { copyMessagePlaintext } from "../private-trust/copy-message-plaintext";
 import type { ContinuityPorts } from "./ports";
 import { describeContinuityPeerPairingHonesty } from "./continuity-peer-pairing-honesty";
 import { CONTINUITY_TIER_LABELS } from "./continuity-tiers";
+import { ContinuityAccountSyncCard } from "./ContinuityAccountSyncCard";
+import { ContinuityBackupCard } from "./ContinuityBackupCard";
+import { ContinuityDeviceDeltaCard } from "./ContinuityDeviceDeltaCard";
+import { ContinuityDeviceRow } from "./ContinuityDeviceRow";
 import { ContinuityEmptyState } from "./ContinuityEmptyState";
 import { ContinuityLiveRestoreL3ReadinessPanel } from "./ContinuityLiveRestoreL3ReadinessPanel";
 import { ContinuityPassReadinessPanel } from "./ContinuityPassReadinessPanel";
 import { ContinuityProductHeader } from "./ContinuityProductHeader";
+import { ContinuityScopeNav } from "./ContinuityScopeNav";
 import { ContinuitySummaryStrip } from "./ContinuitySummaryStrip";
+import type { AccountSpineSyncPorts } from "../account-sync/ports";
+import {
+  HUMAN_FIRST_HFR20_STAMP,
+  type ContinuityScopeId,
+} from "../human-first-remaster-hfr20";
+import { useRemasterI18n } from "../i18n";
+import { RemasterBusyProgress } from "../shell/RemasterBusyProgress";
+import { UI_UX_WRAP_WAVE1_STAMP } from "../ui-ux-wrap-wave1";
+import { ACCOUNT_SPINE_CONTINUITY_AS3_STAMP } from "../account-spine-continuity-as3";
+import {
+  ACCOUNT_SPINE_SYNC_AS4_STAMP,
+  ACCOUNT_SPINE_SYNC_AS4B_STAMP,
+} from "../account-spine-sync-as4";
+import { AS4B_CONFLICT_POLICY_ID } from "../account-sync/as4b-conflict-policy";
+import { PRE_BETA8_VISUAL_PORT_STAMP } from "../pre-beta8-visual-port";
+import { STRANGER_FIRST_IMPRESSION_WAVE5_STAMP } from "../stranger-first-impression-wave5-continuity";
+import { SETTINGS_CONTINUITY_DENSIFY_SCD1_STAMP } from "../settings/settings-continuity-densify-scd1";
 
 /**
  * Cut 7–15 / OB4 / PD6 — Continuity product door (methods available ≠ Continuity Pass).
@@ -24,9 +47,18 @@ declare global {
 
 export type ContinuityDoorProps = Readonly<{
   ports: ContinuityPorts;
+  /** AS4b — Plane A account-state sync · claimable false. */
+  accountSyncPorts?: AccountSpineSyncPorts;
+  /** Hosted inside Settings · skip standalone product-door chrome. */
+  embedded?: boolean;
+  /** U-demo — remaster stranger demo face. */
+  demoFace?: boolean;
 }>;
 
 export function ContinuityDoor(props: ContinuityDoorProps) {
+  const { t } = useRemasterI18n();
+  const embedded = props.embedded === true;
+  const strangerFace = props.demoFace === true;
   useEffect(() => {
     window.__OBSCUR_CONTINUITY_PORTS__ = props.ports;
     return () => {
@@ -38,6 +70,12 @@ export function ContinuityDoor(props: ContinuityDoorProps) {
 
   const [status, setStatus] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [continuityScope, setContinuityScope] = useState<ContinuityScopeId>("backup");
+  useEffect(() => {
+    if (strangerFace && continuityScope === "lab") {
+      setContinuityScope("backup");
+    }
+  }, [strangerFace, continuityScope]);
   const [continuityPassphrase, setContinuityPassphrase] = useState("");
   const [devicePassphrase, setDevicePassphrase] = useState("");
   const [transferOfferJson, setTransferOfferJson] = useState("");
@@ -76,8 +114,11 @@ export function ContinuityDoor(props: ContinuityDoorProps) {
   });
 
   const focusExport = useCallback(() => {
-    passphraseRef.current?.focus();
-    passphraseRef.current?.scrollIntoView({ block: "nearest" });
+    setContinuityScope("backup");
+    queueMicrotask(() => {
+      passphraseRef.current?.focus();
+      passphraseRef.current?.scrollIntoView({ block: "nearest" });
+    });
   }, []);
 
   const refreshLinkedDevices = () => {
@@ -184,9 +225,66 @@ export function ContinuityDoor(props: ContinuityDoorProps) {
         continuityPassphrase,
         devicePassphrase: devicePassphrase.trim() || undefined,
       });
-      setStatus(result.ok
-        ? `Export ok · honesty=${result.honesty}`
-        : (result.error ?? result.reasonCode ?? "Export refused"));
+      if (result.ok) {
+        setStatus(`Export ok · honesty=${result.honesty}`);
+        toast.success("Backup exported on this device", { title: "Continuity" });
+      } else {
+        const detail = result.error ?? result.reasonCode ?? "Export refused";
+        setStatus(detail);
+        toast.error(detail, { title: "Export failed" });
+      }
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const onPublishAccountState = async () => {
+    if (!props.accountSyncPorts) {
+      setStatus("Account sync ports unavailable · claimable false");
+      return;
+    }
+    setBusy(true);
+    setStatus(null);
+    try {
+      const result = await props.accountSyncPorts.publishAccountState({
+        continuityPassphrase,
+        devicePassphrase: devicePassphrase.trim() || undefined,
+      });
+      const detail = result.ok
+        ? `Account state publish · ${result.carrier} · claimable=false · ${result.eventId ?? result.homeBackupId ?? "ok"}`
+        : (result.error ?? result.reasonCode ?? "Account sync publish refused");
+      setStatus(detail);
+      if (result.ok) {
+        toast.success("Account state published", { title: "Account sync" });
+      } else {
+        toast.error(detail, { title: "Account sync" });
+      }
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const onRestoreAccountState = async () => {
+    if (!props.accountSyncPorts) {
+      setStatus("Account sync ports unavailable · claimable false");
+      return;
+    }
+    setBusy(true);
+    setStatus(null);
+    try {
+      const result = await props.accountSyncPorts.restoreAccountState({
+        continuityPassphrase,
+        devicePassphrase: devicePassphrase.trim() || undefined,
+      });
+      const detail = result.ok
+        ? `Account state restore · ${result.carrier} · claimable=false`
+        : (result.error ?? result.reasonCode ?? "Account sync restore refused");
+      setStatus(detail);
+      if (result.ok) {
+        toast.success("Account state restored", { title: "Account sync" });
+      } else {
+        toast.error(detail, { title: "Account sync" });
+      }
     } finally {
       setBusy(false);
     }
@@ -215,9 +313,14 @@ export function ContinuityDoor(props: ContinuityDoorProps) {
       const result = await props.ports.restoreSealedSnapshotFromHome({
         continuityPassphrase,
       });
-      setStatus(result.ok
-        ? `Home restore ok · honesty=${result.honesty}`
-        : (result.error ?? result.reasonCode ?? "Home restore refused"));
+      if (result.ok) {
+        setStatus(`Home restore ok · honesty=${result.honesty}`);
+        toast.success("Home restore finished on this device", { title: "Continuity" });
+      } else {
+        const detail = result.error ?? result.reasonCode ?? "Home restore refused";
+        setStatus(detail);
+        toast.error(detail, { title: "Restore failed" });
+      }
     } finally {
       setBusy(false);
     }
@@ -358,120 +461,130 @@ export function ContinuityDoor(props: ContinuityDoorProps) {
   };
 
   return (
-    <section className="continuity-door product-door product-door-surface" data-testid="continuity-door" data-obscur-visual="v6">
-      <ContinuityProductHeader />
+    <section
+      className={
+        embedded
+          ? `continuity-door continuity-door--embedded continuity-door--sfi5 continuity-door--pb8v1 continuity-door--${SETTINGS_CONTINUITY_DENSIFY_SCD1_STAMP}${strangerFace ? " continuity-door--stranger" : ""}`
+          : `continuity-door continuity-door--sfi5 continuity-door--pb8v1 product-door product-door-surface${strangerFace ? " continuity-door--stranger" : ""}`
+      }
+      data-testid="continuity-door"
+      data-as3={ACCOUNT_SPINE_CONTINUITY_AS3_STAMP}
+      data-as4={ACCOUNT_SPINE_SYNC_AS4_STAMP}
+      data-as4b={ACCOUNT_SPINE_SYNC_AS4B_STAMP}
+      data-as4b-conflict-policy={AS4B_CONFLICT_POLICY_ID}
+      data-sfi5={STRANGER_FIRST_IMPRESSION_WAVE5_STAMP}
+      data-pb8v1={PRE_BETA8_VISUAL_PORT_STAMP}
+      data-scd1={embedded ? SETTINGS_CONTINUITY_DENSIFY_SCD1_STAMP : undefined}
+      data-stranger-first={strangerFace ? "true" : "false"}
+      data-continuity-embedded={embedded ? "true" : "false"}
+      data-obscur-visual={`${HUMAN_FIRST_HFR20_STAMP} ${UI_UX_WRAP_WAVE1_STAMP} ${STRANGER_FIRST_IMPRESSION_WAVE5_STAMP} ${PRE_BETA8_VISUAL_PORT_STAMP}${embedded ? ` ${SETTINGS_CONTINUITY_DENSIFY_SCD1_STAMP}` : ""}`}
+      data-uxw1={UI_UX_WRAP_WAVE1_STAMP}
+      data-busy={busy ? "true" : "false"}
+    >
+      {embedded ? null : <ContinuityProductHeader />}
+      {busy ? (
+        <RemasterBusyProgress
+          indeterminate
+          label="Working on this device…"
+          testId="continuity-busy-progress"
+        />
+      ) : null}
       <ContinuitySummaryStrip
         honesty={honesty}
         linkedDeviceCount={linkedDevices.length}
         presentTierCount={inventory.tiersPresent.length}
       />
-      {honesty === "empty" ? (
-        <ContinuityEmptyState
-          onFocusExport={focusExport}
-          exportAvailable={typeof props.ports.exportSealedSnapshot === "function"}
-        />
-      ) : null}
 
-      <header className="continuity-door-header">
-        <h2 data-testid="continuity-door-title">Continuity</h2>
-        <p className="continuity-door-sub" data-testid="continuity-door-sub">
-          Move this account between devices — unlock does not restore a wiped PC; use export,
-          pairing, or restore here.
-        </p>
+      {embedded ? (
+        <h3 className="sr-only" data-testid="continuity-door-title">{t("continuity.title")}</h3>
+      ) : (
+        <header className="continuity-door-header" data-door-duplicate-header="true" data-lab-soak-panel="true">
+          <h2 data-testid="continuity-door-title">{t("continuity.title")}</h2>
+          <p className="continuity-door-sub" data-testid="continuity-door-sub">
+            {t("continuity.sub")}
+          </p>
         </header>
-      <p className="continuity-honesty" data-testid="continuity-honesty">
-        Status: <strong data-testid="continuity-honesty-value">{honesty}</strong>
-        {" "}(empty | restoring | partial | full)
-      </p>
-      <ContinuityPassReadinessPanel ports={props.ports} />
-      <ContinuityLiveRestoreL3ReadinessPanel />
-      <ul className="continuity-tiers">
-        {inventory.tiersPresent.map((tier) => (
-          <Fragment key={tier}>
-            <li data-testid="continuity-tier-row">{tier}: {CONTINUITY_TIER_LABELS[tier]}</li>
-          </Fragment>
-        ))}
-        {inventory.missingRequiredTiers.length > 0 ? (
-          <li data-testid="continuity-missing-tiers">
-            Missing C0: {inventory.missingRequiredTiers.join(", ")}
-            {" "}
+      )}
 
-          </li>
-        ) : null}
-      </ul>
-      <div className="continuity-secrets">
-        <label data-testid="continuity-passphrase-label">
-          Continuity passphrase
-          <input
-            ref={passphraseRef}
-            type="password"
-            autoComplete="new-password"
-            data-testid="continuity-passphrase"
-            value={continuityPassphrase}
-            disabled={busy}
-            onChange={(event) => setContinuityPassphrase(event.target.value)}
-          />
-        </label>
-        <label data-testid="continuity-device-password-label">
-          Device password (export unwrap; optional if same)
-          <input
-            type="password"
-            autoComplete="current-password"
-            data-testid="continuity-device-passphrase"
-            value={devicePassphrase}
-            disabled={busy}
-            onChange={(event) => setDevicePassphrase(event.target.value)}
-          />
-        </label>
-        </div>
-      <div className="continuity-actions">
-        <button type="button" disabled={busy} data-testid="continuity-export" onClick={() => void onExport()}>
-          Export sealed snapshot
-        </button>
+      <ContinuityScopeNav
+        active={continuityScope}
+        disabled={busy}
+        deviceCount={linkedDevices.length}
+        onChange={setContinuityScope}
+        hideLab={strangerFace}
+      />
 
-        <button type="button" disabled={busy} data-testid="continuity-import" onClick={onImportClick}>
-          Import sealed snapshot
-        </button>
-
-        <button
-          type="button"
-          disabled={busy}
-          data-testid="continuity-publish-home"
-          onClick={() => void onPublishHome()}
+      {continuityScope === "backup" ? (
+        <div
+          className={embedded
+            ? `continuity-backup-composition continuity-backup-composition--${SETTINGS_CONTINUITY_DENSIFY_SCD1_STAMP}`
+            : undefined}
+          data-testid={embedded ? "continuity-backup-composition" : undefined}
+          data-scd1={embedded ? SETTINGS_CONTINUITY_DENSIFY_SCD1_STAMP : undefined}
         >
-          Publish to private home
-        </button>
-
-        <button
-          type="button"
-          disabled={busy}
-          data-testid="continuity-restore-home"
-          onClick={() => void onRestoreHome()}
-        >
-          Restore from private home
-        </button>
-
-        <button
-          type="button"
-          disabled={busy}
-          data-testid="continuity-m4-create-offer"
-          onClick={() => void onCreateTransferOffer()}
-        >
-          Create device transfer offer
-        </button>
-
-        <input
-          ref={fileInputRef}
-          type="file"
-          accept="application/json,.json"
-          hidden
-          data-testid="continuity-import-file"
-          onChange={(event) => void onImportFile(event)}
-        />
-
-      </div>
-      {lastOfferJson && lastOfferCode ? (
-        <div className="continuity-m4-offer" data-testid="continuity-m4-offer-out">
+          {honesty === "empty" ? (
+            <ContinuityEmptyState
+              onFocusExport={focusExport}
+              exportAvailable={typeof props.ports.exportSealedSnapshot === "function"}
+            />
+          ) : null}
+          <ContinuityBackupCard
+            busy={busy}
+            continuityPassphrase={continuityPassphrase}
+            devicePassphrase={devicePassphrase}
+            passphraseRef={passphraseRef}
+            onContinuityPassphraseChange={setContinuityPassphrase}
+            onDevicePassphraseChange={setDevicePassphrase}
+            onExport={() => { void onExport(); }}
+            onImport={onImportClick}
+            compactSecrets={strangerFace}
+            secondaryActions={strangerFace ? (
+              <input
+                ref={fileInputRef}
+                type="file"
+                accept="application/json,.json"
+                hidden
+                data-testid="continuity-import-file"
+                onChange={(event) => void onImportFile(event)}
+              />
+            ) : (
+              <>
+                <button
+                  type="button"
+                  disabled={busy}
+                  data-testid="continuity-publish-home"
+                  onClick={() => void onPublishHome()}
+                >
+                  Publish to private home
+                </button>
+                <button
+                  type="button"
+                  disabled={busy}
+                  data-testid="continuity-restore-home"
+                  onClick={() => void onRestoreHome()}
+                >
+                  Restore from private home
+                </button>
+                <button
+                  type="button"
+                  disabled={busy}
+                  data-testid="continuity-m4-create-offer"
+                  onClick={() => void onCreateTransferOffer()}
+                >
+                  Create device transfer offer
+                </button>
+                <input
+                  ref={fileInputRef}
+                  type="file"
+                  accept="application/json,.json"
+                  hidden
+                  data-testid="continuity-import-file"
+                  onChange={(event) => void onImportFile(event)}
+                />
+              </>
+            )}
+            offerOut={strangerFace ? null : lastOfferJson && lastOfferCode ? (
+<div className="continuity-m4-offer" data-testid="continuity-m4-offer-out">
           <p>Transfer code: <strong data-testid="continuity-m4-code-out">{lastOfferCode}</strong></p>
           <div className="continuity-actions">
             <Button
@@ -510,7 +623,209 @@ export function ContinuityDoor(props: ContinuityDoorProps) {
             data-testid="continuity-m4-offer-json-out"
           />
         </div>
+            ) : null}
+          />
+          {props.accountSyncPorts ? (
+            <ContinuityAccountSyncCard
+              busy={busy}
+              honesty={props.accountSyncPorts.getHonesty()}
+              strangerFace={strangerFace}
+              onPublish={() => { void onPublishAccountState(); }}
+              onRestore={() => { void onRestoreAccountState(); }}
+            />
+          ) : null}
+        </div>
       ) : null}
+
+      {continuityScope === "devices" ? (
+        <div className="continuity-m5 continuity-devices-panel" data-testid="continuity-m5-registry">
+          <h3 data-testid="continuity-linked-title">{t("continuity.linked.title")}</h3>
+          <p className="continuity-door-sub" data-testid="continuity-enroll-sub">
+            {strangerFace
+              ? "Devices enrolled on this computer."
+              : "Enroll/revoke list only — not live multi-device sync · ≠ Continuity Pass."}
+          </p>
+          <label data-testid="continuity-m5-device-label-caption">
+            Device label
+            <input
+              type="text"
+              data-testid="continuity-m5-label"
+              value={deviceLabel}
+              disabled={busy}
+              onChange={(event) => setDeviceLabel(event.target.value)}
+              placeholder="This laptop"
+            />
+            <span className="sr-only" data-testid="continuity-m5-label-placeholder">This laptop</span>
+          </label>
+          <div className="continuity-actions">
+            <button
+              type="button"
+              disabled={busy}
+              data-testid="continuity-m5-enroll"
+              onClick={onEnrollDevice}
+            >
+              Enroll this device
+            </button>
+            <button
+              type="button"
+              disabled={busy}
+              data-testid="continuity-m5-refresh"
+              onClick={refreshLinkedDevices}
+            >
+              Refresh linked devices
+            </button>
+          </div>
+          <p className="muted" data-testid="continuity-m5-devices-count" data-lab-soak-panel="true">
+            Linked devices: {linkedDevices.length} {" · local registry · live multi-device sync invent not claimed"}
+          </p>
+          <ul data-testid="continuity-m5-list" className="continuity-device-list">
+            {linkedDevices.length === 0 ? (
+              <li className="muted" data-testid="continuity-devices-empty">No linked devices enrolled</li>
+            ) : (
+              linkedDevices.map((device) => (
+                <ContinuityDeviceRow
+                  key={device.deviceId}
+                  device={device}
+                  busy={busy}
+                  onRevoke={onRevokeDevice}
+                />
+              ))
+            )}
+          </ul>
+          {strangerFace ? (
+            <p
+              className="muted"
+              data-testid="continuity-live-delta-not-offered"
+            >
+              Live device-delta sync is not offered. Move a sealed snapshot yourself from Backup.
+            </p>
+          ) : (
+            <ContinuityDeviceDeltaCard
+              busy={busy}
+              linkedDevices={linkedDevices}
+              deviceDeltas={deviceDeltas}
+              deltaTargetDeviceId={deltaTargetDeviceId}
+              lastDeltaOfferJson={lastDeltaOfferJson}
+              lastDeltaCode={lastDeltaCode}
+              liveDeltaSyncClaimable={false}
+              canCreate={Boolean(props.ports.createDeviceDeltaOffer)}
+              onDeltaTargetDeviceIdChange={setDeltaTargetDeviceId}
+              onCreate={onCreateDeviceDelta}
+              onRefresh={refreshDeviceDeltas}
+            />
+          )}
+        </div>
+      ) : null}
+
+      {continuityScope === "pair" ? (
+      <div className="continuity-pairing continuity-backup-card" data-testid="continuity-pairing">
+
+        <h3 data-testid="continuity-pair-title">{t("continuity.pair.title")}</h3>
+        <p className="continuity-door-sub" data-testid="continuity-pair-sub">
+          Online pairing session — hashes only · ≠ live sync · ≠ Continuity Pass.
+        </p>
+        <p className="muted" data-testid="continuity-pair-product-honesty">
+          {peerPairingHonesty.pairing}
+        </p>
+        <div className="continuity-actions">
+          <button
+            type="button"
+            disabled={busy}
+            data-testid="continuity-pair-create"
+            onClick={onCreatePairing}
+          >
+            Pair device
+          </button>
+          <button
+            type="button"
+            disabled={busy}
+            data-testid="continuity-pair-accept"
+            onClick={onAcceptPairing}
+          >
+            Accept pair
+          </button>
+          <button
+            type="button"
+            disabled={busy || !activePairing}
+            data-testid="continuity-pair-end"
+            onClick={onEndPairing}
+          >
+            End pair session
+          </button>
+        </div>
+        {lastPairCode ? (
+          <p className="muted">
+            Pair code: <strong data-testid="continuity-pair-code-out">{lastPairCode}</strong>
+          </p>
+        ) : null}
+        {activePairing ? (
+          <p className="muted" data-testid="continuity-pair-active">
+            Active pair session · {activePairing.sessionId}
+          </p>
+        ) : null}
+        <div
+          className="continuity-pairing-lab"
+          data-testid="continuity-pairing-lab"
+          data-lab-soak-panel="true"
+        >
+          {lastPairOfferJson ? (
+            <div data-testid="continuity-pair-out">
+              <textarea
+                readOnly
+                rows={5}
+                value={lastPairOfferJson}
+                data-testid="continuity-pair-json-out"
+              />
+            </div>
+          ) : null}
+          <label data-testid="continuity-pair-json-label">
+            Paste pair offer JSON
+            <textarea
+              rows={4}
+              data-testid="continuity-pair-json-in"
+              value={pairOfferJson}
+              disabled={busy}
+              onChange={(event) => setPairOfferJson(event.target.value)}
+            />
+          </label>
+          <label data-testid="continuity-pair-code-in-label">
+            Pair code
+            <input
+              type="text"
+              inputMode="numeric"
+              data-testid="continuity-pair-code-in"
+              value={pairCode}
+              disabled={busy}
+              onChange={(event) => setPairCode(event.target.value)}
+            />
+          </label>
+        </div>
+      </div>
+      ) : null}
+
+      {continuityScope === "lab" ? (
+        <div className="continuity-lab-scope" data-testid="continuity-lab-scope">
+          <p
+            className="continuity-honesty"
+            data-testid="continuity-honesty"
+          >
+            Status: <strong data-testid="continuity-honesty-value">{honesty}</strong>
+            {" "}(empty | restoring | partial | full)
+          </p>
+          <ContinuityPassReadinessPanel ports={props.ports} />
+          <ContinuityLiveRestoreL3ReadinessPanel />
+          <ul className="continuity-tiers">
+            {inventory.tiersPresent.map((tier) => (
+              <Fragment key={tier}>
+                <li data-testid="continuity-tier-row">{tier}: {CONTINUITY_TIER_LABELS[tier]}</li>
+              </Fragment>
+            ))}
+            {inventory.missingRequiredTiers.length > 0 ? (
+              <li data-testid="continuity-missing-tiers">
+                Missing C0: {inventory.missingRequiredTiers.join(", ")}
+              </li>
+            ) : null}
+          </ul>
       <div className="continuity-m4-accept">
         <label data-testid="continuity-m4-offer-json-label">
           Paste M4 offer JSON
@@ -544,258 +859,46 @@ export function ContinuityDoor(props: ContinuityDoorProps) {
         </button>
 
       </div>
-
-      <div className="continuity-pairing" data-testid="continuity-pairing">
-
-        <h3 data-testid="continuity-pair-title">Device pairing (R6b)</h3>
-        <p className="continuity-door-sub" data-testid="continuity-pair-sub">
-          Online pairing session — hashes only · ≠ live sync · ≠ Continuity Pass.
-        </p>
-        <p className="muted" data-testid="continuity-pair-product-honesty">
-          {peerPairingHonesty.pairing}
-        </p>
-        <div
-          className="continuity-pairing-lab"
-          data-testid="continuity-pairing-lab"
-          data-lab-soak-panel="true"
-        >
-          <div className="continuity-actions">
-            <button
-              type="button"
-              disabled={busy}
-              data-testid="continuity-pair-create"
-              onClick={onCreatePairing}
-            >
-              Pair device
-            </button>
-
-          </div>
-          {lastPairOfferJson && lastPairCode ? (
-            <div data-testid="continuity-pair-out">
-
-              <p>Pair code: <strong data-testid="continuity-pair-code-out">{lastPairCode}</strong></p>
-
-              <textarea
-                readOnly
-                rows={5}
-                value={lastPairOfferJson}
-                data-testid="continuity-pair-json-out"
-              />
-
-            </div>
-          ) : null}
-          <label data-testid="continuity-pair-json-label">
-            Paste pair offer JSON
-            <textarea
-              rows={4}
-              data-testid="continuity-pair-json-in"
-              value={pairOfferJson}
-              disabled={busy}
-              onChange={(event) => setPairOfferJson(event.target.value)}
-            />
-          </label>
-          <label data-testid="continuity-pair-code-in-label">
-            Pair code
-            <input
-              type="text"
-              inputMode="numeric"
-              data-testid="continuity-pair-code-in"
-              value={pairCode}
-              disabled={busy}
-              onChange={(event) => setPairCode(event.target.value)}
-            />
-          </label>
-          <div className="continuity-actions">
-            <button
-              type="button"
-              disabled={busy}
-              data-testid="continuity-pair-accept"
-              onClick={onAcceptPairing}
-            >
-              Accept pair
-            </button>
-
-            <button
-              type="button"
-              disabled={busy || !activePairing}
-              data-testid="continuity-pair-end"
-              onClick={onEndPairing}
-            >
-              End pair session
-            </button>
-
-          </div>
-          {activePairing ? (
-            <><p className="muted" data-testid="continuity-pair-active">
-              Active pair session · {activePairing.sessionId}
-            </p>
-            
-            </>
-          ) : null}
-        </div>
-      </div>
-      <div className="continuity-m5" data-testid="continuity-m5-registry">
-
-        <h3 data-testid="continuity-linked-title">Linked devices (M5 registry)</h3>
-        <p className="continuity-door-sub" data-testid="continuity-enroll-sub">
-          Enroll/revoke list only — not live multi-device sync · ≠ Continuity Pass.
-        </p>
-        <label data-testid="continuity-m5-device-label-caption">
-          Device label
-          <input
-            type="text"
-            data-testid="continuity-m5-label"
-            value={deviceLabel}
-            disabled={busy}
-            onChange={(event) => setDeviceLabel(event.target.value)}
-            placeholder="This laptop"
-          />
-          <span className="sr-only" data-testid="continuity-m5-label-placeholder">This laptop</span>
-          </label>
-        <button
-          type="button"
-          disabled={busy}
-          data-testid="continuity-m5-enroll"
-          onClick={onEnrollDevice}
-        >
-          Enroll this device
-        </button>
-
-        <button
-          type="button"
-          disabled={busy}
-          data-testid="continuity-m5-refresh"
-          onClick={refreshLinkedDevices}
-        >
-          Refresh linked devices
-        </button>
-
-        <p className="muted" data-testid="continuity-m5-devices-count">
-          Linked devices: {linkedDevices.length} {" · local registry · live multi-device sync invent not claimed"}
-        </p>
-
-        <ul data-testid="continuity-m5-list">
-
-          {linkedDevices.length === 0 ? (
-            <>
-              <li className="muted" data-testid="continuity-devices-empty">No linked devices enrolled</li>
-              </>
-          ) : (
-            linkedDevices.map((device) => (
-              <li key={device.deviceId}>
-                <span data-testid="continuity-device-row-label">
-                  {device.label}
-                  {" · "}
-                  {device.deviceId.slice(0, 8)}
-                  {device.revokedAtUnixMs ? " · revoked" : ""}
-                </span>
-                {!device.revokedAtUnixMs ? (
-                  <><button
-                    type="button"
-                    disabled={busy}
-                    data-testid={`continuity-m5-revoke-${device.deviceId}`}
-                    onClick={() => onRevokeDevice(device.deviceId)}
-                  >
-                    Revoke
-                  </button>
-
-                  </>
-                  
-                ) : null}
-              </li>
-            ))
-          )}
-        </ul>
-      </div>
       <div
-        className="continuity-cut16"
-        data-testid="continuity-cut16-device-deltas"
+        className="continuity-device-delta-lab continuity-backup-card"
+        data-lab-soak-panel="true"
+        data-testid="continuity-cut16-lab-accept"
         data-live-delta-sync-claimable="false"
       >
-        <h3 data-testid="continuity-cut16-title">Device deltas (Cut 16 · local)</h3>
-        <p className="continuity-door-sub" data-testid="continuity-cut16-sub">
-          Opaque linked-device delta residue · liveDeltaSyncClaimable=false · ≠ Continuity Pass · ≠ live push sync.
+        <h3 data-testid="continuity-cut16-lab-title">Device updates · lab accept</h3>
+        <p className="muted" data-testid="continuity-cut16-lab-lede">
+          Paste offer JSON + code · Soft L3 invent not claimed · liveDeltaSyncClaimable=false · ≠ Continuity Pass.
+          Product create/list lives under Devices.
         </p>
-        <label data-testid="continuity-cut16-target-label">
-          Target linked device id
-          <input
-            type="text"
-            data-testid="continuity-cut16-target"
-            value={deltaTargetDeviceId}
-            disabled={busy || !props.ports.createDeviceDeltaOffer}
-            onChange={(event) => setDeltaTargetDeviceId(event.target.value)}
-            placeholder="device-id or leave blank for first active"
+        <label data-testid="continuity-cut16-offer-label">
+          Paste device delta offer JSON
+          <textarea
+            data-testid="continuity-cut16-offer-json"
+            value={deltaOfferJson}
+            disabled={busy || !props.ports.acceptDeviceDeltaOffer}
+            onChange={(event) => setDeltaOfferJson(event.target.value)}
+            rows={3}
           />
         </label>
-        <button
-          type="button"
-          disabled={busy || !props.ports.createDeviceDeltaOffer}
-          data-testid="continuity-cut16-create"
-          onClick={onCreateDeviceDelta}
-        >
-          Create device delta offer
-        </button>
-        <button
-          type="button"
-          disabled={busy}
-          data-testid="continuity-cut16-refresh"
-          onClick={refreshDeviceDeltas}
-        >
-          Refresh device deltas
-        </button>
-        {lastDeltaOfferJson && lastDeltaCode ? (
-          <p className="muted" data-testid="continuity-cut16-last-offer">
-            Last offer code={lastDeltaCode} · JSON length={lastDeltaOfferJson.length}
-          </p>
-        ) : null}
-        <div data-lab-soak-panel="true" data-testid="continuity-cut16-lab-accept">
-          <label data-testid="continuity-cut16-offer-label">
-            Paste device delta offer JSON
-            <textarea
-              data-testid="continuity-cut16-offer-json"
-              value={deltaOfferJson}
-              disabled={busy || !props.ports.acceptDeviceDeltaOffer}
-              onChange={(event) => setDeltaOfferJson(event.target.value)}
-              rows={3}
-            />
-          </label>
-          <label data-testid="continuity-cut16-code-label">
-            Transfer code
-            <input
-              type="text"
-              data-testid="continuity-cut16-code"
-              value={deltaCode}
-              disabled={busy || !props.ports.acceptDeviceDeltaOffer}
-              onChange={(event) => setDeltaCode(event.target.value)}
-            />
-          </label>
-          <button
-            type="button"
+        <label data-testid="continuity-cut16-code-label">
+          Transfer code
+          <input
+            type="text"
+            data-testid="continuity-cut16-code"
+            value={deltaCode}
             disabled={busy || !props.ports.acceptDeviceDeltaOffer}
-            data-testid="continuity-cut16-accept"
-            onClick={onAcceptDeviceDelta}
-          >
-            Accept device delta
-          </button>
-        </div>
-        <p className="muted" data-testid="continuity-cut16-count">
-          Device deltas: {deviceDeltas.length}
-          {" · liveDeltaSyncClaimable="}
-          {String(props.ports.getLiveDeltaSyncClaimable?.() ?? false)}
-          {" · ≠ Continuity Pass"}
-        </p>
-        <ul data-testid="continuity-cut16-list">
-          {deviceDeltas.length === 0 ? (
-            <li className="muted" data-testid="continuity-cut16-empty">No device deltas recorded</li>
-          ) : (
-            deviceDeltas.map((row) => (
-              <li key={`${row.direction}-${row.deltaId}`} data-testid="continuity-cut16-row">
-                {row.direction} · {row.status} · {row.deltaId.slice(0, 8)} · target=
-                {row.targetDeviceId.slice(0, 8)}
-              </li>
-            ))
-          )}
-        </ul>
+            onChange={(event) => setDeltaCode(event.target.value)}
+          />
+        </label>
+        <Button
+          type="button"
+          variant="outline"
+          disabled={busy || !props.ports.acceptDeviceDeltaOffer}
+          data-testid="continuity-cut16-accept"
+          onClick={onAcceptDeviceDelta}
+        >
+          Accept device update
+        </Button>
       </div>
       <div className="continuity-m6" data-testid="continuity-m6-backfill">
 
@@ -948,6 +1051,9 @@ export function ContinuityDoor(props: ContinuityDoorProps) {
           </ul>
         </div>
       </div>
+        </div>
+      ) : null}
+
       {status ? (
         <div className="continuity-actions">
           <p className="continuity-status" data-testid="continuity-status">{status}</p>

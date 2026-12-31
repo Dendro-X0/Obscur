@@ -4,8 +4,8 @@ All notable changes to Obscur are documented here.
 
 **Source of truth:** Release notes under [`docs/releases/`](docs/releases/) · train map [`docs/program/v1.9.x-release-train.md`](docs/program/v1.9.x-release-train.md).
 
-**Current tree version:** **2.0.0** · **Open beta cut:** [v2.0.0-beta.13](docs/releases/v2.0.0-beta.13-release.md) (HFR1–HFR5 face) · prior [v2.0.0-beta.12](docs/releases/v2.0.0-beta.12-release.md).  
-**Package tree:** **2.0.0**. Website `version.json` `releaseTag` → `2.0.0-beta.13`.
+**Current tree version:** **2.0.0** · **Open beta cut:** [v2.0.0-beta.14](docs/releases/v2.0.0-beta.14-release.md) (gaClaimable · connect-sync · Support) · prior [v2.0.0-beta.13](docs/releases/v2.0.0-beta.13-release.md).  
+**Package tree:** **2.0.0**. Website `version.json` `releaseTag` → `2.0.0-beta.14`.
 
 ---
 

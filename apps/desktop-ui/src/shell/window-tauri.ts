@@ -129,6 +129,17 @@ export const windowClose = async (): Promise<void> => {
   await resolveTauriInvoke()?.("window_close");
 };
 
+/** Reveal current webview — secondary profile windows start `visible(false)`. */
+export const windowRevealCurrent = async (params?: Readonly<{
+  invoke?: TauriInvoke | null;
+}>): Promise<void> => {
+  const invoke = resolveInvokeParam(params);
+  if (!invoke) {
+    return;
+  }
+  await invoke("window_reveal_current");
+};
+
 /**
  * Probe maximized state.
  * Default: coalesce in-flight + 250ms cooldown (resize storm).
