@@ -28,9 +28,9 @@ export const P2_RELEASE_CHANNEL_NEXT_CUT_PUBLISHED = false as const;
 
 /** Last published pin (must match version.json releaseTag). */
 export const P2_RELEASE_CHANNEL_LAST_PUBLISHED_TAG =
-  "2.0.0-beta.14" as const;
+  "2.0.0" as const;
 export const P2_RELEASE_CHANNEL_PACKAGE_TREE = "2.0.0" as const;
-export const P2_RELEASE_CHANNEL_MARKETING = "beta" as const;
+export const P2_RELEASE_CHANNEL_MARKETING = "ga" as const;
 
 export const P2_RELEASE_CHANNEL_COMMANDS = [
   "pnpm test:ensure-latest-packaged:check",

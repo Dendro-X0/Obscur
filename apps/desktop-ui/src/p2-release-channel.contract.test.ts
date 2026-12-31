@@ -38,8 +38,9 @@ describe("P2.1 · remaster release channel", () => {
       readFileSync(resolve(root, P2_RELEASE_CHANNEL_VERSION_JSON), "utf8"),
     ) as Readonly<{ releaseTag?: string; channel?: string; version?: string }>;
     expect(version.releaseTag).toBe(P2_RELEASE_CHANNEL_LAST_PUBLISHED_TAG);
-    expect(version.channel).toBe("beta");
+    expect(version.channel).toBe("ga");
     expect(version.version).toBe("2.0.0");
+    expect(P2_RELEASE_CHANNEL_LAST_PUBLISHED_TAG).toBe("2.0.0");
 
     const law = readFileSync(resolve(root, P2_RELEASE_CHANNEL_LAW), "utf8");
     expect(law).toContain("Remaster release channel");

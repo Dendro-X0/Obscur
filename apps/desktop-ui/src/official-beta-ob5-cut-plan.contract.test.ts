@@ -31,11 +31,13 @@ describe("Official Beta OB5 cut plan", () => {
     expect(notes).toContain("not claimed");
   });
 
-  it("bumps version.json releaseTag to Official Beta", () => {
+  it("keeps Official Beta OB5 pin historical (current pin is release channel)", () => {
     const version = JSON.parse(readText("version.json")) as {
       releaseTag?: string;
     };
-    expect(version.releaseTag).toBe("2.0.0-beta.11");
+    // OB5 locked beta.11; later cuts (beta.14 · GA 2.0.0) advance version.json via P2 channel.
+    expect(version.releaseTag).not.toBe("2.0.0-beta.11");
+    expect(version.releaseTag).toBeTruthy();
   });
 
   it("keeps Official Beta bar honesty on publish", () => {

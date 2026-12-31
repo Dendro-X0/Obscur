@@ -1,10 +1,10 @@
 # Release notes — active shelf
 
-_Last updated: 2026-12-31 · v2.0.0-beta.14 Published_
+_Last updated: 2026-12-31 · v2.0.0 GA Published_
 
 **Channel law:** [remaster-release-channel-2026-12.md](../program/remaster-release-channel-2026-12.md)  
-**Last published:** [v2.0.0-beta.14](./v2.0.0-beta.14-release.md) · `version.json` `releaseTag`  
-**Next cut:** [next-remaster-cut-plan.md](./next-remaster-cut-plan.md) · unpaid until named ask
+**Last published:** [v2.0.0](./v2.0.0-release.md) · `version.json` `releaseTag` **2.0.0** · `channel` **ga**  
+**Next cut:** [next-remaster-cut-plan.md](./next-remaster-cut-plan.md) · unpaid until named cut ask
 
 Keep here:
 

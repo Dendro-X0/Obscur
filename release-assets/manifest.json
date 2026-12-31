@@ -1,25 +1,25 @@
 {
   "schema": "obscur.release-assets.manifest@1.0.0",
-  "generatedAt": "2026-12-31T11:58:53.000Z",
-  "gitCommit": "47578ca9",
+  "generatedAt": "2026-12-31T13:53:16Z",
+  "gitCommit": "3eee8175",
   "version": "2.0.0",
-  "releaseTag": "2.0.0-beta.14",
+  "releaseTag": "2.0.0",
   "signingPolicy": "unsigned",
   "signingPolicyDoc": "docs/program/obscur-v2-phase3-signing-policy.md",
   "signingPolicySignedAt": "2026-07-04T10:10:00Z",
-  "sourceRun": "local pnpm desktop:package \u00b7 named ask cut beta.14 \u00b7 2026-12-31",
-  "clientBuildStamp": "shell-local-v2.0.0-beta.14",
+  "sourceRun": "local pnpm desktop:package \u00b7 named ask publish GA cut \u00b7 2026-12-31",
+  "clientBuildStamp": "shell-local-v2.0.0-ga",
   "artifacts": [
     {
       "platform": "windows",
       "kind": "nsis-installer",
-      "buildCommand": "pnpm desktop:package (local \u00b7 cut beta.14)",
+      "buildCommand": "pnpm desktop:package (local \u00b7 publish GA cut)",
       "path": "release-assets/windows/Obscur_2.0.0_x64-setup.exe",
       "fileName": "Obscur_2.0.0_x64-setup.exe",
-      "sizeBytes": 13725521,
-      "sha256": "214057fab60ed98e502c201bd103efe71d4ccc791d9f70e63b63f0f66e680abc",
-      "builtAt": "2026-12-31T11:58:53Z",
-      "notes": "v2.0.0-beta.14 Windows NSIS \u00b7 gaClaimable \u00b7 connect-sync \u00b7 Support \u00b7 unsigned"
+      "sizeBytes": 13726251,
+      "sha256": "9bd7f2f9925a39b0099336fadf548d12dd951c96534b000cbaa4773ce9b06281",
+      "builtAt": "2026-12-31T13:53:16Z",
+      "notes": "v2.0.0 GA Windows NSIS \u00b7 gaClaimable \u00b7 GA with deferrals \u00b7 Support ga \u00b7 unsigned"
     },
     {
       "platform": "macos",

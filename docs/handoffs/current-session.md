@@ -1,10 +1,10 @@
 # Current Session Handoff
 
-- Last Updated (UTC): 2026-12-31T12:10:00Z
-- Session Status: **HOLD** · **friends/tech demo kit Landed (beta.14)** · **v2.0.0-beta.14 Published** · **gaClaimable true** · Soft invent false · live-secret HOLD
+- Last Updated (UTC): 2026-12-31T13:57:00Z
+- Session Status: **HOLD** · **v2.0.0 GA Published** · **gaClaimable true** · Soft invent false · Soft L3 Fixed invent false · live-secret HOLD
 - Active Owner: ENGINE-LAB
-- New-chat boot: docs/handoffs/session-checkpoint-2026-12-31-friends-tech-demo-beta-14.md · docs/assets/demo/human-first-remaster-2026-12/README.md · docs/program/retained-pass-no-recredential-law-2026-12.md · docs/handoffs/current-session.md
-- Release: https://github.com/Dendro-X0/Obscur/releases/tag/v2.0.0-beta.14 · SHA `214057fab60ed98e502c201bd103efe71d4ccc791d9f70e63b63f0f66e680abc`
+- New-chat boot: docs/handoffs/session-checkpoint-2026-12-31-publish-ga-cut.md · docs/releases/v2.0.0-release.md · docs/program/retained-pass-no-recredential-law-2026-12.md · docs/handoffs/current-session.md
+- Release: https://github.com/Dendro-X0/Obscur/releases/tag/v2.0.0 · SHA `9bd7f2f9925a39b0099336fadf548d12dd951c96534b000cbaa4773ce9b06281`
 
 
 

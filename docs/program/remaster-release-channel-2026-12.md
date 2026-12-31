@@ -25,7 +25,7 @@ HANDOFF: Remaster tree is the only cut source · version.json pins last publishe
 |--------------|---------|
 | Root `package.json` `version` | Product semver tree (**2.0.0**) — installer basename |
 | `version.json` `channel` | Marketing train (`beta` today) |
-| `version.json` `releaseTag` | **Last published** cut (`2.0.0-beta.14`) — do not advance without publish |
+| `version.json` `releaseTag` | **Last published** cut (`2.0.0`) — do not advance without publish |
 | Git tag `v2.0.0-beta.N` | Public artifact identity |
 
 Working tree may be **ahead** of `releaseTag` (connect-sync · gaClaimable flip · cold-run). Ahead ≠ published.
@@ -44,9 +44,9 @@ Working tree may be **ahead** of `releaseTag` (connect-sync · gaClaimable flip 
 
 | Item | State |
 |------|--------|
-| Last published | **v2.0.0-beta.14** · [notes](../releases/v2.0.0-beta.14-release.md) |
+| Last published | **v2.0.0** · [notes](../releases/v2.0.0-release.md) |
 | Posture A | **gaClaimable true** · GA with deferrals (marketing must match) |
-| Next cut | **Unpaid** until named ask · spine [next-remaster-cut-plan.md](../releases/next-remaster-cut-plan.md) |
+| Next cut | **Unpaid** until named cut ask · spine [next-remaster-cut-plan.md](../releases/next-remaster-cut-plan.md) · last GA [v2.0.0](../releases/v2.0.0-release.md) |
 | Day-to-day | Prefer vite-lab · not `desktop:package` loops |
 
 ## Non-claims

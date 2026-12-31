@@ -116,11 +116,11 @@ Forbidden invents: Soft L3 Fixed · Continuity live delta · production DHT · m
 4. ~~**`P2.1 release channel`**~~ **Landed** — tip `…-p2-release-channel` · next cut unpaid · publish invent false.  
 5. ~~**`P2.3 support surface`**~~ **Landed** — tip `…-p2-support-surface` · Settings → Support · Soft invent false.  
 6. ~~**`cut beta.14`**~~ **Published** — Win NSIS · tip `…-cut-beta-14` · Soft invent false.  
-7. **`publish GA cut`** — rare · same deferrals · named ask only.  
+7. ~~**`publish GA cut`**~~ **Published** — [v2.0.0](../releases/v2.0.0-release.md) · tip `…-publish-ga-cut` · Soft invent false.  
 8. **`posture B`** — only if reverting marketing to Official Beta wedge · rare.  
 9. **`reopen GA4|GA5|GA6`** — only with secrets volunteered unprompted.
 
-Default agent continue (no new named ask): stop · HOLD retained. No Soft L3 Fixed invent · no ENV nag · no deferred-carrier invent.
+Default agent continue under **production/launch focus**: unpaid GA-cut runway + L1 hygiene · do **not** invent published GA · Soft L3 Fixed invent false · no ENV nag · no deferred-carrier invent. Packaging / tag / GitHub Release wait for **`publish GA cut`**.
 
 ---
 
