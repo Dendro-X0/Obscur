@@ -2,8 +2,9 @@
 
 **Status:** **Published (Win NSIS)** · named ask `cut beta.14` · Soft invent **false** · Soft L3 Fixed invent **false** · Olm/SFU/Company-DC invent **false** · HOLD  
 **Parents:** [v2.0.0-beta.14-cut-plan.md](../releases/v2.0.0-beta.14-cut-plan.md) · [production-public-release-plan](../program/production-public-release-plan-2026-12.md) · [P2.3 support](./session-checkpoint-2026-12-29-p2-support-surface.md)  
-**Captured (UTC):** 2026-12-31T12:00:00Z  
+**Captured (UTC):** 2026-12-31T12:07:00Z  
 **GitHub:** https://github.com/Dendro-X0/Obscur/releases/tag/v2.0.0-beta.14  
+**Commit / tag:** `89ab5c5e` · `v2.0.0-beta.14`  
 
 ```text
 HANDOFF: v2.0.0-beta.14 Published · Win NSIS · gaClaimable true · Soft invent false
