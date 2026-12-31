@@ -4,6 +4,7 @@
 **Parents:** [v2.0.0-ga-cut-plan.md](../releases/v2.0.0-ga-cut-plan.md) · [v2.0.0-release.md](../releases/v2.0.0-release.md) · [launch-prep runway](./session-checkpoint-2026-12-31-launch-prep-ga-cut-runway.md) · [beta.14](./session-checkpoint-2026-12-31-cut-beta-14.md)  
 **Captured (UTC):** 2026-12-31T13:53:16Z  
 **GitHub:** https://github.com/Dendro-X0/Obscur/releases/tag/v2.0.0  
+**Commit / tag:** `5745003e` · `v2.0.0`  
 
 ```text
 HANDOFF: v2.0.0 GA Published · Win NSIS · gaClaimable true · Soft invent false
